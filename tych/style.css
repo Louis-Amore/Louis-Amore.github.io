@@ -67,6 +67,15 @@ a{color:var(--ink)}a:hover{color:var(--acc)}
 .pic{background:var(--grey);padding:36px;display:flex;justify-content:center;align-items:center}
 .pic img{box-shadow:0 20px 40px -24px rgba(0,0,0,.4)}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+/* contact sheets: two prints overlapping, like the brochure */
+.kpic{padding:40px 32px}
+.kstack{position:relative;width:100%;aspect-ratio:10/8.2}
+.kstack img{position:absolute;width:72%;box-shadow:0 1px 2px rgba(0,0,0,.1),0 18px 36px -12px rgba(0,0,0,.35)}
+.kstack .k1{left:0;top:0}
+.kstack .k2{right:0;bottom:0}
+.kstack span{position:absolute;font-size:13px;line-height:1.5;color:#5a5a5a;width:26%}
+.kstack .kc1{right:0;top:2%}
+.kstack .kc2{left:0;bottom:2%}
 /* everything */
 .all{padding:100px 0;background:#141414;color:#f2f2f0}
 .all h2{font-size:clamp(34px,5vw,56px);margin:0 0 40px;line-height:1.05}
@@ -114,6 +123,8 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
  .feat .wrap,.feat.flip .wrap,.price .wrap{grid-template-columns:1fr;gap:32px}.feat.flip .txt{order:0}
  .cols{grid-template-columns:1fr 1fr}
  .pairs3,.tryit ul{grid-template-columns:1fr}
+ .kstack span{display:none}
+ .kstack{aspect-ratio:10/8}
  .paircap{flex-direction:column;gap:4px}
  .pic{padding:20px}
  .hero{padding-top:56px}
