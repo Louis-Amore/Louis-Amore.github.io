@@ -313,6 +313,8 @@ input[type=number],input[type=text],select{border-radius:8px}
 .pitem .prow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:15px}
 .pitem .prm{background:none;border:0;padding:8px 0;color:#5a5a5a;text-decoration:underline;font-size:14px;min-height:44px}
 .pitem .prm:hover{color:#141414}
+.pacts{display:flex;gap:18px;flex:none}
+.pmore{margin:-12px 0 24px;gap:8px}
 .pempty{text-align:center;padding:48px 24px;border-top:1px solid #141414}
 .pempty p{margin:0 0 18px;font-size:17px;color:#3d3d3d}
 .psum{font-size:15px;margin-bottom:18px;border-top:1px solid #141414}
@@ -787,6 +789,7 @@ body.paid .pdl{display:none!important}
   <div class="shopwrap">
    <p class="kick">Print shop</p>
    <h2 class="shoph">Your prints</h2>
+   <div class="row pmore" id="pMore"><span style="font-size:14px;color:#5a5a5a">Make another print:</span><button type="button" class="ghost" data-goto="layout">Layout</button><button type="button" class="ghost" data-goto="border">Border</button></div>
    <div id="pList"></div>
    <div class="pempty" id="pEmpty"><p>Nothing here yet. Make a layout, or put borders on your photos, then press <b>Send to Print shop</b>.</p>
     <div class="row" style="justify-content:center"><button class="ghost" data-goto="layout">Make a layout</button><button class="ghost" data-goto="border">Add borders</button></div></div>
@@ -2232,12 +2235,27 @@ function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=
  const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.82)}
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
 const FULL=new Map();
-function shopAdd(kind,name,cv,full){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,frame:'Oak',qty:1});if(full)FULL.set(id,full);shopSave();return true}
+/* src remembers how each print was made (the layout or border settings), so "Change it" can reopen it */
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,frame:'Oak',qty:1,src});if(full)FULL.set(id,full);shopSave();return true}
+/* while changing a print, sending it again updates that print (size, frame and the rest are kept) */
+let EDIT=null;
+function shopReplace(cv,full,src){const it=SHOP.find(x=>x.id===EDIT.id);if(!it||!cv||!cv.width)return false;it.img=thumbOf(cv);it.ratio=cv.width/cv.height;it.src=src;if(full)FULL.set(it.id,full);else FULL.delete(it.id);shopSave();return true}
+function editUI(){$('#lOrder').textContent=EDIT&&EDIT.type==='L'?'Update print in Print shop':'Send to Print shop';$('#bShopOne').textContent=EDIT&&EDIT.type==='B'?'Update print in Print shop':'Send this photo to Print shop'}
+const lSnap=()=>JSON.stringify({...L}),bSnap=()=>JSON.stringify(S.B);
+function treeImgs(n,out){if(!n)return out;if(n.t==='i')out.push(n.img);for(const k of Object.values(n))if(Array.isArray(k))k.forEach(c=>c&&typeof c==='object'&&treeImgs(c,out));return out}
+function shopEdit(i){const it=SHOP[i];if(!it)return;const src=it.src;
+ if(!src)return toast('This print can’t be reopened. Make it again in Layout or Border.');
+ if(src.type==='L'){let o;try{o=JSON.parse(src.snap)}catch(e){return}
+  if(treeImgs(o.root,[]).some(id=>!IM.has(id)))return toast('Some of its photos aren’t open any more. Add them again in Layout to change it.');
+  selN=null;Object.assign(L,o);syncL();update();EDIT={id:it.id,type:'L'};setMode('layout')}
+ else{const ix=BF.findIndex(f=>f.name===src.file);if(ix<0)return toast('That photo isn’t open any more. Add it again in Border to change it.');
+  const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));bi=ix;syncB();paintB();EDIT={id:it.id,type:'B'};setMode('border')}
+ editUI();toast('Make your changes, then press Update print in Print shop.','Cancel',()=>{EDIT=null;editUI()})}
 async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full=new Map();
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
-function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
+function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;$('#pMore').hidden=!SHOP.length;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=fr?frameFit(it,it.size):null;
   const pic=fr?`<div class="pimg framed" style="--fr:${P_FRAME[it.frame]};aspect-ratio:${f.fw}/${f.fh};display:grid;place-items:center;padding:0"><img src="${it.img}" alt="${esc(it.name)}" style="width:${(f.pw/f.fw*100).toFixed(1)}%;${it.fit==='border'?'':'outline:1px solid rgba(0,0,0,.12);outline-offset:2px'}"></div>`:`<div class="pimg"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   return `<article class="pitem" data-i="${i}">${pic}<div>
@@ -2249,7 +2267,7 @@ function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>
   ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it leaves a lot of white in a standard frame.${it.fit!=='border'?' A white border printed on makes the picture bigger.':''} Or go back and pick a shape like 3:2 or 4:5 so it fills the frame.</p><div class="row">${it.fit!=='border'?`<button type="button" class="ghost" data-fitb="${i}">Use a white border</button>`:''}<button type="button" class="ghost" data-golay="1">Back to Layout</button></div></div>`:''}
   <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
-  <div class="prow"><span>${fr?`Frame ${f.fw} × ${f.fh} cm (${f.fw*10} × ${f.fh*10} mm), picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':'in a white mount cut to fit'}`:`${w} × ${h} cm (${w*10} × ${h*10} mm)`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
+  <div class="prow"><span>${fr?`Frame ${f.fw} × ${f.fh} cm (${f.fw*10} × ${f.fh*10} mm), picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':'in a white mount cut to fit'}`:`${w} × ${h} cm (${w*10} × ${h*10} mm)`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><span class="pacts"><button type="button" class="prm" data-edit="${i}">Change it</button><button type="button" class="prm" data-rm="${i}">Remove</button></span></div></div></article>`}).join('');
  const n=SHOP.reduce((a,it)=>a+it.qty,0);
  const sub=SHOP.reduce((a,it)=>a+unit(it)*it.qty,0),z=P_ZONES.find(x=>x[0]===PSET.zone)||P_ZONES[0],post=SHOP.length?(SHOP.some(it=>it.finish===2)?z[3]:z[2]):0;
  const cd=P_CODES[PSET.code],disc=cd?Math.round(sub*cd.pct)/100:0;
@@ -2264,10 +2282,11 @@ async function shopDownload(i,w){const it=SHOP[i],f=it&&FULL.get(it.id);if(!paid
  try{const bm=await createImageBitmap(f.blob),k=Math.min(1,2048/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
   const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,cv.width,cv.height);bm.close();const b=await toBlob(cv,'image/jpeg',.85);cv.width=cv.height=0;await saveFile(base+'-web.jpg',b)}
  catch(e){toast('That download didn’t work. Please try again.')}}
-$('#pList').addEventListener('click',e=>{const fb=e.target.closest('[data-fitb]');if(fb){const it=SHOP[+fb.dataset.fitb];if(it){it.fit='border';shopSave();shopRender()}return}
+$('#pList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){shopEdit(+ed.dataset.edit);return}
+ const fb=e.target.closest('[data-fitb]');if(fb){const it=SHOP[+fb.dataset.fitb];if(it){it.fit='border';shopSave();shopRender()}return}
  if(e.target.closest('[data-golay]')){setMode('layout');return}
  const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const gone=SHOP.splice(+b.dataset.rm,1)[0];if(gone)FULL.delete(gone.id);shopSave();shopRender()});
-$('#pEmpty').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)});
+['#pEmpty','#pMore'].forEach(x=>$(x).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)}));
 $('#pZone').innerHTML=P_ZONES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.zone;
 $('#pZone').onchange=e=>{PSET.zone=e.target.value;psetSave();shopRender()};
 const codeUI=()=>{const c=P_CODES[PSET.code];$('#pCode').value=PSET.code;$('#pCodeMsg').textContent=c?`Applied: ${c.label}.`:''};
@@ -2280,6 +2299,7 @@ $('#pGo').onclick=()=>{$('#pMsg').textContent='Checkout opens once the print par
 const _setMode=setMode;
 setMode=function(m){const shop=m==='shop';$('#mP').hidden=!shop;$('#tabP').setAttribute('aria-selected',shop);
  if(!shop)return _setMode(m);
+ if(EDIT){EDIT=null;editUI()}
  ['#mL','#mB','#mC','#mK'].forEach(x=>$(x).hidden=true);['#tabL','#tabB','#tabC','#tabK'].forEach(x=>$(x).setAttribute('aria-selected',false));
  mode='shop';try{undoUI()}catch(e){}shopRender()};
 const viewShop=()=>setMode('shop');
@@ -2287,13 +2307,17 @@ $('#lOrder').onclick=async()=>{if(!G||G.bad)return toast('Fix the size first: th
  if(G.W>16384||G.H>16384||G.W*G.H>250e6)return toast('That’s larger than a browser can build. Try fewer or smaller photos.');
  const btn=$('#lOrder');btn.disabled=true;btn.textContent='Preparing your print…';
  {const n=nativeWidth();if(n&&n!==L.width){L.width=Math.min(n,16000);syncL();update()}}/* the print file always keeps the photos' full resolution */
- if(G.W>16384||G.H>16384||G.W*G.H>250e6){btn.disabled=false;btn.textContent='Send to Print shop';return toast('That’s larger than a browser can build. Try fewer photos.')}
- try{const full=await layoutFull();if(shopAdd('Layout',`${G.W/G.H>=1?'Landscape':'Portrait'} layout`,$('#lCv'),full))toast('Added to your Print shop.','View',viewShop)}
- finally{btn.disabled=false;btn.textContent='Send to Print shop'}};
+ if(G.W>16384||G.H>16384||G.W*G.H>250e6){btn.disabled=false;editUI();return toast('That’s larger than a browser can build. Try fewer photos.')}
+ try{const full=await layoutFull(),src={type:'L',snap:lSnap()};
+  if(EDIT&&EDIT.type==='L'){if(shopReplace($('#lCv'),full,src)){EDIT=null;viewShop();toast('Print updated.')}}
+  else if(shopAdd('Layout',`${G.W/G.H>=1?'Landscape':'Portrait'} layout`,$('#lCv'),full,src))toast('Added to your Print shop.','View',viewShop)}
+ finally{btn.disabled=false;editUI()}};
 $('#bShopOne').onclick=async()=>{const f=BF[bi],btn=$('#bShopOne');btn.disabled=true;
- try{const full=await borderFull(bi);if(shopAdd('Photo with border',f?f.name:'Photo',$('#bCv'),full))toast('Added to your Print shop.','View',viewShop)}finally{btn.disabled=false}};
+ try{const full=await borderFull(bi),src={type:'B',snap:bSnap(),file:f?f.name:''};
+  if(EDIT&&EDIT.type==='B'){if(shopReplace($('#bCv'),full,src)){EDIT=null;viewShop();toast('Print updated.')}}
+  else if(shopAdd('Photo with border',f?f.name:'Photo',$('#bCv'),full,src))toast('Added to your Print shop.','View',viewShop)}finally{btn.disabled=false;editUI()}};
 $('#bShopAll').onclick=async()=>{if(!BF.length)return;const keep=bi,btn=$('#bShopAll');btn.disabled=true;let n=0;
- try{for(let i=0;i<BF.length;i++){bi=i;await paintB();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));const full=await borderFull(i);if(shopAdd('Photo with border',BF[i].name,$('#bCv'),full))n++}}
+ try{for(let i=0;i<BF.length;i++){bi=i;await paintB();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));const full=await borderFull(i);if(shopAdd('Photo with border',BF[i].name,$('#bCv'),full,{type:'B',snap:bSnap(),file:BF[i].name}))n++}}
  finally{bi=keep;await paintB();btn.disabled=false}
  toast(`Added ${n} photo${n>1?'s':''} to your Print shop.`,'View',viewShop)};
 const bShopSync=()=>{const o=$('#bExportOne').disabled,a=$('#bExportAll').disabled||BF.length<2;if($('#bShopOne').disabled!==o)$('#bShopOne').disabled=o;if($('#bShopAll').disabled!==a)$('#bShopAll').disabled=a};
