@@ -50,17 +50,19 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 .band{background:var(--easel);padding:clamp(36px,6vw,72px) 24px}
 .band figure{margin:0 auto;max-width:960px}
 .band figcaption{margin-top:20px;text-align:center;font-size:15px;color:var(--caption)}
+.trio{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(6px,1.2vw,14px);padding:clamp(14px,3vw,40px);aspect-ratio:16/9.6}
+.trio img{width:100%;height:100%;object-fit:cover}.trio img:first-child{grid-row:span 2}
 </style>
 <main>
 <section class="hero"><div class="wrap">
  <p class="kick">Make it online · We print, frame and post it</p>
  <h1 class="serif">Your photographs.<br><i>One frame.</i></h1>
- <p class="lede">Put two or three photographs side by side in your browser. Choose the border, the paper and the frame. We print it, frame it and send it to your door.</p>
+ <p class="lede">Put two, three or a whole wall of photographs together in your browser. Choose the border, the paper and the frame. We print it, frame it and send it to your door.</p>
  <div class="cta"><a class="btn pri" href="make/">Start a pair</a><a class="btn" href="#prints">See frames and prices</a></div>
 </div></section>
 
 <section class="band" aria-label="Example print">
- <figure><img class="mount" src="img/pair-court.jpg" width="1600" height="1002" alt="A diptych: a man holding a basketball against green fencing, beside him leaping for the ball below a block of flats"><figcaption>A diptych with a white border, 40 × 25 cm.</figcaption></figure>
+ <figure><div class="trio mount"><img src="img/railway.jpg" width="1600" height="1122" alt="A man in a white cap standing on railway tracks under palm trees"><img src="img/roadside.jpg" width="1600" height="1066" alt="A man sitting by a busy road as traffic blurs past"><img src="img/banana-grove.jpg" width="1600" height="1066" alt="A man in a sarong standing in front of banana plants"></div><figcaption>Three photographs, one print: one large and two stacked, with a white border. 50 × 31 cm.</figcaption></figure>
 </section>
 
 <style>
@@ -72,12 +74,39 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 .steps p{margin:0;font-size:15px;line-height:1.5;color:var(--caption)}
 @media(max-width:700px){.steps div,.steps div+div{padding:18px 0;border-right:0;border-bottom:1px solid var(--line)}}
 </style>
+<style>
+.lays{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:28px 24px;margin-top:32px}
+.lay .stage{background:var(--easel);aspect-ratio:1;display:grid;place-items:center;padding:18px}
+.lay .m{background:#fff;padding:8px;display:grid;gap:5px;box-shadow:0 10px 22px rgba(20,20,20,.14);width:100%}
+.lay .m img{width:100%;height:100%;object-fit:cover}
+.lay h3{margin:14px 0 4px;font-size:24px;line-height:1.1}
+.lay p{margin:0;font-size:15px;line-height:1.5;color:var(--caption)}
+.l2{grid-template-columns:1fr 1fr;aspect-ratio:3/2}
+.l3{grid-template-columns:1fr 1fr 1fr;aspect-ratio:2/1}
+.lb{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:3/2}.lb img:first-child{grid-row:span 2}
+.l4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:1}
+.ls{grid-template-rows:1fr 1fr;aspect-ratio:3/4;width:70%!important}
+</style>
+<section class="sec" id="layouts" style="padding-top:88px"><div class="wrap">
+ <p class="kick">Two photographs, or ten</p>
+ <h2 class="serif">Pick a few photographs.<br><i>Tych lays them out.</i></h2>
+ <p style="max-width:640px;margin:20px 0 0;color:var(--body)">Choose as many photographs as you like and they line up on their own. Then change the arrangement with one click, or drop a photo exactly where you want it.</p>
+ <div class="lays">
+  <div class="lay"><div class="stage"><div class="m l2"><img src="img/seaweed-farmer.jpg" alt="" loading="lazy"><img src="img/bench.jpg" alt="" loading="lazy"></div></div><h3 class="serif">Side by side</h3><p>Choose two photos. They sit next to each other straight away.</p></div>
+  <div class="lay"><div class="stage"><div class="m l3"><img src="img/railway.jpg" alt="" loading="lazy"><img src="img/roadside.jpg" alt="" loading="lazy"><img src="img/banana-grove.jpg" alt="" loading="lazy"></div></div><h3 class="serif">Three across</h3><p>Choose three, then press <b>Row</b> under Rearrange all.</p></div>
+  <div class="lay"><div class="stage"><div class="m lb"><img src="img/night-alley.jpg" alt="" loading="lazy"><img src="img/washing-line.jpg" alt="" loading="lazy"><img src="img/black-beach.jpg" alt="" loading="lazy"></div></div><h3 class="serif">One big, two small</h3><p>Press <b>Mix</b> for different sizes, like a gallery wall.</p></div>
+  <div class="lay"><div class="stage"><div class="m l4"><img src="img/three-friends.jpg" alt="" loading="lazy"><img src="img/shoreline.jpg" alt="" loading="lazy"><img src="img/shelter.jpg" alt="" loading="lazy"><img src="img/crow.jpg" alt="" loading="lazy"></div></div><h3 class="serif">A grid</h3><p>Choose four or more and press <b>Grid</b>.</p></div>
+  <div class="lay"><div class="stage"><div class="m ls"><img src="img/seawall.jpg" alt="" loading="lazy"><img src="img/doorway.jpg" alt="" loading="lazy"></div></div><h3 class="serif">Stacked</h3><p>Press <b>Column</b>, or drop a photo on the bottom edge of another.</p></div>
+ </div>
+</div></section>
+
 <section id="how"><div class="wrap">
- <div class="steps">
-  <div><b>01</b><h3>Upload</h3><p>Drop in two or three full-size files. Nothing is shrunk for print.</p></div>
-  <div><b>02</b><h3>Lay out</h3><p>Side by side or stacked. Drag to reframe each picture.</p></div>
-  <div><b>03</b><h3>Set the border</h3><p>Any colour, any width, each side on its own.</p></div>
-  <div><b>04</b><h3>Print and frame</h3><p>Printed on fine art paper, framed by hand and posted to you.</p></div>
+ <h2 class="serif" style="margin:0 0 0;font-size:clamp(34px,4vw,44px);line-height:1.05;padding-top:88px">Four steps <i>to a print on your wall.</i></h2>
+ <div class="steps" style="margin-top:28px">
+  <div><b>01</b><h3>Choose your photos</h3><p>Press <a href="make/">Start a pair</a>, then Choose photos. Pick two or more at once. Full-size files are kept for print.</p></div>
+  <div><b>02</b><h3>Arrange them</h3><p>Use Mix, Row, Column or Grid. Drag one photo onto another to swap them, or onto an edge to put it beside, above or below.</p></div>
+  <div><b>03</b><h3>Shape and border</h3><p>Pick a shape such as square or 4:5. Set the gap and the border, and its colour.</p></div>
+  <div><b>04</b><h3>Send to Print shop</h3><p>Choose the size, print, mount or frame, and where to post it. Your file to download comes with the order.</p></div>
  </div>
 </div></section>
 
@@ -93,9 +122,9 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
  <div class="txt">
   <p class="kick">The power of a pair</p>
   <h2 class="serif">One frame shows the place.<br><i>Two tell the story.</i></h2>
-  <p>A portrait beside the place it was made. A wide view and a detail. Two moments a second apart. Pairs make people stop and look for what links them.</p>
+  <p>A portrait beside the moment of action. A wide view and a detail. Two moments a second apart. Pairs make people stop and look for what links them.</p>
  </div>
- <div class="pic"><div class="pair dark"><img src="img/railway.jpg" width="1600" height="1122" alt="A man in a white cap standing on railway tracks under palm trees"><img src="img/banana-grove.jpg" width="1600" height="1066" alt="A man in a sarong standing in front of banana plants"></div></div>
+ <div class="pic"><img class="mount" src="img/pair-court.jpg" width="1600" height="1002" alt="A diptych: a man holding a basketball against green fencing, beside him leaping for the ball below a block of flats" loading="lazy"></div>
 </div></section>
 
 <style>
