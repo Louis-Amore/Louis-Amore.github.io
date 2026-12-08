@@ -313,7 +313,7 @@ input[type=number],input[type=text],select{border-radius:8px}
 .pitem .prow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:15px}
 .pitem .prm{background:none;border:0;padding:8px 0;color:#5a5a5a;text-decoration:underline;font-size:14px;min-height:44px}
 .pitem .prm:hover{color:#141414}
-.pacts{display:flex;gap:18px;flex:none}
+.pleft{display:grid;gap:18px;justify-items:center}.pedit{width:100%;justify-content:center}
 .pmore{margin:-12px 0 24px;gap:8px}
 .pempty{text-align:center;padding:48px 24px;border-top:1px solid #141414}
 .pempty p{margin:0 0 18px;font-size:17px;color:#3d3d3d}
@@ -2258,7 +2258,8 @@ async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:n
 function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;$('#pMore').hidden=!SHOP.length;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=fr?frameFit(it,it.size):null;
   const pic=fr?`<div class="pimg framed" style="--fr:${P_FRAME[it.frame]};aspect-ratio:${f.fw}/${f.fh};display:grid;place-items:center;padding:0"><img src="${it.img}" alt="${esc(it.name)}" style="width:${(f.pw/f.fw*100).toFixed(1)}%;${it.fit==='border'?'':'outline:1px solid rgba(0,0,0,.12);outline-offset:2px'}"></div>`:`<div class="pimg"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
-  return `<article class="pitem" data-i="${i}">${pic}<div>
+  const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout';
+  return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button></div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
   <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{const [a,b]=dims(it,l);return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(P_PRICE[it.finish][j])}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
@@ -2267,7 +2268,7 @@ function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;$('
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>
   ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it leaves a lot of white in a standard frame.${it.fit!=='border'?' A white border printed on makes the picture bigger.':''} Or go back and pick a shape like 3:2 or 4:5 so it fills the frame.</p><div class="row">${it.fit!=='border'?`<button type="button" class="ghost" data-fitb="${i}">Use a white border</button>`:''}<button type="button" class="ghost" data-golay="1">Back to Layout</button></div></div>`:''}
   <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
-  <div class="prow"><span>${fr?`Frame ${f.fw} × ${f.fh} cm (${f.fw*10} × ${f.fh*10} mm), picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':'in a white mount cut to fit'}`:`${w} × ${h} cm (${w*10} × ${h*10} mm)`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><span class="pacts"><button type="button" class="prm" data-edit="${i}">Change it</button><button type="button" class="prm" data-rm="${i}">Remove</button></span></div></div></article>`}).join('');
+  <div class="prow"><span>${fr?`Frame ${f.fw} × ${f.fh} cm (${f.fw*10} × ${f.fh*10} mm), picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':'in a white mount cut to fit'}`:`${w} × ${h} cm (${w*10} × ${h*10} mm)`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
  const n=SHOP.reduce((a,it)=>a+it.qty,0);
  const sub=SHOP.reduce((a,it)=>a+unit(it)*it.qty,0),z=P_ZONES.find(x=>x[0]===PSET.zone)||P_ZONES[0],post=SHOP.length?(SHOP.some(it=>it.finish===2)?z[3]:z[2]):0;
  const cd=P_CODES[PSET.code],disc=cd?Math.round(sub*cd.pct)/100:0;
