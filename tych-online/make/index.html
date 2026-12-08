@@ -8,7 +8,7 @@
 <meta name="claude:search" content="A photo layout maker for diptychs, triptychs and grids, plus borders for whole sets of photos. Drop photos in, set the shape, gap and border, then order a print or pay to download the full-size file. Grey easel workspace with a settings column on the right.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Bebas+Neue&family=Bodoni+Moda:wght@400;500&family=EB+Garamond:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Bebas+Neue&family=Bodoni+Moda:wght@400;500&family=EB+Garamond:wght@400;500&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a quiet, precise darkroom tool — the photos are the only loud thing.
    IDEA: a darkroom bench: neutral grey easel for judging prints, one safelight red for action.
@@ -281,6 +281,18 @@ input[type=number],input[type=text],select{border-radius:8px}
 .licbox.ord .opts{border-top:1px solid #141414;gap:0}
 .licbox.ord img{box-shadow:0 14px 30px rgba(20,20,20,.18)}
 #toast{border-radius:999px}
+.tour{position:fixed;inset:0;z-index:70;pointer-events:none}
+.tour svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tour .ring{fill:none;stroke:#3d3d3d;stroke-width:1.6;stroke-linecap:round}
+.tour .arrow{fill:none;stroke:#3d3d3d;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tcard{position:absolute;width:min(300px,calc(100vw - 32px));background:#fff;border:1px solid #dcdcda;border-radius:10px;padding:18px 18px 14px;box-shadow:0 14px 34px rgba(20,20,20,.18);pointer-events:auto}
+.tcard .tn{font:600 13px/1 "Schibsted Grotesk",sans-serif;letter-spacing:.08em;color:#6b6b6b;text-transform:uppercase}
+.tcard p{margin:8px 0 14px;font:500 25px/1.15 Caveat,"Segoe Print",cursive;color:#141414}
+.tcard .tb{display:flex;gap:8px;align-items:center}
+.tcard .tb .go{width:auto;flex:1;min-height:42px;font-size:15px}
+.tcard .tb .ghost{min-height:42px}
+.tcard .skip{margin-left:auto;background:none;border:0;color:#6b6b6b;text-decoration:underline;font-size:14px;padding:8px 0;cursor:pointer}
+#tourBtn{white-space:nowrap}#tourBtn svg{width:16px;height:16px}
 .pcount{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:#1f7a43;color:#fff;font-size:12px;font-weight:500;vertical-align:1px}
 .shopstage{overflow-y:auto;place-items:start center;padding:48px 32px}
 .shopwrap{width:min(860px,100%)}
@@ -2295,6 +2307,55 @@ shopSave();
 {const pic=t=>t&&t.closest&&t.closest('#lCv,#bCv,#lOv,.board,.pimg,#ordImg');
  document.addEventListener('contextmenu',e=>{if(pic(e.target))e.preventDefault()});
  document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG'&&pic(e.target))e.preventDefault()});}
+
+/* ---------- First-visit guide: pencil notes that point at each part ----------
+   Shows once (remembered in this browser); "Guide" in the top bar replays it. */
+{const H=t=>{const h=[...$$('#lPanel h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
+ const STEPS=[
+  {el:()=>(!$('#lEmpty').hidden&&$('#lPickBtn'))||$('#lAdd'),t:'Start here. Pick two, three or more photos at once.'},
+  {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Change how they sit: Mix, Row, Column or Grid.'},
+  {el:()=>H('Shape'),t:'Pick a shape. Auto keeps every photo whole; the others crop to fit.'},
+  {el:()=>H('Spacing and border'),t:'Set the gap, the border and its colour.'},
+  {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop.'},
+  {el:()=>$('#tabP'),t:'Choose size, frame and delivery here, then check out.'},
+  {el:()=>$('#tabB'),t:'Border puts a frame round single photos, one or a whole set.'}];
+ let i=0,box=null;
+ const pt=(x,y)=>`${Math.round(x)} ${Math.round(y)}`;
+ function draw(){if(!box)return;const st=STEPS[i],el=st.el();if(!el){next(1);return}
+  const R=el.getBoundingClientRect(),W=innerWidth,Hh=innerHeight,card=box.querySelector('.tcard');
+  card.querySelector('.tn').textContent=`${i+1} of ${STEPS.length}`;card.querySelector('p').textContent=st.t;
+  card.querySelector('.tnext').textContent=i===STEPS.length-1?'Done':'Next';card.querySelector('.tback').hidden=!i;
+  const cw=card.offsetWidth,ch=card.offsetHeight,pad=10;let x,y,side;
+  if(R.left>cw+70){side='l';x=R.left-cw-56;y=Math.min(Math.max(16,R.top+R.height/2-ch/2),Hh-ch-16)}
+  else if(Hh-R.bottom>ch+70){side='b';x=Math.min(Math.max(16,R.left),W-cw-16);y=R.bottom+56}
+  else{side='t';x=Math.min(Math.max(16,R.left),W-cw-16);y=Math.max(16,R.top-ch-56)}
+  card.style.left=x+'px';card.style.top=y+'px';
+  /* a hand-drawn ring: two loose rounded rectangles, slightly off each other */
+  const r1=`M${pt(R.left-pad,R.top-pad+6)} Q${pt(R.left-pad,R.top-pad)} ${pt(R.left-pad+8,R.top-pad)} L${pt(R.right+pad-6,R.top-pad-1)} Q${pt(R.right+pad+1,R.top-pad)} ${pt(R.right+pad,R.top-pad+8)} L${pt(R.right+pad+1,R.bottom+pad-6)} Q${pt(R.right+pad,R.bottom+pad+1)} ${pt(R.right+pad-8,R.bottom+pad)} L${pt(R.left-pad+6,R.bottom+pad+1)} Q${pt(R.left-pad-1,R.bottom+pad)} ${pt(R.left-pad,R.bottom+pad-8)} Z`;
+  const r2=`M${pt(R.left-pad+3,R.top-pad-2)} L${pt(R.right+pad+4,R.top-pad+2)} L${pt(R.right+pad-2,R.bottom+pad+3)} L${pt(R.left-pad-3,R.bottom+pad-1)} Z`;
+  let ax,ay,bx,by;
+  if(side==='l'){ax=x+cw+6;ay=y+ch/2;bx=R.left-pad-6;by=R.top+R.height/2}
+  else if(side==='b'){ax=x+Math.min(cw/2,60);ay=y-6;bx=Math.min(R.left+R.width/2,R.right-10);by=R.bottom+pad+6}
+  else{ax=x+Math.min(cw/2,60);ay=y+ch+6;bx=Math.min(R.left+R.width/2,R.right-10);by=R.top-pad-6}
+  const mx=(ax+bx)/2+(side==='l'?0:30),my=(ay+by)/2-(side==='l'?36:0),ang=Math.atan2(by-my,bx-mx),hl=11;
+  const head=`M${pt(bx-hl*Math.cos(ang-0.45),by-hl*Math.sin(ang-0.45))} L${pt(bx,by)} L${pt(bx-hl*Math.cos(ang+0.45),by-hl*Math.sin(ang+0.45))}`;
+  box.querySelector('svg').innerHTML=`<path class="ring" d="${r1}"/><path class="ring" d="${r2}" opacity=".45"/><path class="arrow" d="M${pt(ax,ay)} Q${pt(mx,my)} ${pt(bx,by)}"/><path class="arrow" d="${head}"/>`}
+ function show(){const st=STEPS[i],el=st.el();if(!el){next(1);return}
+  const sc=el.closest('.panel');if(sc){const er=el.getBoundingClientRect(),pr=sc.getBoundingClientRect();if(er.top<pr.top+20||er.bottom>pr.bottom-20)sc.scrollTop+=er.top-pr.top-pr.height/3}
+  if(el.getBoundingClientRect().bottom>innerHeight||el.getBoundingClientRect().top<0)el.scrollIntoView({block:'center'});
+  requestAnimationFrame(draw)}
+ function next(d){i+=d;if(i>=STEPS.length||i<0)return end();show()}
+ function end(){if(box){box.remove();box=null}removeEventListener('resize',draw);removeEventListener('scroll',draw,true);try{localStorage.setItem('tychweb.tour','1')}catch(e){}}
+ function start(){if(mode!=='layout')setMode('layout');end();i=0;box=document.createElement('div');box.className='tour';
+  box.innerHTML='<svg aria-hidden="true"></svg><div class="tcard" role="dialog" aria-label="How it works"><span class="tn"></span><p></p><div class="tb"><button type="button" class="ghost tback">Back</button><button type="button" class="go tnext">Next</button><button type="button" class="skip">Skip</button></div></div>';
+  document.body.appendChild(box);box.querySelector('.tnext').onclick=()=>next(1);box.querySelector('.tback').onclick=()=>next(-1);box.querySelector('.skip').onclick=end;
+  box.addEventListener('keydown',e=>{if(e.key==='Escape')end()});
+  addEventListener('resize',draw);addEventListener('scroll',draw,true);show();setTimeout(()=>box&&box.querySelector('.tnext').focus(),50)}
+ const tb=document.createElement('button');tb.className='ghost';tb.id='tourBtn';tb.type='button';
+ tb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Guide';tb.title='Show how it works';tb.onclick=start;
+ const undoB=$('#undo');if(undoB)undoB.parentElement.insertBefore(tb,undoB);
+ let seen=false;try{seen=localStorage.getItem('tychweb.tour')==='1'}catch(e){}
+ if(!seen)setTimeout(start,700)}
 
 /* ---------- Print sizes come from the Print shop ----------
    Layout sets the shape only; the paper-size (cm) mode and cm borders are hidden so nobody thinks they set the print size. */
