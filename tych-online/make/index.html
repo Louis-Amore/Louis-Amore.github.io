@@ -2234,19 +2234,24 @@ function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
 const FULL=new Map();
 /* src remembers how each print was made (the layout or border settings), so "Change it" can reopen it */
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,frame:'Oak',qty:1,src});if(full)FULL.set(id,full);shopSave();return true}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,frame:'Oak',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);shopSave();return true}
 /* while changing a print, sending it again updates that print (size, frame and the rest are kept) */
 let EDIT=null;
-function shopReplace(cv,full,src){const it=SHOP.find(x=>x.id===EDIT.id);if(!it||!cv||!cv.width)return false;it.img=thumbOf(cv);it.ratio=cv.width/cv.height;it.src=src;if(full)FULL.set(it.id,full);else FULL.delete(it.id);shopSave();return true}
+/* each print keeps its own copy of the photos it was made from, so it can be edited even after they are removed from Layout or Border (until the tab is closed) */
+const KEEP=new Map();
+function keepPhotos(id,src){if(!src)return;if(src.type==='L'){let o;try{o=JSON.parse(src.snap)}catch(e){return}KEEP.set(id,{L:treeImgs(o.root,[]).map(x=>IM.get(x)).filter(Boolean)})}
+ else{const f=BF.find(x=>x.name===src.file);if(f)KEEP.set(id,{B:f})}}
+function shopReplace(cv,full,src){const it=SHOP.find(x=>x.id===EDIT.id);if(!it||!cv||!cv.width)return false;it.img=thumbOf(cv);it.ratio=cv.width/cv.height;it.src=src;keepPhotos(it.id,src);if(full)FULL.set(it.id,full);else FULL.delete(it.id);shopSave();return true}
 function editUI(){$('#lOrder').textContent=EDIT&&EDIT.type==='L'?'Update print in Print shop':'Send to Print shop';$('#bShopOne').textContent=EDIT&&EDIT.type==='B'?'Update print in Print shop':'Send this photo to Print shop'}
 const lSnap=()=>JSON.stringify({...L}),bSnap=()=>JSON.stringify(S.B);
 function treeImgs(n,out){if(!n)return out;if(n.t==='i')out.push(n.img);for(const k of Object.values(n))if(Array.isArray(k))k.forEach(c=>c&&typeof c==='object'&&treeImgs(c,out));return out}
 function shopEdit(i){const it=SHOP[i];if(!it)return;const src=it.src;
  if(!src)return toast('This print can’t be reopened. Make it again in Layout or Border.');
  if(src.type==='L'){let o;try{o=JSON.parse(src.snap)}catch(e){return}
+  const kept=KEEP.get(it.id);if(kept&&kept.L)kept.L.forEach(e=>{if(!IM.has(e.id))IM.set(e.id,e)});
   if(treeImgs(o.root,[]).some(id=>!IM.has(id)))return toast('Some of its photos aren’t open any more. Add them again in Layout to change it.');
-  selN=null;Object.assign(L,o);syncL();update();EDIT={id:it.id,type:'L'};setMode('layout')}
- else{const ix=BF.findIndex(f=>f.name===src.file);if(ix<0)return toast('That photo isn’t open any more. Add it again in Border to change it.');
+  snap(true);selN=null;Object.assign(L,o);syncL();update();EDIT={id:it.id,type:'L'};setMode('layout')}
+ else{let ix=BF.findIndex(f=>f.name===src.file);const kept=KEEP.get(it.id);if(ix<0&&kept&&kept.B){BF.push(kept.B);ix=BF.length-1}if(ix<0)return toast('That photo isn’t open any more. Add it again in Border to change it.');
   const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));bi=ix;syncB();paintB();EDIT={id:it.id,type:'B'};setMode('border')}
  editUI();toast('Make your changes, then press Update print in Print shop.','Cancel',()=>{EDIT=null;editUI()})}
 async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full=new Map();
@@ -2284,7 +2289,7 @@ async function shopDownload(i,w){const it=SHOP[i],f=it&&FULL.get(it.id);if(!paid
 $('#pList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){shopEdit(+ed.dataset.edit);return}
  const fb=e.target.closest('[data-fitb]');if(fb){const it=SHOP[+fb.dataset.fitb];if(it){it.fit='border';shopSave();shopRender()}return}
  if(e.target.closest('[data-golay]')){setMode('layout');return}
- const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const gone=SHOP.splice(+b.dataset.rm,1)[0];if(gone)FULL.delete(gone.id);shopSave();shopRender()});
+ const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const gone=SHOP.splice(+b.dataset.rm,1)[0];if(gone){FULL.delete(gone.id);KEEP.delete(gone.id)}shopSave();shopRender()});
 ['#pEmpty'].forEach(x=>$(x).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)}));
 $('#pZone').innerHTML=P_ZONES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.zone;
 $('#pZone').onchange=e=>{PSET.zone=e.target.value;psetSave();shopRender()};
