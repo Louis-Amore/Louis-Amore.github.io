@@ -172,8 +172,10 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 .cards{border-top:1px solid var(--ink);margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .cards article{padding:28px 28px 28px 0;border-right:1px solid var(--line)}
 .cards article+article{padding-left:28px}.cards article:last-child{border-right:0}
-.cards .stage{background:var(--easel);aspect-ratio:4/3;display:grid;place-items:center;padding:24px}
-.cards .stage img{max-height:100%;width:auto;object-fit:contain}
+.cards .stage{background:var(--easel);height:clamp(220px,21vw,260px);display:grid;place-items:center;padding:20px;overflow:hidden}
+.cards .stage>img.flat{height:70%;width:auto;max-width:100%;object-fit:cover}
+.cards .stage>.mounted,.cards .stage>.framed{height:74%;display:flex;max-width:100%}
+.cards .stage>div img{height:100%;width:auto;max-width:100%;object-fit:cover}
 .cards .mounted{background:#fff;padding:14px;box-shadow:0 10px 24px rgba(20,20,20,.14)}
 .cards .framed{background:#fff;padding:12px;border:9px solid #a07a4f;box-shadow:0 12px 26px rgba(20,20,20,.2)}
 .cards .flat{box-shadow:0 8px 20px rgba(20,20,20,.12)}
