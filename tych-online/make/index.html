@@ -313,7 +313,7 @@ input[type=number],input[type=text],select{border-radius:8px}
 .pitem .prow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:15px}
 .pitem .prm{background:none;border:0;padding:8px 0;color:#5a5a5a;text-decoration:underline;font-size:14px;min-height:44px}
 .pitem .prm:hover{color:#141414}
-.pleft{display:grid;gap:18px;justify-items:center}.pedit{width:100%;justify-content:center}
+.pleft{display:grid;gap:18px;justify-items:center}.pedit{width:100%;justify-content:center}.pnoed{margin:0;font-size:13px;line-height:1.45;color:#5a5a5a;text-align:center}
 .pempty{text-align:center;padding:48px 24px;border-top:1px solid #141414}
 .pempty p{margin:0 0 18px;font-size:17px;color:#3d3d3d}
 .psum{font-size:15px;margin-bottom:18px;border-top:1px solid #141414}
@@ -2244,6 +2244,8 @@ function keepPhotos(id,src){if(!src)return;if(src.type==='L'){let o;try{o=JSON.p
 function shopReplace(cv,full,src){const it=SHOP.find(x=>x.id===EDIT.id);if(!it||!cv||!cv.width)return false;it.img=thumbOf(cv);it.ratio=cv.width/cv.height;it.src=src;keepPhotos(it.id,src);if(full)FULL.set(it.id,full);else FULL.delete(it.id);shopSave();return true}
 function editUI(){$('#lOrder').textContent=EDIT&&EDIT.type==='L'?'Update print in Print shop':'Send to Print shop';$('#bShopOne').textContent=EDIT&&EDIT.type==='B'?'Update print in Print shop':'Send this photo to Print shop'}
 const lSnap=()=>JSON.stringify({...L}),bSnap=()=>JSON.stringify(S.B);
+function editable(it){const s=it.src;if(!s)return false;if(KEEP.has(it.id))return true;
+ if(s.type==='L'){try{return treeImgs(JSON.parse(s.snap).root,[]).every(id=>IM.has(id))}catch(e){return false}}return BF.some(f=>f.name===s.file)}
 function treeImgs(n,out){if(!n)return out;if(n.t==='i')out.push(n.img);for(const k of Object.values(n))if(Array.isArray(k))k.forEach(c=>c&&typeof c==='object'&&treeImgs(c,out));return out}
 function shopEdit(i){const it=SHOP[i];if(!it)return;const src=it.src;
  if(!src)return toast('This print can’t be reopened. Make it again in Layout or Border.');
@@ -2261,8 +2263,8 @@ async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:n
 function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=fr?frameFit(it,it.size):null;
   const pic=fr?`<div class="pimg framed" style="--fr:${P_FRAME[it.frame]};aspect-ratio:${f.fw}/${f.fh};display:grid;place-items:center;padding:0"><img src="${it.img}" alt="${esc(it.name)}" style="width:${(f.pw/f.fw*100).toFixed(1)}%;${it.fit==='border'?'':'outline:1px solid rgba(0,0,0,.12);outline-offset:2px'}"></div>`:`<div class="pimg"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
-  const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout';
-  return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button></div><div>
+  const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout',canEd=editable(it);
+  return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
   <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{const [a,b]=dims(it,l);return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(P_PRICE[it.finish][j])}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
