@@ -2234,15 +2234,15 @@ function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
 const FULL=new Map();
 /* src remembers how each print was made (the layout or border settings), so "Change it" can reopen it */
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,frame:'Oak',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);shopSave();return true}
-/* while changing a print, sending it again updates that print (size, frame and the rest are kept) */
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,frame:'Oak',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);shopSave();return id}
+/* Edit takes a print out of the shop and back to Layout or Border; sending it again puts it back in the same place with the same options */
 let EDIT=null;
 /* each print keeps its own copy of the photos it was made from, so it can be edited even after they are removed from Layout or Border (until the tab is closed) */
 const KEEP=new Map();
 function keepPhotos(id,src){if(!src)return;if(src.type==='L'){let o;try{o=JSON.parse(src.snap)}catch(e){return}KEEP.set(id,{L:treeImgs(o.root,[]).map(x=>IM.get(x)).filter(Boolean)})}
  else{const f=BF.find(x=>x.name===src.file);if(f)KEEP.set(id,{B:f})}}
-function shopReplace(cv,full,src){const it=SHOP.find(x=>x.id===EDIT.id);if(!it||!cv||!cv.width)return false;it.img=thumbOf(cv);it.ratio=cv.width/cv.height;it.src=src;keepPhotos(it.id,src);if(full)FULL.set(it.id,full);else FULL.delete(it.id);shopSave();return true}
-function editUI(){$('#lOrder').textContent=EDIT&&EDIT.type==='L'?'Update print in Print shop':'Send to Print shop';$('#bShopOne').textContent=EDIT&&EDIT.type==='B'?'Update print in Print shop':'Send this photo to Print shop'}
+function editUI(){$('#lOrder').textContent=EDIT&&EDIT.type==='L'?'Send back to Print shop':'Send to Print shop';$('#bShopOne').textContent=EDIT&&EDIT.type==='B'?'Send back to Print shop':'Send this photo to Print shop'}
+function putBack(id){const it=SHOP.find(x=>x.id===id);if(!it||!EDIT)return;Object.assign(it,EDIT.opts);const at=SHOP.indexOf(it);SHOP.splice(at,1);SHOP.splice(Math.min(EDIT.pos,SHOP.length),0,it);EDIT=null;shopSave()}
 const lSnap=()=>JSON.stringify({...L}),bSnap=()=>JSON.stringify(S.B);
 function editable(it){const s=it.src;if(!s)return false;if(KEEP.has(it.id))return true;
  if(s.type==='L'){try{return treeImgs(JSON.parse(s.snap).root,[]).every(id=>IM.has(id))}catch(e){return false}}return BF.some(f=>f.name===s.file)}
@@ -2252,10 +2252,11 @@ function shopEdit(i){const it=SHOP[i];if(!it)return;const src=it.src;
  if(src.type==='L'){let o;try{o=JSON.parse(src.snap)}catch(e){return}
   const kept=KEEP.get(it.id);if(kept&&kept.L)kept.L.forEach(e=>{if(!IM.has(e.id))IM.set(e.id,e)});
   if(treeImgs(o.root,[]).some(id=>!IM.has(id)))return toast('Some of its photos aren’t open any more. Add them again in Layout to change it.');
-  snap(true);selN=null;Object.assign(L,o);syncL();update();EDIT={id:it.id,type:'L'};setMode('layout')}
+  snap(true);selN=null;Object.assign(L,o);syncL();update();takeOut(i,'L');setMode('layout')}
  else{let ix=BF.findIndex(f=>f.name===src.file);const kept=KEEP.get(it.id);if(ix<0&&kept&&kept.B){BF.push(kept.B);ix=BF.length-1}if(ix<0)return toast('That photo isn’t open any more. Add it again in Border to change it.');
-  const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));bi=ix;syncB();paintB();EDIT={id:it.id,type:'B'};setMode('border')}
- editUI();toast('Make your changes, then press Update print in Print shop.','Cancel',()=>{EDIT=null;editUI()})}
+  const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));bi=ix;syncB();paintB();takeOut(i,'B');setMode('border')}
+ editUI();toast('Taken out of the Print shop while you change it. Press Send back to Print shop when you’re done.')}
+function takeOut(i,type){const it=SHOP[i];EDIT={type,pos:i,opts:{size:it.size,finish:it.finish,frame:it.frame,fit:it.fit,qty:it.qty}};SHOP.splice(i,1);FULL.delete(it.id);KEEP.delete(it.id);shopSave()}
 async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full=new Map();
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
@@ -2291,7 +2292,7 @@ async function shopDownload(i,w){const it=SHOP[i],f=it&&FULL.get(it.id);if(!paid
 $('#pList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){shopEdit(+ed.dataset.edit);return}
  const fb=e.target.closest('[data-fitb]');if(fb){const it=SHOP[+fb.dataset.fitb];if(it){it.fit='border';shopSave();shopRender()}return}
  if(e.target.closest('[data-golay]')){setMode('layout');return}
- const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const gone=SHOP.splice(+b.dataset.rm,1)[0];if(gone){FULL.delete(gone.id);KEEP.delete(gone.id)}shopSave();shopRender()});
+ const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const gone=SHOP.splice(+b.dataset.rm,1)[0];if(gone){FULL.delete(gone.id);KEEP.delete(gone.id);}shopSave();shopRender()});
 ['#pEmpty'].forEach(x=>$(x).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)}));
 $('#pZone').innerHTML=P_ZONES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.zone;
 $('#pZone').onchange=e=>{PSET.zone=e.target.value;psetSave();shopRender()};
@@ -2304,24 +2305,24 @@ $('#pDlCode').onclick=()=>{dlPending=null;openLic()};
 $('#pGo').onclick=()=>{$('#pMsg').textContent='Checkout opens once the print partner is connected. Nothing has been ordered or charged.'};
 const _setMode=setMode;
 setMode=function(m){const shop=m==='shop';$('#mP').hidden=!shop;$('#tabP').setAttribute('aria-selected',shop);
- if(!shop)return _setMode(m);
- if(EDIT){EDIT=null;editUI()}
+ if(!shop){const r=_setMode(m);editUI();return r}
  ['#mL','#mB','#mC','#mK'].forEach(x=>$(x).hidden=true);['#tabL','#tabB','#tabC','#tabK'].forEach(x=>$(x).setAttribute('aria-selected',false));
  mode='shop';try{undoUI()}catch(e){}shopRender()};
 const viewShop=()=>setMode('shop');
+$('#lClear').addEventListener('click',()=>{if(EDIT&&EDIT.type==='L'){EDIT=null;editUI()}},true);
 $('#lOrder').onclick=async()=>{if(!G||G.bad)return toast('Fix the size first: the border and gap are too big.');
  if(G.W>16384||G.H>16384||G.W*G.H>250e6)return toast('That’s larger than a browser can build. Try fewer or smaller photos.');
  const btn=$('#lOrder');btn.disabled=true;btn.textContent='Preparing your print…';
  {const n=nativeWidth();if(n&&n!==L.width){L.width=Math.min(n,16000);syncL();update()}}/* the print file always keeps the photos' full resolution */
  if(G.W>16384||G.H>16384||G.W*G.H>250e6){btn.disabled=false;editUI();return toast('That’s larger than a browser can build. Try fewer photos.')}
  try{const full=await layoutFull(),src={type:'L',snap:lSnap()};
-  if(EDIT&&EDIT.type==='L'){if(shopReplace($('#lCv'),full,src)){EDIT=null;viewShop();toast('Print updated.')}}
-  else if(shopAdd('Layout',`${G.W/G.H>=1?'Landscape':'Portrait'} layout`,$('#lCv'),full,src))toast('Added to your Print shop.','View',viewShop)}
+  const back=EDIT&&EDIT.type==='L',id=shopAdd('Layout',`${G.W/G.H>=1?'Landscape':'Portrait'} layout`,$('#lCv'),full,src);
+  if(id){if(back){putBack(id);viewShop();toast('Back in your Print shop.')}else toast('Added to your Print shop.','View',viewShop)}}
  finally{btn.disabled=false;editUI()}};
 $('#bShopOne').onclick=async()=>{const f=BF[bi],btn=$('#bShopOne');btn.disabled=true;
  try{const full=await borderFull(bi),src={type:'B',snap:bSnap(),file:f?f.name:''};
-  if(EDIT&&EDIT.type==='B'){if(shopReplace($('#bCv'),full,src)){EDIT=null;viewShop();toast('Print updated.')}}
-  else if(shopAdd('Photo with border',f?f.name:'Photo',$('#bCv'),full,src))toast('Added to your Print shop.','View',viewShop)}finally{btn.disabled=false;editUI()}};
+  const back=EDIT&&EDIT.type==='B',id=shopAdd('Photo with border',f?f.name:'Photo',$('#bCv'),full,src);
+  if(id){if(back){putBack(id);viewShop();toast('Back in your Print shop.')}else toast('Added to your Print shop.','View',viewShop)}}finally{btn.disabled=false;editUI()}};
 $('#bShopAll').onclick=async()=>{if(!BF.length)return;const keep=bi,btn=$('#bShopAll');btn.disabled=true;let n=0;
  try{for(let i=0;i<BF.length;i++){bi=i;await paintB();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));const full=await borderFull(i);if(shopAdd('Photo with border',BF[i].name,$('#bCv'),full,{type:'B',snap:bSnap(),file:BF[i].name}))n++}}
  finally{bi=keep;await paintB();btn.disabled=false}
