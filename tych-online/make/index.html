@@ -314,7 +314,6 @@ input[type=number],input[type=text],select{border-radius:8px}
 .pitem .prm{background:none;border:0;padding:8px 0;color:#5a5a5a;text-decoration:underline;font-size:14px;min-height:44px}
 .pitem .prm:hover{color:#141414}
 .pleft{display:grid;gap:18px;justify-items:center}.pedit{width:100%;justify-content:center}
-.pmore{margin:-12px 0 24px;gap:8px}
 .pempty{text-align:center;padding:48px 24px;border-top:1px solid #141414}
 .pempty p{margin:0 0 18px;font-size:17px;color:#3d3d3d}
 .psum{font-size:15px;margin-bottom:18px;border-top:1px solid #141414}
@@ -789,7 +788,6 @@ body.paid .pdl{display:none!important}
   <div class="shopwrap">
    <p class="kick">Print shop</p>
    <h2 class="shoph">Your prints</h2>
-   <div class="row pmore" id="pMore"><span style="font-size:14px;color:#5a5a5a">Make another print:</span><button type="button" class="ghost" data-goto="layout">Layout</button><button type="button" class="ghost" data-goto="border">Border</button></div>
    <div id="pList"></div>
    <div class="pempty" id="pEmpty"><p>Nothing here yet. Make a layout, or put borders on your photos, then press <b>Send to Print shop</b>.</p>
     <div class="row" style="justify-content:center"><button class="ghost" data-goto="layout">Make a layout</button><button class="ghost" data-goto="border">Add borders</button></div></div>
@@ -2255,7 +2253,7 @@ async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
-function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;$('#pMore').hidden=!SHOP.length;
+function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=fr?frameFit(it,it.size):null;
   const pic=fr?`<div class="pimg framed" style="--fr:${P_FRAME[it.frame]};aspect-ratio:${f.fw}/${f.fh};display:grid;place-items:center;padding:0"><img src="${it.img}" alt="${esc(it.name)}" style="width:${(f.pw/f.fw*100).toFixed(1)}%;${it.fit==='border'?'':'outline:1px solid rgba(0,0,0,.12);outline-offset:2px'}"></div>`:`<div class="pimg"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout';
@@ -2287,7 +2285,7 @@ $('#pList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'
  const fb=e.target.closest('[data-fitb]');if(fb){const it=SHOP[+fb.dataset.fitb];if(it){it.fit='border';shopSave();shopRender()}return}
  if(e.target.closest('[data-golay]')){setMode('layout');return}
  const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const gone=SHOP.splice(+b.dataset.rm,1)[0];if(gone)FULL.delete(gone.id);shopSave();shopRender()});
-['#pEmpty','#pMore'].forEach(x=>$(x).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)}));
+['#pEmpty'].forEach(x=>$(x).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)}));
 $('#pZone').innerHTML=P_ZONES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.zone;
 $('#pZone').onchange=e=>{PSET.zone=e.target.value;psetSave();shopRender()};
 const codeUI=()=>{const c=P_CODES[PSET.code];$('#pCode').value=PSET.code;$('#pCodeMsg').textContent=c?`Applied: ${c.label}.`:''};
