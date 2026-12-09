@@ -371,7 +371,8 @@ input[type=number],input[type=text],select{border-radius:8px}
 .fa.box{box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),inset -1px -1px 0 rgba(0,0,0,.45),0 3px 5px rgba(20,20,20,.22),0 26px 42px rgba(20,20,20,.3)}
 .fa-in{position:relative;display:grid;place-items:center;background:#fbfaf6;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 2px 4px rgba(0,0,0,.25),inset 2px 0 3px rgba(0,0,0,.08);overflow:hidden}
 .fa.box .fa-in{box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 7px 12px rgba(0,0,0,.3),inset 5px 0 9px rgba(0,0,0,.14),inset -3px 0 6px rgba(0,0,0,.08)}
-.fa-in img{display:block;box-shadow:0 0 0 2px #f3efe4,0 0 0 3px rgba(0,0,0,.09),inset 0 0 0 1px rgba(0,0,0,.1)}
+.fa.metal{background-image:linear-gradient(135deg,rgba(255,255,255,.45),rgba(255,255,255,0) 30%,rgba(0,0,0,.12) 55%,rgba(255,255,255,.3) 80%,rgba(0,0,0,.1))}
+.fa-in img{display:block;box-shadow:0 0 0 2px var(--bev,#f3efe4),0 0 0 3px rgba(0,0,0,.09),inset 0 0 0 1px rgba(0,0,0,.1)}
 .fa-in.bord img{box-shadow:none}
 .fa-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(122deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 24%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12) 100%)}
 .fa.ag .fa-in::after{background:linear-gradient(122deg,rgba(255,255,255,.06),rgba(255,255,255,0) 35%)}
@@ -2541,12 +2542,15 @@ $('#lOrder').disabled=$('#lExport').disabled;
 
 /* ---------- Print shop ----------
    Items keep a small preview and their shape. Checkout is not connected yet: the print partner sends the real files later. */
-const P_SIZES=[30,40,50,70],P_FINISH=['Print only','Mounted','Framed'],P_FRAME={Black:'#1d1d1c',White:'#f3f2ee',Natural:'#c7a173',Brown:'#5a3a26','Light grey':'#bebdb9','Dark grey':'#4a4a48'};
+const P_SIZES=[30,40,50,70],P_FINISH=['Print only','Mounted','Framed'],P_FRAME={Black:'#1d1d1c',White:'#f3f2ee',Natural:'#c7a173',Brown:'#5a3a26','Light grey':'#bebdb9','Dark grey':'#4a4a48',Gold:'#b8954f',Silver:'#b9bcbf'};
+const P_METAL=['Gold','Silver'];
+/* Mount colours Prodigi offers: [name, colour, colour of the bevel cut edge] */
+const P_MOUNTS=[['Snow white','#fbfaf6','#f3efe4'],['Off-white','#f0eadb','#e7dfcb'],['Black','#1e1e1d','#3a3a38']];
 const P_WOOD=['Natural','Brown'];
 /* Frame styles from Prodigi. face: frame width in cm seen from the front. add: extra £ by size. Starting guesses: set from Prodigi's prices.
    colours: the colours each style comes in; ukOnly: colours made in the UK only (box frame brown). */
 const P_STYLES=[
- {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0],colours:['Black','White','Natural','Brown','Light grey','Dark grey'],ukOnly:[]},
+ {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0],colours:['Black','White','Natural','Brown','Light grey','Dark grey','Gold','Silver'],ukOnly:[]},
  {id:'box',name:'Box frame',about:'Deeper solid wood frame that stands 33 mm off the wall, for a gallery look. Ready to hang.',face:2,add:[10,14,18,25],colours:['Black','White','Natural','Brown'],ukOnly:['Brown']}];
 /* Glass: Perspex as standard; moth-eye is an anti-reflective coating that looks almost like no glass at all. */
 const P_GLAZE=[{name:'Standard (Perspex)',short:'Perspex',add:[0,0,0,0]},{name:'Anti-glare (moth-eye)',short:'anti-glare glass',add:[15,20,28,40]}];
@@ -2601,8 +2605,8 @@ const coloursOf=it=>styleOf(it).colours.filter(c=>PSET.country==='GB'||!styleOf(
 /* old prints and changes of style or country: keep the frame colour only if that style makes it there */
 function fixFrames(){let n=0;SHOP.forEach(it=>{if(it.frame==='Oak')it.frame='Natural';if(!P_FRAME[it.frame])it.frame='Black';if(!coloursOf(it).includes(it.frame)){it.frame='Black';n++}});if(n)toast('Brown box frames are made in the UK only, so that frame is now black.')}
 /* draws a frame: f from frameFit (glass size fw × fh, picture pw), width in px or '' for the full width */
-function frameArt(it,f,w){const st=styleOf(it),face=st.face,ow=f.fw+2*face,oh=f.fh+2*face,c=it.frame,wood=P_WOOD.includes(c);
- return `<div class="fa ${st.id}${wood?' wood':''}${(it.glaze|0)?' ag':''}" style="--fc:${P_FRAME[c]||'#1d1d1c'};padding:${(face/ow*100).toFixed(2)}%;aspect-ratio:${ow}/${oh};${w?`width:${w}px`:''}"><div class="fa-in${it.fit==='border'?' bord':''}" style="aspect-ratio:${f.fw}/${f.fh}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.fw*100).toFixed(1)}%"></div></div>`}
+function frameArt(it,f,w){const st=styleOf(it),face=st.face,ow=f.fw+2*face,oh=f.fh+2*face,c=it.frame,wood=P_WOOD.includes(c),mt=P_MOUNTS[it.mount|0]||P_MOUNTS[0],bord=it.fit==='border';
+ return `<div class="fa ${st.id}${wood?' wood':''}${(it.glaze|0)?' ag':''}${P_METAL.includes(c)?' metal':''}" style="--fc:${P_FRAME[c]||'#1d1d1c'};padding:${(face/ow*100).toFixed(2)}%;aspect-ratio:${ow}/${oh};${w?`width:${w}px`:''}"><div class="fa-in${bord?' bord':''}" style="aspect-ratio:${f.fw}/${f.fh};${bord?'':`background:${mt[1]};--bev:${mt[2]}`}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.fw*100).toFixed(1)}%"></div></div>`}
 function fixPapers(){let n=0,why='';SHOP.forEach(it=>{const p=paperOf(it);if(!paperOK(p,it)){why=p.framed.length?`Framed ${p.name} is made in the UK only`:`${p.name} isn’t used for framed prints`;it.paper=0;n++}});
  if(n){shopSave();toast(`${why}, so ${n>1?'those prints':'that print'} now use${n>1?'':'s'} ${P_PAPERS[0].name}.`)}}
 /* how much of the frame the picture fills: below about half, the shape suits the frame badly */
@@ -2614,7 +2618,7 @@ function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
 const FULL=new Map();
 /* src remembers how each print was made (the layout or border settings), so "Change it" can reopen it */
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,paper:0,style:0,glaze:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);shopSave();return id}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);shopSave();return id}
 /* Edit takes a print out of the shop and back to Layout or Border; sending it again puts it back in the same place with the same options */
 let EDIT=null;
 /* each print keeps its own copy of the photos it was made from, so it can be edited even after they are removed from Layout or Border (until the tab is closed) */
@@ -2636,7 +2640,7 @@ function shopEdit(i){const it=SHOP[i];if(!it)return;const src=it.src;
  else{let ix=BF.findIndex(f=>f.name===src.file);const kept=KEEP.get(it.id);if(ix<0&&kept&&kept.B){BF.push(kept.B);ix=BF.length-1}if(ix<0)return toast('That photo isn’t open any more. Add it again in Border to change it.');
   const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));bi=ix;syncB();paintB();takeOut(i,'B');setMode('border')}
  editUI();toast('Taken out of the Print shop while you change it. Press Send back to Print shop when you’re done.')}
-function takeOut(i,type){const it=SHOP[i];EDIT={type,pos:i,opts:{size:it.size,finish:it.finish,paper:it.paper|0,style:it.style|0,glaze:it.glaze|0,frame:it.frame,fit:it.fit,qty:it.qty}};SHOP.splice(i,1);FULL.delete(it.id);KEEP.delete(it.id);shopSave()}
+function takeOut(i,type){const it=SHOP[i];EDIT={type,pos:i,opts:{size:it.size,finish:it.finish,paper:it.paper|0,style:it.style|0,glaze:it.glaze|0,mount:it.mount|0,frame:it.frame,fit:it.fit,qty:it.qty}};SHOP.splice(i,1);FULL.delete(it.id);KEEP.delete(it.id);shopSave()}
 async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full=new Map();
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
@@ -2650,15 +2654,16 @@ function shopRender(){SHOP.forEach(it=>{if(it.frame==='Oak'||!P_FRAME[it.frame])
   <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{const [a,b]=dims(it,l);return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
   <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(p.add[it.size])}</option>`:''}).join('')}</select></label>
-  ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>White mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
+  ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>Mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
   ${fr?`<label>Frame<select data-k="style">${P_STYLES.map((x,j)=>`<option value="${j}"${j===(it.style|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
   ${fr?`<label>Colour<select data-k="frame">${coloursOf(it).map(c=>`<option${c===it.frame?' selected':''}>${c}</option>`).join('')}</select></label>`:''}
+  ${fr&&it.fit!=='border'?`<label>Mount<select data-k="mount">${P_MOUNTS.map((x,j)=>`<option value="${j}"${j===(it.mount|0)?' selected':''}>${x[0]}</option>`).join('')}</select></label>`:''}
   ${fr?`<label>Glass<select data-k="glaze">${P_GLAZE.map((x,j)=>`<option value="${j}"${j===(it.glaze|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>
   <p class="ppaper">${fr?esc(styleOf(it).about)+' ':''}${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
   ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it leaves a lot of white in a standard frame.${it.fit!=='border'?' A white border printed on makes the picture bigger.':''} Or go back and pick a ratio like 3:2 or 4:5 so it fills the frame.</p><div class="row">${it.fit!=='border'?`<button type="button" class="ghost" data-fitb="${i}">Use a white border</button>`:''}<button type="button" class="ghost" data-golay="1">Back to Layout</button></div></div>`:''}
   <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
-  <div class="prow"><span>${fr?`Frame ${f.fw} × ${f.fh} cm (${f.fw*10} × ${f.fh*10} mm), picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':'in a white mount cut to fit'}`:`${w} × ${h} cm (${w*10} × ${h*10} mm)`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
+  <div class="prow"><span>${fr?`Frame ${f.fw} × ${f.fh} cm (${f.fw*10} × ${f.fh*10} mm), picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':`in a${(it.mount|0)===1?'n':''} ${(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase()} mount cut to fit`}`:`${w} × ${h} cm (${w*10} × ${h*10} mm)`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
  const n=SHOP.reduce((a,it)=>a+it.qty,0);
  const sub=SHOP.reduce((a,it)=>a+unit(it)*it.qty,0),C=pCountry(),z=P_ZONES.find(x=>x[0]===C[2])||P_ZONES[0],post=SHOP.length?(SHOP.some(it=>it.finish===2)?z[3]:z[2]):0;
  const cd=P_CODES[PSET.code],disc=cd?Math.round(sub*cd.pct)/100:0;
@@ -2686,7 +2691,7 @@ function viewWall(i){const it=SHOP[i];if(!it||!isFramed(it))return;const f=frame
  const H=wall.clientHeight,px=H/250,ow=f.fw+2*st.face,floor=H*.07,legs=12,body=64,place=v.querySelector('.fplace'),sb=v.querySelector('.fside');
  sb.style.width=140*px+'px';sb.style.height=body*px+'px';sb.style.bottom=(floor+legs*px)+'px';sb.style.setProperty('--leg',legs*px+'px');
  place.innerHTML=frameArt(it,f,Math.round(ow*px));place.style.bottom=(floor+(legs+body+22)*px)+'px';
- v.querySelector('.fcapt').innerHTML=`<b>${esc(it.frame)} ${esc(st.name.toLowerCase())}</b>Frame ${f.fw} × ${f.fh} cm, ${esc(glazeOf(it).short)}, ${esc(paperOf(it).short)}`;
+ v.querySelector('.fcapt').innerHTML=`<b>${esc(it.frame)} ${esc(st.name.toLowerCase())}</b>Frame ${f.fw} × ${f.fh} cm, ${it.fit==='border'?'white border':esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}, ${esc(paperOf(it).short)}`;
  setTimeout(()=>v.querySelector('.fx').focus(),30)}
 $('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)viewWall(+b.dataset.view)});
 {const v=$('#fView'),close=()=>{v.hidden=true};v.querySelector('.fx').onclick=close;v.addEventListener('click',e=>{if(e.target===v)close()});v.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
