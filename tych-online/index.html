@@ -8,10 +8,10 @@
 <meta name="description" content="Put two or three photographs side by side in your browser, choose the border and the frame, and we print, frame and post it to you.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600&family=Italianno&display=swap" rel="stylesheet">
 <style>
-/* House style: white page, grey easel for pictures, Instrument Serif headlines, Schibsted Grotesk text, one green accent. */
-:root{--paper:#fff;--easel:#ebebe9;--ink:#141414;--body:#3d3d3d;--caption:#5a5a5a;--mute:#6b6b6b;--line:#dcdcda;--accent:#1f7a43;--accent-deep:#165c32}
+/* In the Tych app's look: Schibsted Grotesk text, the app's blue, black main buttons with small corners. The big headlines keep Instrument Serif. */
+:root{--paper:#fff;--easel:#ebebe9;--ink:#141414;--body:#3d3d3d;--caption:#5a5a5a;--mute:#6b6b6b;--line:#dcdcda;--accent:#3d76a6;--accent-deep:#2c5a80;--acc:#a9cbe8;--pri:#1d1d1c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 img{display:block;max-width:100%;height:auto}
@@ -19,8 +19,8 @@ a{color:var(--ink)}a:hover{color:var(--accent)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 .serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
 .kick{margin:0 0 14px;font-family:"Bebas Neue",sans-serif;font-size:15px;letter-spacing:.14em;color:var(--accent)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border-radius:999px;font-size:17px;font-weight:500;text-decoration:none;border:1px solid var(--ink);color:var(--ink)}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.pri:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border-radius:4px;font-size:16px;font-weight:500;text-decoration:none;border:1px solid var(--ink);color:var(--ink)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:#000;border-color:#000;color:#fff}
 .btn:not(.pri):hover{border-color:var(--accent)}
 .mount{background:#fff;box-shadow:0 18px 40px rgba(20,20,20,.16),0 2px 6px rgba(20,20,20,.08)}
 .pair{display:flex;gap:clamp(8px,1.4vw,16px);padding:clamp(14px,3vw,40px)}
@@ -31,14 +31,17 @@ a{color:var(--ink)}a:hover{color:var(--accent)}
 header .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding-top:24px;padding-bottom:24px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
 .logo span{font-family:"Bebas Neue",sans-serif;font-size:24px;letter-spacing:.12em;line-height:1}
-.logo small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.logo small{font-family:'Italianno',cursive;font-size:30px;line-height:1;color:var(--acc);position:relative;top:2px}
+/* smaller headings and labels in the app's type; the serif stays for the big headlines */
+h3.serif{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;letter-spacing:-.01em}
+.lay h3.serif{font-size:18px}.cards h3.serif{font-size:20px}
 nav{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;font-size:15px}
 nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <a class="logo" href="./" aria-label="Tych Online home"><svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="#1f7a43" stroke-width="2.4" aria-hidden="true"><rect x="2.5" y="5" width="10" height="18" rx="1.5"/><rect x="15.5" y="5" width="10" height="18" rx="1.5"/></svg><span>TYCH</span><small>Online</small></a>
+ <a class="logo" href="./" aria-label="Tych Online home"><svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="#a9cbe8" stroke-width="2.4" aria-hidden="true"><rect x="2.5" y="5" width="10" height="18" rx="1.5"/><rect x="15.5" y="5" width="10" height="18" rx="1.5"/></svg><span>TYCH</span><small>Online</small></a>
  <nav aria-label="Main"><a href="#how">How it works</a><a href="#prints">Prints and frames</a><a class="btn pri" href="make/">Start your print</a></nav>
 </div></header>
 
@@ -187,17 +190,17 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
  <p class="kick">Prints and frames</p>
  <h2 class="serif">Made to hang.<br><i>Not to sit in a drawer.</i></h2>
  <div class="cards">
-  <article><div class="stage"><img class="flat" src="img/washing-line.jpg" width="1600" height="1066" alt="Washing on a line in front of a black lighthouse and a power station" loading="lazy"></div><h3 class="serif">Print only</h3><p>Fine art paper, sent flat in a rigid mailer. From £24.</p></article>
-  <article><div class="stage"><div class="mounted"><img src="img/black-beach.jpg" width="1600" height="1068" alt="Sunbathers on a black pebble beach with surf behind" loading="lazy"></div></div><h3 class="serif">Mounted</h3><p>Print on a white mount, ready for your own frame. From £39.</p></article>
-  <article><div class="stage"><div class="framed"><img src="img/night-alley.jpg" width="1600" height="1066" alt="Two people under an umbrella walking down a wet alley at night, lit red" loading="lazy"></div></div><h3 class="serif">Framed</h3><p>Standard frame sizes in oak, black or white, with a white mount cut to fit your layout. Glazed and ready to hang. From £69.</p></article>
+  <article><div class="stage"><img class="flat" src="img/washing-line.jpg" width="1600" height="1066" alt="Washing on a line in front of a black lighthouse and a power station" loading="lazy"></div><h3 class="serif">Print only</h3><p>Fine art paper, sent flat in a rigid mailer. From £22.</p></article>
+  <article><div class="stage"><div class="mounted"><img src="img/black-beach.jpg" width="1600" height="1068" alt="Sunbathers on a black pebble beach with surf behind" loading="lazy"></div></div><h3 class="serif">Mounted</h3><p>Print on a white mount, ready for your own frame. From £38.</p></article>
+  <article><div class="stage"><div class="framed"><img src="img/night-alley.jpg" width="1600" height="1066" alt="Two people under an umbrella walking down a wet alley at night, lit red" loading="lazy"></div></div><h3 class="serif">Framed</h3><p>Standard frame sizes in black, white, natural wood and more, with a white mount cut to fit your layout. Glazed and ready to hang. From £49.</p></article>
  </div>
- <p style="margin:20px 0 0;font-size:15px;color:var(--caption)">Sizes from 30 to 70 cm on the long edge. Prices include VAT. UK delivery from £4.95, and we post to Europe, the USA and Canada and the rest of the world. Every print comes with its file to download.</p>
+ <p style="margin:20px 0 0;font-size:15px;color:var(--caption)">Sizes from A4 to A0, including the standard frame sizes. Prices include VAT. UK delivery from £4.95, and we post to Europe, the USA and Canada and the rest of the world. Every print comes with its file to download.</p>
 </div></section>
 
 <style>
 .app{margin-top:110px;background:var(--easel);padding:48px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
 .app>div{flex:1 1 420px}
-.app small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--caption);margin-bottom:8px}
+.app small{display:block;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
 .app h2{margin:0;font-size:34px;line-height:1.1}
 .app p{margin:10px 0 0;font-size:15px;color:var(--caption)}
 footer .wrap{padding-top:64px;padding-bottom:48px}
