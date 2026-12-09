@@ -384,11 +384,22 @@ input[type=number],input[type=text],select{border-radius:8px}
 .room .fa{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.4),2px 3px 4px rgba(20,20,20,.22),9px 14px 18px rgba(20,20,20,.22)}
 .room .fa.box{box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),inset -1px -1px 0 rgba(0,0,0,.45),4px 5px 6px rgba(20,20,20,.26),18px 24px 26px rgba(20,20,20,.26)}
 .room-tag{position:absolute;right:12px;bottom:12px;margin:0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.85);font-size:12px;color:#3d3d3d;pointer-events:none}
-.pitem.fr{grid-template-columns:minmax(0,1fr);gap:18px}
-.pitem.fr .pleft{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pitem.fr .pleft .pedit{width:auto}
+.pstage{margin:0 0 8px}
+.pstage .room{border-radius:8px;width:min(100%,calc(62vh * var(--ar,1.2)));margin:0 auto}
+.pstage-bar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:14px 0 6px}
+.pstage-cap{margin:0;font-size:14px;line-height:1.5;color:#3d3d3d}.pstage-cap b{font-weight:500;color:#141414}.pstage-cap span{color:#5a5a5a}
+.seg{display:inline-flex;flex:none;border:1px solid #dcdcda;border-radius:999px;padding:3px;background:#fff}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;color:#3d3d3d;cursor:pointer}
+.seg button[aria-pressed=true]{background:#141414;color:#fff}
+.pa{position:relative;width:100%;box-sizing:border-box;background:#fbfaf6;box-shadow:0 1px 2px rgba(20,20,20,.2),6px 10px 16px rgba(20,20,20,.18)}
+.pa img{display:block;width:100%;height:100%;object-fit:cover}
+.pa.mt img{box-shadow:0 0 0 2px #f3efe4,0 0 0 3px rgba(0,0,0,.09)}
+.pitem .pleft .pimg{cursor:pointer;transition:outline-color .15s;outline:2px solid transparent;outline-offset:6px}
+.pitem.sel .pleft .pimg{outline-color:#1f7a43}
+.pitem .ponwall{margin:0;font-size:12px;color:#1f7a43;font-weight:500;visibility:hidden}.pitem.sel .ponwall{visibility:visible}
 .fview{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,20,20,.6);padding:24px}
 .fview[hidden]{display:none}
-.fwall{position:relative;width:min(1200px,100%,calc((100vh - 120px) * 1.176));background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.fwall{position:relative;width:min(1200px,100%,calc((100vh - 120px) * var(--ar,1.176)));background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
 .fwall .room{border-radius:0;box-shadow:none;cursor:default}
 .fwall .fcap{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px;font-size:14px;color:#3d3d3d}.fwall .fcap p{margin:0}
 .fwall .fcap b{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:24px;color:#141414;margin-right:8px}
@@ -882,6 +893,8 @@ body.paid .pdl{display:none!important}
   <div class="shopwrap">
    <p class="kick">Print shop</p>
    <h2 class="shoph">Your prints</h2>
+   <div class="pstage" id="pStage" hidden><div id="pScene" title="Click to see it bigger"></div>
+    <div class="pstage-bar"><p class="pstage-cap" id="pStageCap"></p><div class="seg" id="pRoomSeg" role="group" aria-label="View"><button type="button" data-room="0">Room</button><button type="button" data-room="1">Close-up</button></div></div></div>
    <div id="pList"></div>
    <div class="pempty" id="pEmpty"><p>Nothing here yet. Make a layout, or put borders on your photos, then press <b>Send to Print shop</b>.</p>
     <div class="row" style="justify-content:center"><button class="ghost" data-goto="layout">Make a layout</button><button class="ghost" data-goto="border">Add borders</button></div></div>
@@ -2611,20 +2624,41 @@ function fixFrames(){let n=0;SHOP.forEach(it=>{if(it.frame==='Oak')it.frame='Nat
 /* draws a frame: f from frameFit (glass size fw × fh, picture pw), width in px or '' for the full width */
 function frameArt(it,f,w){const st=styleOf(it),face=st.face,ow=f.fw+2*face,oh=f.fh+2*face,c=it.frame,wood=P_WOOD.includes(c),mt=P_MOUNTS[it.mount|0]||P_MOUNTS[0],bord=it.fit==='border';
  return `<div class="fa ${st.id}${wood?' wood':''}${(it.glaze|0)?' ag':''}${P_METAL.includes(c)?' metal':''}" style="--fc:${P_FRAME[c]||'#1d1d1c'};padding:${(face/ow*100).toFixed(2)}%;aspect-ratio:${ow}/${oh};${w?`width:${w}px`:''}"><div class="fa-in${bord?' bord':''}" style="aspect-ratio:${f.fw}/${f.fh};${bord?'':`background:${mt[1]};--bev:${mt[2]}`}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.fw*100).toFixed(1)}%"></div></div>`}
-/* The room: photo by Imani Bahati on Unsplash (free under the Unsplash License), 
-   Cropped to 1400 × 1190. pxcm: the sideboard, taken as 150 cm wide, is 1500 px, so 10 px to a cm.
-   Frames hang centred on the wall at cx with their bottom edge at base; a very tall frame moves down so its top stays in the picture. */
-const P_ROOM={src:'../img/room-oak.webp',w:1400,h:1190,pxcm:10,cx:700,base:740,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAiACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDrp545bSUK2G28qeDVhfuL9BSSwxzD94gPv3qLZcQ/6thKg/hfgj8aQEeo/djz6mqRWrV3KJQg2lHUnKsKp75fOKGEbMcMG5J+mOlAxClFLDMsgbcNhRipBOeR70UAaE+oCC5SA2l2284DrH8pOM8c88VcUhgCO/51j6nfwi+0spLGUE5aU7x8qlSMn25pmoX+lwBXiny7H/lj8wH1x0ougszSvhlU+pqptDDBqmNdtZWjiMsjAnh2jIA+pNUtLvLx9V1FbiQvbhx9nGRjbk9MfhRdBZmha7JPObA2rIRkfxHAyTRRBbCCOaQ3MbmQj5QeaKV0FmcUnWph3oornNx6/wCqH41oaOB9sPH8JoopMZsL1b8KKKKkZ//Z'};
-/* The room photo is fetched in the background as soon as the maker opens, and kept in this browser's own storage (Cache Storage),
-   so the Print shop shows it straight away, now and on later visits. A tiny blurred copy shows while it loads. Change 'tych-rooms-3' when the photo changes. */
-let ROOM_URL='';
-(async()=>{const set=u=>{ROOM_URL=u;$$('.room-bg').forEach(i=>i.src=u);$$('.room-lt').forEach(d=>d.style.backgroundImage=`url(${u})`)};
- try{if(!('caches' in self))throw 0;const c=await caches.open('tych-rooms-3');let res=await c.match(P_ROOM.src);
-  if(!res){const net=await fetch(P_ROOM.src);if(!net.ok)throw 0;await c.put(P_ROOM.src,net.clone());res=net}
+/* The rooms: photo by Imani Bahati on Unsplash (free under the Unsplash License), with the vase and plant taken out.
+   'Room' is the oak sideboard, 1400 × 1190: the sideboard, taken as 150 cm, is 1500 px, so 10 px to a cm; prints hang centred at cx with their bottom at base.
+   'Close-up' is just the sunlit wall, 1300 × 700: the print is scaled to fill it nicely (fit), so it is not to scale. */
+const P_ROOMS=[
+ {id:'oak',name:'Room',src:'../img/room-oak.webp',w:1400,h:1190,pxcm:10,cx:700,base:740,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAiACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDrp545bSUK2G28qeDVhfuL9BSSwxzD94gPv3qLZcQ/6thKg/hfgj8aQEeoD5Y/qapFat3UwlCLsZWHUMOlQY4oGQFKKmwM0UAW59QEFykBtLtt5wHWP5ScZ4554q4pDAEd/wA6x9Tv4RfaWUljKCctKd4+VSpGT7c0zUL/AEuAK8U+XY/8sfmA+uOlF0FmaV8Mqn1NVQOKpDXLWV44jLIwJwGaMgD6k1S0u8vH1TUVuJC9uHH2ccY25PTH4UXQWZtEADJopH2mAsJoyf7oPNFK6CzOBTrUw70UVzm49f8AVD8a0NHA+2Hj+E0UUmM2F6t+FFFFSM//2Q=='},
+ {id:'wall',name:'Close-up',src:'../img/room-wall.webp',w:1300,h:700,fit:true,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAVACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDsCQ1+hUggxnkVP3qBrRVbfAxif25H5UCeWI4uIsj++nI/KkBVvBm6f8Krlas3DJJOzIcg45qMrQMr7KKnA5ooA2KKKKBGddKBcNgAdOlR4oooAMCiiigD/9k='}];
+let ROOM_I=0;try{ROOM_I=Math.min(P_ROOMS.length-1,Math.max(0,+localStorage.getItem('tychweb.room')||0))}catch(e){}
+/* Room photos are fetched in the background as soon as the maker opens and kept in this browser's own storage (Cache Storage),
+   so the Print shop shows them straight away, now and on later visits. A tiny blurred copy shows while they load.
+   Change 'tych-rooms-4' when a photo changes. */
+const ROOM_URL={};
+P_ROOMS.forEach(R=>(async()=>{const set=u=>{ROOM_URL[R.id]=u;$$(`.room[data-room="${R.id}"] .room-bg`).forEach(i=>i.src=u);$$(`.room[data-room="${R.id}"] .room-lt`).forEach(d=>d.style.backgroundImage=`url(${u})`)};
+ try{if(!('caches' in self))throw 0;const c=await caches.open('tych-rooms-4');let res=await c.match(R.src);
+  if(!res){const net=await fetch(R.src);if(!net.ok)throw 0;await c.put(R.src,net.clone());res=net}
   set(URL.createObjectURL(await res.blob()))}
- catch(e){const im=new Image();im.onload=()=>set(P_ROOM.src);im.src=P_ROOM.src}})();
-function roomScene(it,f,tag){const R=P_ROOM,st=styleOf(it),ow=f.fw+2*st.face,oh=f.fh+2*st.face,w=ow*R.pxcm,h=oh*R.pxcm,x=R.cx-w/2,y=Math.max(24,R.base-h),pc=(v,t)=>(v/t*100).toFixed(3)+'%';
- return `<div class="room" style="aspect-ratio:${R.w}/${R.h};background-image:url(${R.ph})"><img class="room-bg" src="${ROOM_URL||R.src}" alt="A living room with an oak sideboard" draggable="false"><div class="room-fr" style="left:${pc(x,R.w)};top:${pc(y,R.h)};width:${pc(w,R.w)}">${frameArt(it,f,'')}<div class="room-lt" style="background-image:url(${ROOM_URL||R.src});background-size:${(R.w/w*100).toFixed(2)}% auto;background-position:${pc(x,R.w-w)} ${pc(y,R.h-h)}"></div></div>${tag?`<p class="room-tag">${tag}</p>`:''}</div>`}
+ catch(e){const im=new Image();im.onload=()=>set(R.src);im.src=R.src}})());
+try{caches.delete('tych-rooms-3');caches.delete('tych-rooms-2');caches.delete('tych-rooms-1')}catch(e){}
+/* an unframed print on the wall: the print itself, or on its mount board (5 cm round it) */
+const P_MOUNTED_BORDER=5;
+function pieceOf(it){if(isFramed(it)){const f=frameFit(it,it.size),face=styleOf(it).face;return{ow:f.fw+2*face,oh:f.fh+2*face,html:frameArt(it,f,''),f}}
+ const [w,h]=dims(it,P_SIZES[it.size]),mt=it.finish===1,b=mt?P_MOUNTED_BORDER:0,ow=w+2*b,oh=h+2*b;
+ return{ow,oh,html:`<div class="pa${mt?' mt':''}" style="aspect-ratio:${ow}/${oh};padding:${(b/ow*100).toFixed(2)}%"><img src="${it.img}" alt="${esc(it.name)}" draggable="false"></div>`}}
+function roomScene(it,R){const pc=(v,t)=>(v/t*100).toFixed(3)+'%',P=pieceOf(it);let px,x,y;
+ if(R.fit){px=Math.min(R.h*.72/P.oh,R.w*.6/P.ow);const w=P.ow*px,h=P.oh*px;x=(R.w-w)/2;y=(R.h-h)/2+R.h*.02}
+ else{px=R.pxcm;const w=P.ow*px,h=P.oh*px;x=R.cx-w/2;y=Math.max(24,R.base-h)}
+ const w=P.ow*px,h=P.oh*px,u=ROOM_URL[R.id]||R.src;
+ return `<div class="room" data-room="${R.id}" style="--ar:${(R.w/R.h).toFixed(3)};aspect-ratio:${R.w}/${R.h};background-image:url(${R.ph})"><img class="room-bg" src="${u}" alt="" draggable="false"><div class="room-fr" style="left:${pc(x,R.w)};top:${pc(y,R.h)};width:${pc(w,R.w)}">${P.html}<div class="room-lt" style="background-image:url(${u});background-size:${(R.w/w*100).toFixed(2)}% auto;background-position:${pc(x,R.w-w)} ${pc(y,R.h-h)}"></div></div></div>`}
+let SEL=null;
+const selIdx=()=>{let i=SHOP.findIndex(x=>x.id===SEL);if(i<0&&SHOP.length){i=0;SEL=SHOP[0].id}return i};
+function pieceText(it){const P=pieceOf(it);return isFramed(it)?`${P.f.fw} × ${P.f.fh} cm ${it.frame.toLowerCase()} ${styleOf(it).name.toLowerCase()}`:`${Math.round(P.ow)} × ${Math.round(P.oh)} cm ${P_FINISH[it.finish].toLowerCase()==='mounted'?'mounted print':'print'}`}
+function stageRender(){const st=$('#pStage'),i=selIdx();st.hidden=i<0;if(i<0)return;const it=SHOP[i],R=P_ROOMS[ROOM_I];
+ $('#pScene').innerHTML=roomScene(it,R);
+ $$('#pRoomSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.room===ROOM_I));
+ $('#pStageCap').innerHTML=`<b>${esc(it.kind)}</b> · ${esc(pieceText(it))}${R.fit?' · close-up, not to scale':' · shown to scale above a 150 cm sideboard'}${SHOP.length>1?'<br><span>Tap another print below to put it on the wall.</span>':''}`;
+ $$('#pList .pitem').forEach(a=>a.classList.toggle('sel',+a.dataset.i===i))}
 function fixPapers(){let n=0,why='';SHOP.forEach(it=>{const p=paperOf(it);if(!paperOK(p,it)){why=p.framed.length?`Framed ${p.name} is made in the UK only`:`${p.name} isn’t used for framed prints`;it.paper=0;n++}});
  if(n){shopSave();toast(`${why}, so ${n>1?'those prints':'that print'} now use${n>1?'':'s'} ${P_PAPERS[0].name}.`)}}
 /* how much of the frame the picture fills: below about half, the shape suits the frame badly */
@@ -2636,7 +2670,7 @@ function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
 const FULL=new Map();
 /* src remembers how each print was made (the layout or border settings), so "Change it" can reopen it */
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);shopSave();return id}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);SEL=id;shopSave();return id}
 /* Edit takes a print out of the shop and back to Layout or Border; sending it again puts it back in the same place with the same options */
 let EDIT=null;
 /* each print keeps its own copy of the photos it was made from, so it can be edited even after they are removed from Layout or Border (until the tab is closed) */
@@ -2665,9 +2699,9 @@ async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
 function shopRender(){SHOP.forEach(it=>{if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black'});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=fr?frameFit(it,it.size):null;
-  const pic=fr?'':`<div class="pimg"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
+  const pic=fr?`<div class="pimg framed" data-pick="${i}" title="Put it on the wall">${frameArt(it,f,'')}</div>`:`<div class="pimg" data-pick="${i}" title="Put it on the wall"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout',canEd=editable(it);
-  return `<article class="pitem${fr?' fr':''}" data-i="${i}">${fr?`<div class="pimg framed" data-view="${i}">${roomScene(it,f,`Shown to scale · ${f.fw} × ${f.fh} cm frame · click to enlarge`)}</div>`:''}<div class="pleft">${pic}${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
+  return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<p class="ponwall">On the wall</p>${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
   <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{const [a,b]=dims(it,l);return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
@@ -2686,7 +2720,7 @@ function shopRender(){SHOP.forEach(it=>{if(it.frame==='Oak'||!P_FRAME[it.frame])
  const sub=SHOP.reduce((a,it)=>a+unit(it)*it.qty,0),C=pCountry(),z=P_ZONES.find(x=>x[0]===C[2])||P_ZONES[0],post=SHOP.length?(SHOP.some(it=>it.finish===2)?z[3]:z[2]):0;
  const cd=P_CODES[PSET.code],disc=cd?Math.round(sub*cd.pct)/100:0;
  $('#pSum').innerHTML=SHOP.length?SHOP.map(it=>{return `<div><span>${it.qty} × ${esc(it.kind)}, ${sizeText(it,it.size,false)}${isFramed(it)?` in a ${it.frame.toLowerCase()} ${styleOf(it).name.toLowerCase()}, ${glazeOf(it).short}`:', '+P_FINISH[it.finish].toLowerCase()}, ${paperOf(it).short}</span><span>${gbp(unit(it)*it.qty)}</span></div>`}).join('')+(disc?`<div class="disc"><span>${esc(PSET.code)}: ${esc(cd.label)}</span><span>−${gbp(disc)}</span></div>`:'')+`<div><span>Delivery to ${esc(C[0]==='XX'?z[1]:C[1])}</span><span>${gbp(post)}</span></div><div class="tot"><span>Total, ${n} print${n>1?'s':''}</span><span>${gbp(sub-disc+post)}</span></div>`:'<div><span>No prints yet</span><span></span></div>';
- $('#pGo').disabled=!SHOP.length;$('#pMsg').textContent='';
+ $('#pGo').disabled=!SHOP.length;$('#pMsg').textContent='';stageRender();
  const cu=$('#pCustoms');cu.hidden=!!C[3];cu.textContent=C[3]?'':`Your prints are made in our print partner’s nearest lab and posted to ${C[0]==='XX'?'you':C[1]} from abroad. Import duty or tax may be charged on delivery: the courier collects it from you, and it isn’t included in this price.`}
 $('#pList').addEventListener('change',e=>{const el=e.target,i=+el.closest('.pitem').dataset.i,k=el.dataset.k,it=SHOP[i];if(!it||!k)return;
  it[k]=(k==='frame'||k==='fit')?el.value:k==='qty'?Math.max(1,Math.min(20,parseInt(el.value)||1)):+el.value;if(k==='finish')fixPapers();if(k==='style')fixFrames();shopSave();shopRender()});
@@ -2705,11 +2739,15 @@ $('#pList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'
 $('#pZone').innerHTML=P_COUNTRIES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.country;
 $('#pZone').onchange=e=>{PSET.country=e.target.value;psetSave();fixPapers();fixFrames();shopSave();shopRender()};
 /* bigger view of the room */
-function viewWall(i){const it=SHOP[i];if(!it||!isFramed(it))return;const f=frameFit(it,it.size),st=styleOf(it),v=$('#fView');
- v.querySelector('.fplace').innerHTML=roomScene(it,f,'');
- v.querySelector('.fcapt').innerHTML=`<b>${esc(it.frame)} ${esc(st.name.toLowerCase())}</b>Frame ${f.fw} × ${f.fh} cm, ${it.fit==='border'?'white border':esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}, ${esc(paperOf(it).short)}. <span class="fscale">Shown to scale above a 150 cm sideboard. Colours on screen are a guide. Room photo: Imani Bahati, Unsplash.</span>`;
+function viewWall(i){const it=SHOP[i];if(!it)return;const R=P_ROOMS[ROOM_I],v=$('#fView');
+ v.querySelector('.fwall').style.setProperty('--ar',(R.w/R.h).toFixed(3));
+ v.querySelector('.fplace').innerHTML=roomScene(it,R);
+ const fr=isFramed(it);
+ v.querySelector('.fcapt').innerHTML=`<b>${esc(it.kind)}</b>${esc(pieceText(it))}${fr?`, ${it.fit==='border'?'white border':esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}`:''}, ${esc(paperOf(it).short)}. <span class="fscale">${R.fit?'Close-up, not to scale.':'Shown to scale above a 150 cm sideboard.'} Colours on screen are a guide. Room photo: Imani Bahati, Unsplash.</span>`;
  v.hidden=false;setTimeout(()=>v.querySelector('.fx').focus(),30)}
-$('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)viewWall(+b.dataset.view)});
+$('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const it=SHOP[+b.dataset.pick];if(it){SEL=it.id;stageRender();$('#pStage').scrollIntoView({behavior:'smooth',block:'nearest'})}}});
+$('#pScene').addEventListener('click',()=>{const i=selIdx();if(i>=0)viewWall(i)});
+$('#pRoomSeg').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM_I=+b.dataset.room;try{localStorage.setItem('tychweb.room',ROOM_I)}catch(x){}stageRender()});
 {const v=$('#fView'),close=()=>{v.hidden=true};v.querySelector('.fx').onclick=close;v.addEventListener('click',e=>{if(e.target===v)close()});v.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
 const codeUI=()=>{const c=P_CODES[PSET.code];$('#pCode').value=PSET.code;$('#pCodeMsg').textContent=c?`Applied: ${c.label}.`:''};
 $('#pApply').onclick=()=>{const v=$('#pCode').value.trim().toUpperCase();if(!v){PSET.code='';psetSave();codeUI();shopRender();return}
@@ -2769,7 +2807,7 @@ shopSave();
 
 /* ---------- No right-click saving or dragging of the pictures ----------
    Only on the layout, border and Print shop pictures: menus elsewhere (text boxes) still work. Screenshots cannot be blocked by any website. */
-{const pic=t=>t&&t.closest&&t.closest('#lCv,#bCv,#lOv,.board,.pimg,.fa,.room,#ordImg');
+{const pic=t=>t&&t.closest&&t.closest('#lCv,#bCv,#lOv,.board,.pimg,.fa,.pa,.room,#ordImg');
  document.addEventListener('contextmenu',e=>{if(pic(e.target))e.preventDefault()});
  document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG'&&pic(e.target))e.preventDefault()});}
 
