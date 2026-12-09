@@ -410,7 +410,7 @@ body.paid .pdl{display:none!important}
    <div class="row"><span style="font-size:14px;color:var(--mute)">Rearrange all:</span><div class="seg"><button data-arr="m" title="Different sizes, like a gallery wall">Mix</button><button data-arr="r">Row</button><button data-arr="c">Column</button><button data-arr="g">Grid</button></div></div>
   </section>
   <section>
-   <h3>Shape</h3>
+   <h3>Ratio</h3>
    <div class="seg" id="lRatio"></div>
    <p class="hint" id="lShapeHint"></p>
   </section>
@@ -465,7 +465,7 @@ body.paid .pdl{display:none!important}
     <div class="seg" id="lPapers"></div>
     <div class="row" id="lPCustom" style="margin-top:8px"><input type="number" min="1" max="200" step="0.1" id="lPCW" aria-label="Paper width in cm" style="width:84px"><span>×</span><input type="number" min="1" max="200" step="0.1" id="lPCH" aria-label="Paper height in cm" style="width:84px"><span class="hint" style="margin:0">cm</span></div>
     <div class="row" style="margin-top:10px"><div class="seg" id="lOrient"><button data-v="p">Portrait</button><button data-v="l">Landscape</button></div><div class="seg" id="lDpi"><button data-v="240">240 dpi</button><button data-v="300">300 dpi</button></div></div>
-    <p class="hint">The layout is fitted on the page. Set the outer border in cm for a mat. Auto shape keeps photos whole; other shapes fill the page.</p>
+    <p class="hint">The layout is fitted on the page. Set the outer border in cm for a mat. Auto ratio keeps photos whole; other ratios fill the page.</p>
    </div>
    <div class="info" id="lInfo"></div>
   </section>
@@ -1325,7 +1325,7 @@ function syncL(){try{lCapSync()}catch(e){}
  if(L.print)L.out='full';$('#lOut').hidden=!!L.print;
  $$('#lSides input').forEach(i=>i.step=L.bunit==='px'?1:L.bunit==='cm'?0.1:0.5);
  allSync($('#lAll'),[L.bt,L.br,L.bb,L.bl],L.bunit,L.bunit==='%'?30:L.bunit==='cm'?10:Math.round(L.width/3));
- $('#lShapeHint').textContent=L.ratio==='auto'?'Auto keeps every photo whole, nothing cropped. Drag a photo onto another to swap them.':'A fixed shape crops each photo to fit. Drag inside a photo to reframe it, scroll to zoom, drag the gaps to resize.';
+ $('#lShapeHint').textContent=L.ratio==='auto'?'Auto keeps every photo whole, nothing cropped. Drag a photo onto another to swap them.':'A fixed ratio crops each photo to fit. Drag inside a photo to reframe it, scroll to zoom, drag the gaps to resize.';
  syncLc&&syncLc()}
 $('#lPanel').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;snap();let v=num(e.target.value,L[k]);
  if(k==='width')v=clamp(Math.round(v),200,16000);
@@ -2272,7 +2272,7 @@ function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
   ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>White mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
   ${fr?`<label>Frame<select data-k="frame">${Object.keys(P_FRAME).map(f=>`<option${f===it.frame?' selected':''}>${f}</option>`).join('')}</select></label>`:''}
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>
-  ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it leaves a lot of white in a standard frame.${it.fit!=='border'?' A white border printed on makes the picture bigger.':''} Or go back and pick a shape like 3:2 or 4:5 so it fills the frame.</p><div class="row">${it.fit!=='border'?`<button type="button" class="ghost" data-fitb="${i}">Use a white border</button>`:''}<button type="button" class="ghost" data-golay="1">Back to Layout</button></div></div>`:''}
+  ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it leaves a lot of white in a standard frame.${it.fit!=='border'?' A white border printed on makes the picture bigger.':''} Or go back and pick a ratio like 3:2 or 4:5 so it fills the frame.</p><div class="row">${it.fit!=='border'?`<button type="button" class="ghost" data-fitb="${i}">Use a white border</button>`:''}<button type="button" class="ghost" data-golay="1">Back to Layout</button></div></div>`:''}
   <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
   <div class="prow"><span>${fr?`Frame ${f.fw} × ${f.fh} cm (${f.fw*10} × ${f.fh*10} mm), picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':'in a white mount cut to fit'}`:`${w} × ${h} cm (${w*10} × ${h*10} mm)`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
  const n=SHOP.reduce((a,it)=>a+it.qty,0);
@@ -2364,7 +2364,7 @@ shopSave();
  const STEPS=[
   {el:()=>(!$('#lEmpty').hidden&&$('#lPickBtn'))||$('#lAdd'),t:'Start here. Pick two, three or more photos at once.'},
   {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Change how they sit: Mix, Row, Column or Grid.'},
-  {el:()=>H('Shape'),t:'Pick a shape. Auto keeps every photo whole; the others crop to fit.'},
+  {el:()=>H('Ratio'),t:'Pick a ratio. Auto keeps every photo whole; the others crop to fit.'},
   {el:()=>H('Spacing and border'),t:'Set the gap, the border and its colour.'},
   {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop.'},
   {el:()=>$('#tabP'),t:'Choose size, frame and delivery here, then check out.'},
