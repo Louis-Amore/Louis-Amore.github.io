@@ -2304,14 +2304,16 @@ function wkCollect(k){const cl=v=>JSON.parse(JSON.stringify(v));
   (function walk(n){if(!n)return;if(n.t==='i'){const m=IM.get(n.img);const fk=fkey(m.file);files.set(fk,m.file);n.img=fk}else n.k.forEach(walk)})(set.root);return{set,files,list:null}}
  const arr=k==='B'?BF:CF.map(p=>p.file);if(!arr.length)return null;const files=new Map(arr.map(f=>[fkey(f),f]));
  return{set:cl(S[k]),files,list:arr.map(fkey),bi:k==='B'?bi:0}}
-async function wkSave(k,name){const c=wkCollect(k);if(!c)return toast('Add some photos first.');
+let wkFor=null;
+async function wkSave(k,name,over){const c=wkCollect(k);if(!c)return toast('Add some photos first.');
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
- const id='w'+Date.now().toString(36),bytes=[...c.files.values()].reduce((a,f)=>a+(f.size||0),0);
- const rec={id,page:k,name:name||PNAME[k],at:Date.now(),thumb:wkThumb(k),set:c.set,list:c.list,bi:c.bi||0,keys:[...c.files.keys()],bytes,count:c.files.size};
+ const id=over?over.id:'w'+Date.now().toString(36),bytes=[...c.files.values()].reduce((a,f)=>a+(f.size||0),0);
+ const rec={id,page:k,name:over?over.name:(name||PNAME[k]),at:Date.now(),thumb:wkThumb(k),set:c.set,list:c.list,bi:c.bi||0,keys:[...c.files.keys()],bytes,count:c.files.size};
  try{await WK.tx(['files','works'],'readwrite',async t=>{const fs=t.objectStore('files');
    for(const [fk,f] of c.files){const have=await WK.req(fs.count(fk));if(!have)fs.put({blob:f,name:f.name,type:f.type,lm:f.lastModified||0},fk)}
-   t.objectStore('works').put(rec)});
-  toast(`Saved “${rec.name}”.`)}catch(e){toast(/quota/i.test(String(e&&e.name||e))?'Not enough space to save. Delete some saved work and try again.':'Couldn’t save this work.')}}
+   const ws=t.objectStore('works');ws.put(rec);
+   if(over){const all=(await WK.req(ws.getAll())).map(w=>w.id===id?rec:w),used=new Set(all.flatMap(w=>w.keys));for(const fk of await WK.req(fs.getAllKeys()))if(!used.has(fk))fs.delete(fk)}});
+  toast(over?`Saved over “${rec.name}”.`:`Saved “${rec.name}”.`)}catch(e){toast(/quota/i.test(String(e&&e.name||e))?'Not enough space to save. Delete some saved work and try again.':'Couldn’t save this work.')}}
 async function wkAll(){return WK.tx(['works'],'readonly',t=>WK.req(t.objectStore('works').getAll()))}
 async function wkFiles(keys){return WK.tx(['files'],'readonly',async t=>{const fs=t.objectStore('files'),out=[];for(const k of keys){const r=await WK.req(fs.get(k));if(!r)throw new Error('missing '+k);out.push(new File([r.blob],r.name,{type:r.type||r.blob.type,lastModified:r.lm}))}return out})}
 async function wkOpen(rec){let files;try{files=await wkFiles(rec.keys)}catch(e){return toast('Some photos in this save are missing, so it can’t be opened.')}
@@ -2331,7 +2333,7 @@ async function wkRender(){const box=$('#wkList');let all=[];try{all=(await wkAll
  box.innerHTML='';if(!all.length){box.innerHTML='<p class="wkempty">Nothing saved yet. Press Save work on Layout or Border.</p>'}
  const seen=new Map();all.forEach(w=>w.keys.forEach((k,i)=>seen.set(k,1)));
  for(const w of all){const d=document.createElement('div');d.className='wk';
-  d.innerHTML=`<div class="th" title="Open"></div><b></b><small></small><div class="acts"><button class="go" data-a="open">Open</button><button class="ghost" data-a="ren">Rename</button><button class="ghost" data-a="del" aria-label="Delete">Delete</button></div>`;
+  d.innerHTML=`<div class="th" title="Open"></div><b></b><small></small><div class="acts"><button class="go" data-a="open">Open</button><button class="ghost" data-a="ren">Rename</button><button class="ghost" data-a="del" aria-label="Delete">Delete</button>${wkFor===w.page?'<button class="ghost" data-a="over" title="Replace this save with what you have now">Save over</button>':''}</div>`;
   if(w.thumb){const im=new Image();im.alt='';im.src=w.thumb;d.querySelector('.th').appendChild(im)}
   d.querySelector('b').textContent=w.name;
   d.querySelector('small').textContent=`${PNAME[w.page]} · ${w.count} photo${w.count>1?'s':''} · ${new Date(w.at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}`;
@@ -2339,10 +2341,11 @@ async function wkRender(){const box=$('#wkList');let all=[];try{all=(await wkAll
   d.querySelector('[data-a=ren]').onclick=()=>{const b=d.querySelector('b'),inp=document.createElement('input');inp.type='text';inp.value=w.name;inp.maxLength=80;b.replaceWith(inp);inp.focus();inp.select();
    const done=async ok=>{if(ok&&inp.value.trim())await wkRename(w.id,inp.value.trim());wkRender()};inp.onkeydown=e=>{if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)};inp.onblur=()=>done(true)};
   d.querySelector('[data-a=del]').onclick=async e=>{const bt=e.currentTarget;if(bt.dataset.sure){await wkDelete(w.id);wkRender()}else{bt.dataset.sure='1';bt.textContent='Sure?';setTimeout(()=>{if(bt.isConnected){delete bt.dataset.sure;bt.textContent='Delete'}},3000)}};
+  const ov=d.querySelector('[data-a=over]');if(ov)ov.onclick=async()=>{if(ov.dataset.sure){await wkSave(w.page,'',w);closeWk()}else{ov.dataset.sure='1';ov.textContent='Sure?';setTimeout(()=>{if(ov.isConnected){delete ov.dataset.sure;ov.textContent='Save over'}},3000)}};
   box.appendChild(d)}
  let used=0;try{used=await WK.tx(['files'],'readonly',async t=>{const all=await WK.req(t.objectStore('files').getAll());return all.reduce((a,r)=>a+(r.blob&&r.blob.size||0),0)})}catch(e){}
- $('#wkFoot').textContent=all.length?`${all.length} save${all.length>1?'s':''} · ${wkMB(used)} of photos kept on this computer. Deleting a save frees its photos unless another save uses them.`:''}
-function openWk(saveFor){$('#wkDlg').hidden=false;$('#wkSave').hidden=!saveFor;$('#wkH').textContent=saveFor?`Save ${PNAME[saveFor].toLowerCase()} work`:'Saved work';
+ $('#wkFoot').textContent=all.length?`${all.length} save${all.length>1?'s':''} · ${wkMB(used)} of photos kept in this browser. Deleting a save frees its photos unless another save uses them.`:''}
+function openWk(saveFor){wkFor=saveFor;$('#wkDlg').hidden=false;$('#wkSave').hidden=!saveFor;$('#wkH').textContent=saveFor?`Save ${PNAME[saveFor].toLowerCase()} work`:'Saved work';
  if(saveFor){const first=saveFor==='L'?(leaves(L.root)[0]&&IM.get(leaves(L.root)[0].img)?.name):saveFor==='B'?BF[0]?.name:CF[0]?.name;
   $('#wkName').value=`${PNAME[saveFor]} · ${(first||'').replace(/\.[^.]+$/,'')}`.replace(/ · $/,'');$('#wkDo').onclick=async()=>{await wkSave(saveFor,$('#wkName').value.trim());closeWk()};
   setTimeout(()=>{$('#wkName').focus();$('#wkName').select()},30)}
