@@ -141,12 +141,23 @@ input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-rad
 .cell:hover .add{opacity:1}
 .add.t{top:6px;left:calc(50% - 14px)}.add.b{bottom:6px;left:calc(50% - 14px)}
 .add.l{left:6px;top:calc(50% - 14px)}.add.r{right:6px;top:calc(50% - 14px)}
+/* add-beside: faint dashed strips inside each edge of a photo (like the outside Row / Column strips), not round buttons */
+.cell .add{border-radius:4px;width:auto;height:auto;background:rgba(0,0,0,.12);border:1px dashed color-mix(in srgb,var(--acc) 85%,#fff);color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.cell .add svg{width:12px;height:12px;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.cell .add.t,.cell .add.b{left:22%;right:22%;height:clamp(12px,9%,18px)}.cell .add.t{top:5px}.cell .add.b{bottom:5px;top:auto}
+.cell .add.l,.cell .add.r{top:22%;bottom:22%;width:clamp(12px,9%,18px)}.cell .add.l{left:5px}.cell .add.r{right:5px;left:auto}
+.cell:has(.tools) .add.r{top:max(22%,46px)}
+.cell .add:hover{background:color-mix(in srgb,var(--acc) 45%,transparent);border-style:solid;border-color:var(--acc)}
+.cell:has(.tools) .add.t{right:max(22%,124px)}
 .dv{position:absolute;z-index:2}
 .dv.r{cursor:col-resize}.dv.c{cursor:row-resize}
 .dv:hover::after{content:"";position:absolute;inset:0;background:var(--acc);opacity:.5}
 .dhint{position:fixed;z-index:40;pointer-events:none;background:color-mix(in srgb,var(--acc) 28%,transparent);border:2px solid var(--acc);border-radius:4px;display:flex;align-items:center;justify-content:center}
 .dhint span{background:var(--acc);color:var(--acc-ink,#fff);font-size:12px;font-weight:500;padding:4px 9px;border-radius:999px;white-space:nowrap}
 .dhint[hidden]{display:none}
+.placebar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:14px;white-space:nowrap}
+.placebar[hidden]{display:none}.placebar .ghost{min-height:32px;padding:4px 12px;font-size:13px;border-radius:999px}
+#lStage.placing,#lStage.placing *{cursor:copy}#lStage.placing .tools,#lStage.placing .add{display:none}
 .oadd{position:absolute;border:1px dashed light-dark(#8c8c8a,#68686c);background:transparent;color:var(--mute);border-radius:8px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0}
 .oadd svg{width:14px;height:14px}
 .oadd:hover{border-style:solid;border-color:var(--acc);color:var(--acc2)}
@@ -374,6 +385,7 @@ input[type=number],input[type=text],select{border-radius:8px}
 .pctl select,.pctl input{min-height:42px;border:1px solid #dcdcda;border-radius:8px;background:#fff;padding:6px 10px;font-size:15px;color:#141414;width:100%}
 .pcode{display:flex;gap:8px}.pcode input{text-transform:uppercase}.pcode .ghost{flex:none;min-height:42px}
 #pCodeMsg{margin:0}#pCodeMsg:empty{display:none}
+.pf label.ppap{flex:2 1 250px}.ppaper{margin:10px 0 0;font-size:13px;color:#5a5a5a}.pcustoms{margin:-8px 0 16px;font-size:13px}
 .psum .disc span{color:#1f7a43}
 .pmsg{color:#5a5a5a!important}.pmsg:empty{display:none}
 @media(max-width:820px){.pitem{grid-template-columns:120px minmax(0,1fr);gap:16px}.shoph{font-size:40px}}
@@ -850,6 +862,7 @@ body.paid .pdl{display:none!important}
   <section>
    <h3>Your order</h3>
    <label class="pctl">Deliver to<select id="pZone"></select></label>
+   <p class="hint pcustoms" id="pCustoms" hidden></p>
    <div class="pctl"><label for="pCode">Discount code</label><div class="pcode"><input type="text" id="pCode" autocomplete="off" spellcheck="false" maxlength="30"><button type="button" class="ghost" id="pApply">Apply</button></div><p class="hint" id="pCodeMsg" role="status"></p></div>
    <div id="pSum" class="psum"></div>
    <button class="go" id="pGo" disabled>Go to checkout</button>
@@ -1202,8 +1215,8 @@ function info(){const dp=lDpi(),cm=v=>(v/dp*2.54).toFixed(1),inch=v=>(v/dp).toFi
 function overlay(){const ov=$('#lOv'),auto=L.ratio==='auto';ov.className='ov '+(auto?'auto':'fixed');
  const tip=(s)=>({t:'Add a photo above',b:'Add a photo below',l:'Add a photo to the left',r:'Add a photo to the right'})[s];
  ov.innerHTML=G.cells.map((c,i)=>`<div class="cell${swapFrom===c.n||selN===c.n?' sel':''}" data-i="${i}" style="left:${c.ox*sc}px;top:${c.oy*sc}px;width:${c.ow*sc}px;height:${c.oh*sc}px">`+
-  (c.ow*sc>70&&c.oh*sc>60?`<div class="tools"><button data-a="swap" title="Swap with another photo" aria-label="Swap">${IC.swap}</button><button data-a="rep" title="Replace photo" aria-label="Replace">${IC.rep}</button><button data-a="del" title="Remove photo" aria-label="Remove">${IC.del}</button></div>`+
-  ['t','r','b','l'].map(s=>`<button class="add ${s}" data-a="add" data-s="${s}" title="${tip(s)}" aria-label="${tip(s)}">${IC.plus}</button>`).join(''):'')+`</div>`).join('')+
+  (c.ow*sc>=190&&c.oh*sc>=110?`<div class="tools"><button data-a="swap" title="Swap with another photo" aria-label="Swap">${IC.swap}</button><button data-a="rep" title="Replace photo" aria-label="Replace">${IC.rep}</button><button data-a="del" title="Remove photo" aria-label="Remove">${IC.del}</button></div>`:'')+
+  (c.ow*sc>=70&&c.oh*sc>=60?['t','r','b','l'].map(s=>`<button class="add ${s}" data-a="add" data-s="${s}" title="${tip(s)}" aria-label="${tip(s)}">${IC.plus}</button>`).join(''):'')+`</div>`).join('')+
   (auto?'':G.divs.map((d,i)=>{const hit=12,x=d.x*sc,y=d.y*sc,w=d.w*sc,h=d.h*sc;
    return d.dir==='r'?`<div class="dv r" data-d="${i}" style="left:${x+w/2-hit/2}px;top:${y}px;width:${hit}px;height:${h}px" title="Drag to resize"></div>`
    :`<div class="dv c" data-d="${i}" style="left:${x}px;top:${y+h/2-hit/2}px;width:${w}px;height:${hit}px" title="Drag to resize"></div>`}).join(''))}
@@ -1254,7 +1267,7 @@ let pending=null;
 function pick(dir,cb){pending=cb;const inp=dir?$('#fDir'):$('#fPick');inp.value='';inp.click()}
 ['#fPick','#fDir'].forEach(s=>$(s).addEventListener('change',e=>{const f=[...e.target.files];const cb=pending;pending=null;if(cb&&f.length)cb(f)}));
 const addFiles=async(target,side,files)=>{const fr=!L.root?freshStart('L',()=>{try{syncL()}catch(e){}update()}):null;insert(target,side,await loadMany(files));if(fr&&L.root)fr()};
-$('#lPickBtn').onclick=$('#lAdd').onclick=()=>pick(false,f=>addFiles(null,'r',f));$('#lDir2').onclick=()=>pick(true,f=>addFiles(null,'r',f));
+$('#lPickBtn').onclick=()=>pick(false,f=>addFiles(null,'r',f));$('#lAdd').onclick=()=>pick(false,f=>L.root?lPlaceStart(f):addFiles(null,'r',f));$('#lDir2').onclick=()=>pick(true,f=>L.root?lPlaceStart(f):addFiles(null,'r',f));
 $('#lClear').onclick=()=>{if(!L.root)return;snap(true);L.root=null;IM.clear();update()};
 $$('[data-arr]').forEach(b=>b.onclick=()=>arrange(b.dataset.arr));
 $$('.oadd').forEach(b=>b.onclick=()=>pick(false,f=>addFiles(null,b.dataset.s,f)));
@@ -1347,10 +1360,27 @@ window.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.typ
 window.addEventListener('drop',async e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;if(DZ.some(([st])=>st.contains(e.target)))return;e.preventDefault();
  const z=DZ.find(([st])=>st.offsetParent!==null);if(!z)return;const files=await filesFromDrop(e.dataTransfer);z[1](files,e)});window.addEventListener('dragend',()=>showHint(null));
 dropZone($('#lStage'),async(files,e)=>{showHint(null);const imgs=files.filter(isImg);if(!imgs.length)return;
- const d=lDropAt(e,imgs.length>1);
+ lPlaceAt(lDropAt(e,imgs.length>1),imgs)});
+async function lPlaceAt(d,imgs){
  if(d&&d.side==='c'){const ids=await loadMany(imgs.slice(0,1));if(ids[0]){snap(true);d.n.img=ids[0];d.n.px=d.n.py=.5;d.n.z=1;removeUnused();update();toast('Photo replaced.')}}
  else if(d)addFiles(d.n,d.side,imgs);
- else addFiles(null,'r',imgs)});
+ else addFiles(null,'r',imgs)}
+/* Add photos when there's already a layout: the same choices as dragging. Move over the layout to see where it goes, click to place. */
+let lPlacing=null;
+const placeBar=document.createElement('div');placeBar.className='placebar';placeBar.hidden=true;
+placeBar.innerHTML='<span></span><button type="button" class="ghost" data-p="end">Add at the end</button><button type="button" class="ghost" data-p="x">Cancel</button>';
+$('#lStage').appendChild(placeBar);
+function lPlaceStart(files){const imgs=files.filter(isImg);if(!imgs.length)return;
+ if(!L.root||!G||G.bad)return addFiles(null,'r',imgs);
+ lPlacing=imgs;$('#lStage').classList.add('placing');placeBar.hidden=false;
+ placeBar.firstChild.textContent=imgs.length>1?`Click where these ${imgs.length} photos go`:'Click where this photo goes'}
+function lPlaceEnd(){lPlacing=null;$('#lStage').classList.remove('placing');placeBar.hidden=true;showHint(null)}
+placeBar.onclick=e=>{const b=e.target.closest('[data-p]');if(!b||!lPlacing)return;e.stopPropagation();const f=lPlacing;lPlaceEnd();if(b.dataset.p==='end')addFiles(null,'r',f)};
+$('#lStage').addEventListener('pointermove',e=>{if(!lPlacing)return;if(placeBar.contains(e.target))return showHint(null);showHint(lDropAt(e,lPlacing.length>1))});
+$('#lStage').addEventListener('pointerleave',()=>{if(lPlacing)showHint(null)});
+['pointerdown','click'].forEach(t=>$('#lStage').addEventListener(t,e=>{if(!lPlacing||placeBar.contains(e.target))return;e.preventDefault();e.stopPropagation();
+ if(t==='click'){const d=lDropAt(e,lPlacing.length>1);if(!d)return;const f=lPlacing;lPlaceEnd();lPlaceAt(d,f)}},true));
+document.addEventListener('keydown',e=>{if(lPlacing&&e.key==='Escape'){e.preventDefault();lPlaceEnd()}});
 
 /* caption */
 function lCapSync(){$('#lCapOn').checked=!!L.capOn;$('#lCapBox').hidden=!L.capOn;
@@ -2495,10 +2525,28 @@ const P_ZONES=[['uk','United Kingdom',4.95,9.95],['eu','Europe',9.95,24.95],['na
 /* Discount codes: percent off the prints (not delivery). WELCOME10 is an example: change or remove before launch.
    At checkout the code must be checked again by the server, as anything in the page can be read. */
 const P_CODES={WELCOME10:{pct:10,label:'10% off your prints'}};
-let PSET={zone:'uk',code:''};try{PSET={...PSET,...JSON.parse(sessionStorage.getItem('tychweb.shopset')||'{}')}}catch(e){}
+/* Papers, printed by Prodigi. Enhanced Matte Art is the standard; the others add to the price by size (long edge 30, 40, 50, 70 cm).
+   The extra amounts are starting guesses: set them from Prodigi's trade prices.
+   framed: the countries where that paper can be framed ('all' or a list). Framed Photo Rag is made in the UK only;
+   all three papers are global unframed (made in Prodigi's UK, EU, US and Australian labs). Check Lustre framing with Prodigi. */
+const P_PAPERS=[
+ {id:'ema',name:'Enhanced Matte Art',short:'matte art paper',about:'Smooth matte paper, 200 gsm. Our standard paper.',add:[0,0,0,0],framed:'all'},
+ {id:'hpr',name:'Hahnemühle Photo Rag',short:'Hahnemühle Photo Rag',about:'Fine art paper made of 100% cotton, 308 gsm, with a soft texture and deep blacks.',add:[12,18,26,40],framed:['GB']},
+ {id:'lpp',name:'Lustre photo paper',short:'lustre photo paper',about:'Photo paper with a soft sheen, 240 gsm.',add:[3,4,6,9],framed:[]}];
+/* Countries: [code, name, delivery zone, Prodigi lab in that country]. No lab means the print is posted from abroad:
+   outside the UK and EU it ships DAP, so the buyer may pay import duty or tax on delivery, and the shop says so. */
+const P_EU='AT Austria,BE Belgium,BG Bulgaria,HR Croatia,CY Cyprus,CZ Czechia,DK Denmark,EE Estonia,FI Finland,FR France,DE Germany,GR Greece,HU Hungary,IE Ireland,IT Italy,LV Latvia,LT Lithuania,LU Luxembourg,MT Malta,NL Netherlands,PL Poland,PT Portugal,RO Romania,SK Slovakia,SI Slovenia,ES Spain,SE Sweden';
+const P_COUNTRIES=[['GB','United Kingdom','uk','uk'],...P_EU.split(',').map(x=>[x.slice(0,2),x.slice(3),'eu','eu']),
+ ['IS','Iceland','eu',''],['NO','Norway','eu',''],['CH','Switzerland','eu',''],
+ ['US','United States','na','us'],['CA','Canada','na',''],['AU','Australia','row','au'],
+ ...'NZ New Zealand,JP Japan,KR South Korea,SG Singapore,HK Hong Kong,AE United Arab Emirates,IL Israel,IN India,ZA South Africa,MX Mexico,BR Brazil,XX Another country'.split(',').map(x=>[x.slice(0,2),x.slice(3),'row',''])];
+let PSET={country:'GB',code:''};try{PSET={...PSET,...JSON.parse(sessionStorage.getItem('tychweb.shopset')||'{}')}}catch(e){}
+if(!P_COUNTRIES.some(c=>c[0]===PSET.country))PSET.country='GB';
+const pCountry=()=>P_COUNTRIES.find(c=>c[0]===PSET.country)||P_COUNTRIES[0];
+const paperOf=it=>P_PAPERS[it.paper|0]||P_PAPERS[0];
 const psetSave=()=>{try{sessionStorage.setItem('tychweb.shopset',JSON.stringify(PSET))}catch(e){}};
 const gbp=v=>'£'+(Math.round(v*100)%100?v.toFixed(2):String(Math.round(v)));
-const unit=it=>P_PRICE[it.finish][it.size];
+const unitAt=(it,j)=>P_PRICE[it.finish][j]+paperOf(it).add[j],unit=it=>unitAt(it,it.size);
 let SHOP=[];try{SHOP=JSON.parse(sessionStorage.getItem('tychweb.shop')||'[]')}catch(e){SHOP=[]}
 function shopSave(){try{sessionStorage.setItem('tychweb.shop',JSON.stringify(SHOP))}catch(e){}const n=SHOP.reduce((a,it)=>a+it.qty,0),c=$('#pCount');c.hidden=!n;c.textContent=n}
 function dims(it,l){const a=it.ratio,s=Math.round(a>=1?l/a:l*a);return a>=1?[l,s]:[s,l]}
@@ -2509,6 +2557,9 @@ const half=v=>Math.round(v*2)/2;
 /* fit 'border': Tych prints a white border on the paper so the print fills the frame; only 2 cm is kept clear for the frame's edge */
 function frameFit(it,j){const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,fw=land?lo:sh,fh=land?sh:lo,m=it.fit==='border'?2:(j<2?5:6),aw=fw-2*m,ah=fh-2*m,pw=Math.min(aw,ah*it.ratio);return{fw,fh,pw:half(pw),ph:half(pw/it.ratio)}}
 const isFramed=it=>P_FINISH[it.finish]==='Framed';
+const paperOK=(p,it)=>!isFramed(it)||p.framed==='all'||p.framed.includes(PSET.country);
+/* after the country or finish changes, a paper that can't be made any more goes back to the standard paper */
+function fixPapers(){let n=0;SHOP.forEach(it=>{if(!paperOK(paperOf(it),it)){it.paper=0;n++}});if(n){shopSave();toast(`Framed ${P_PAPERS[1].name} is made in the UK only, so ${n>1?'those prints':'that print'} now use${n>1?'':'s'} ${P_PAPERS[0].name}.`)}}
 /* how much of the frame the picture fills: below about half, the shape suits the frame badly */
 const fillOf=f=>(f.pw*f.ph)/(f.fw*f.fh);
 function sizeText(it,j,mm){if(isFramed(it)){const f=frameFit(it,j);return `${f.fw} × ${f.fh} cm`+(mm?` · ${f.fw*10} × ${f.fh*10} mm`:' frame')}
@@ -2518,7 +2569,7 @@ function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
 const FULL=new Map();
 /* src remembers how each print was made (the layout or border settings), so "Change it" can reopen it */
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,frame:'Oak',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);shopSave();return id}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,paper:0,frame:'Oak',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);shopSave();return id}
 /* Edit takes a print out of the shop and back to Layout or Border; sending it again puts it back in the same place with the same options */
 let EDIT=null;
 /* each print keeps its own copy of the photos it was made from, so it can be edited even after they are removed from Layout or Border (until the tab is closed) */
@@ -2540,7 +2591,7 @@ function shopEdit(i){const it=SHOP[i];if(!it)return;const src=it.src;
  else{let ix=BF.findIndex(f=>f.name===src.file);const kept=KEEP.get(it.id);if(ix<0&&kept&&kept.B){BF.push(kept.B);ix=BF.length-1}if(ix<0)return toast('That photo isn’t open any more. Add it again in Border to change it.');
   const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));bi=ix;syncB();paintB();takeOut(i,'B');setMode('border')}
  editUI();toast('Taken out of the Print shop while you change it. Press Send back to Print shop when you’re done.')}
-function takeOut(i,type){const it=SHOP[i];EDIT={type,pos:i,opts:{size:it.size,finish:it.finish,frame:it.frame,fit:it.fit,qty:it.qty}};SHOP.splice(i,1);FULL.delete(it.id);KEEP.delete(it.id);shopSave()}
+function takeOut(i,type){const it=SHOP[i];EDIT={type,pos:i,opts:{size:it.size,finish:it.finish,paper:it.paper|0,frame:it.frame,fit:it.fit,qty:it.qty}};SHOP.splice(i,1);FULL.delete(it.id);KEEP.delete(it.id);shopSave()}
 async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full=new Map();
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
@@ -2551,21 +2602,24 @@ function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
   const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout',canEd=editable(it);
   return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
-  <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{const [a,b]=dims(it,l);return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(P_PRICE[it.finish][j])}</option>`}).join('')}</select></label>
+  <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{const [a,b]=dims(it,l);return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
+  <label class="ppap">Paper<select data-k="paper">${P_PAPERS.map((p,j)=>paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${p.add[it.size]?` · +${gbp(p.add[it.size])}`:''}</option>`:'').join('')}</select></label>
   ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>White mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
   ${fr?`<label>Frame<select data-k="frame">${Object.keys(P_FRAME).map(f=>`<option${f===it.frame?' selected':''}>${f}</option>`).join('')}</select></label>`:''}
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>
+  <p class="ppaper">${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
   ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it leaves a lot of white in a standard frame.${it.fit!=='border'?' A white border printed on makes the picture bigger.':''} Or go back and pick a ratio like 3:2 or 4:5 so it fills the frame.</p><div class="row">${it.fit!=='border'?`<button type="button" class="ghost" data-fitb="${i}">Use a white border</button>`:''}<button type="button" class="ghost" data-golay="1">Back to Layout</button></div></div>`:''}
   <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
   <div class="prow"><span>${fr?`Frame ${f.fw} × ${f.fh} cm (${f.fw*10} × ${f.fh*10} mm), picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':'in a white mount cut to fit'}`:`${w} × ${h} cm (${w*10} × ${h*10} mm)`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
  const n=SHOP.reduce((a,it)=>a+it.qty,0);
- const sub=SHOP.reduce((a,it)=>a+unit(it)*it.qty,0),z=P_ZONES.find(x=>x[0]===PSET.zone)||P_ZONES[0],post=SHOP.length?(SHOP.some(it=>it.finish===2)?z[3]:z[2]):0;
+ const sub=SHOP.reduce((a,it)=>a+unit(it)*it.qty,0),C=pCountry(),z=P_ZONES.find(x=>x[0]===C[2])||P_ZONES[0],post=SHOP.length?(SHOP.some(it=>it.finish===2)?z[3]:z[2]):0;
  const cd=P_CODES[PSET.code],disc=cd?Math.round(sub*cd.pct)/100:0;
- $('#pSum').innerHTML=SHOP.length?SHOP.map(it=>{return `<div><span>${it.qty} × ${esc(it.kind)}, ${sizeText(it,it.size,false)}${isFramed(it)?'':', '+P_FINISH[it.finish].toLowerCase()}</span><span>${gbp(unit(it)*it.qty)}</span></div>`}).join('')+(disc?`<div class="disc"><span>${esc(PSET.code)}: ${esc(cd.label)}</span><span>−${gbp(disc)}</span></div>`:'')+`<div><span>Delivery to ${esc(z[1])}</span><span>${gbp(post)}</span></div><div class="tot"><span>Total, ${n} print${n>1?'s':''}</span><span>${gbp(sub-disc+post)}</span></div>`:'<div><span>No prints yet</span><span></span></div>';
- $('#pGo').disabled=!SHOP.length;$('#pMsg').textContent=''}
+ $('#pSum').innerHTML=SHOP.length?SHOP.map(it=>{return `<div><span>${it.qty} × ${esc(it.kind)}, ${sizeText(it,it.size,false)}${isFramed(it)?'':', '+P_FINISH[it.finish].toLowerCase()}, ${paperOf(it).short}</span><span>${gbp(unit(it)*it.qty)}</span></div>`}).join('')+(disc?`<div class="disc"><span>${esc(PSET.code)}: ${esc(cd.label)}</span><span>−${gbp(disc)}</span></div>`:'')+`<div><span>Delivery to ${esc(C[0]==='XX'?z[1]:C[1])}</span><span>${gbp(post)}</span></div><div class="tot"><span>Total, ${n} print${n>1?'s':''}</span><span>${gbp(sub-disc+post)}</span></div>`:'<div><span>No prints yet</span><span></span></div>';
+ $('#pGo').disabled=!SHOP.length;$('#pMsg').textContent='';
+ const cu=$('#pCustoms');cu.hidden=!!C[3];cu.textContent=C[3]?'':`Your prints are made in our print partner’s nearest lab and posted to ${C[0]==='XX'?'you':C[1]} from abroad. Import duty or tax may be charged on delivery: the courier collects it from you, and it isn’t included in this price.`}
 $('#pList').addEventListener('change',e=>{const el=e.target,i=+el.closest('.pitem').dataset.i,k=el.dataset.k,it=SHOP[i];if(!it||!k)return;
- it[k]=(k==='frame'||k==='fit')?el.value:k==='qty'?Math.max(1,Math.min(20,parseInt(el.value)||1)):+el.value;shopSave();shopRender()});
+ it[k]=(k==='frame'||k==='fit')?el.value:k==='qty'?Math.max(1,Math.min(20,parseInt(el.value)||1)):+el.value;if(k==='finish')fixPapers();shopSave();shopRender()});
 async function shopDownload(i,w){const it=SHOP[i],f=it&&FULL.get(it.id);if(!paid())return openLic();
  if(!f)return toast('That file isn’t open any more. Make it again in Layout or Border, then send it to the Print shop.');
  const base=f.name.replace(/\.[^.]+$/,'');
@@ -2578,8 +2632,8 @@ $('#pList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'
  if(e.target.closest('[data-golay]')){setMode('layout');return}
  const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const gone=SHOP.splice(+b.dataset.rm,1)[0];if(gone){FULL.delete(gone.id);KEEP.delete(gone.id);}shopSave();shopRender()});
 ['#pEmpty'].forEach(x=>$(x).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)}));
-$('#pZone').innerHTML=P_ZONES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.zone;
-$('#pZone').onchange=e=>{PSET.zone=e.target.value;psetSave();shopRender()};
+$('#pZone').innerHTML=P_COUNTRIES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.country;
+$('#pZone').onchange=e=>{PSET.country=e.target.value;psetSave();fixPapers();shopRender()};
 const codeUI=()=>{const c=P_CODES[PSET.code];$('#pCode').value=PSET.code;$('#pCodeMsg').textContent=c?`Applied: ${c.label}.`:''};
 $('#pApply').onclick=()=>{const v=$('#pCode').value.trim().toUpperCase();if(!v){PSET.code='';psetSave();codeUI();shopRender();return}
  if(P_CODES[v]){PSET.code=v;psetSave();codeUI();shopRender()}else{PSET.code='';psetSave();shopRender();$('#pCodeMsg').textContent='That code isn’t valid. Check the spelling and try again.'}};
