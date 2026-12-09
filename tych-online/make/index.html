@@ -386,6 +386,23 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .shopstage{overflow-y:auto;place-items:start center;padding:48px 32px}
 .shopwrap{width:min(860px,100%)}
 #lOrder,#bShopOne{background:var(--acc);color:var(--acc-ink);font-weight:600}#lOrder:not(:disabled):hover,#bShopOne:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 85%,#000)}
+/* start screen: one question, two choices, before either tab is used */
+#startScr{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--easel);overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px 48px}
+#startScr h1 i{color:var(--acc)}
+/* on the start screen no tab is chosen yet, and the tabs sit centred over the two cards */
+body.starting .modes button[aria-selected=true]{color:var(--mute);font-weight:400;border-bottom-color:transparent}
+@media(min-width:761px){body.starting .modes{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:41}}
+#startScr h1{margin:0 0 40px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1;letter-spacing:-.01em;color:var(--ink);text-align:center}
+#startScr .sc{display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:24px;width:100%;justify-content:center}
+@media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)}}
+.scard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:34px 28px 30px;background:light-dark(#faf9f6,#232323);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.scard:hover,.scard.over{border-color:var(--ink);box-shadow:0 10px 30px rgba(20,20,20,.08)}
+.scard svg{width:150px;height:76px;fill:none;stroke:var(--ink);stroke-width:2;opacity:.75;margin-bottom:8px}
+.scard h2{margin:0;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:22px;letter-spacing:-.01em}
+.scard p{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--mute);max-width:260px}
+.scard .go{width:auto;padding:12px 26px}
+.scard .link{background:none;border:0;padding:4px;font-size:13px;color:var(--mute);text-decoration:underline;cursor:pointer}
+#startScr .sdrop{margin:26px 0 0;font-size:14px;color:var(--mute)}
 .kick{margin:0 0 8px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#3d76a6,var(--acc))}
 .shoph{margin:0 0 22px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.01em;line-height:1.1}
 .pitem{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start;padding:28px 0;border-top:1px solid var(--ink)}
@@ -935,7 +952,7 @@ body.paid .pdl{display:none!important}
    <button type="button" class="dlCode pdl" id="pDlCode">Ordered already? Download your files</button>
    <p id="pPaid">Downloads are open: use the buttons under each print.</p>
    <p class="err pmsg" id="pMsg" role="status"></p>
-   <p class="hint">Printed on fine art paper and checked by hand. Prices include VAT. Every print comes with its file to download, free: the code is in your order receipt email.</p>
+   <p class="hint">We print your photos exactly as they are. Printed on fine art paper and checked by hand. Prices include VAT. Every print comes with its file to download, free: the code is in your order receipt email.</p>
   </section>
  </aside>
 </section>
@@ -2707,7 +2724,13 @@ function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
 const FULL=new Map();
 /* src remembers how each print was made (the layout or border settings), so "Change it" can reopen it */
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);SEL=id;shopSave();return id}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
+/* the print file's pixel size, so the Print shop only offers sizes the photos are sharp enough for */
+async function measure(id,full){try{const b=await createImageBitmap(full.blob||full),it=SHOP.find(x=>x.id===id);if(it){it.px=[b.width,b.height];shopSave();if(document.body.dataset.mode==='shop'||$('#pList'))shopRender()}b.close&&b.close()}catch(e){}}
+/* MIN_PPI: below this many pixels per inch of picture a print starts to look soft. Bigger sizes are simply not offered (A4 always is). */
+const MIN_PPI=150;
+const ppiAt=(it,j)=>{const f=frameFit(it,j);return it.px[0]/(f.pw/2.54)};
+function maxSize(it){if(!it.px)return P_STD.length-1;let m=0;for(let j=0;j<P_STD.length;j++)if(ppiAt(it,j)>=MIN_PPI)m=j;return m}
 /* Edit takes a print out of the shop and back to Layout or Border; sending it again puts it back in the same place with the same options */
 let EDIT=null;
 /* each print keeps its own copy of the photos it was made from, so it can be edited even after they are removed from Layout or Border (until the tab is closed) */
@@ -2734,13 +2757,13 @@ async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
-function shopRender(){SHOP.forEach(it=>{if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black'});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
+function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.size=mx;if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black'});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=frameFit(it,it.size);
   const pic=fr?`<div class="pimg framed" data-pick="${i}" title="Put it on the wall">${frameArt(it,f,'')}</div>`:`<div class="pimg" data-pick="${i}" title="Put it on the wall"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout',canEd=editable(it);
   return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<p class="ponwall">On the wall</p>${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
-  <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{const [a,b]=dims(it,l);return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
+  <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{if(j>maxSize(it))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
   <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(p.add[it.size])}</option>`:''}).join('')}</select></label>
   ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>Mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
@@ -2845,6 +2868,32 @@ shopSave();
  document.addEventListener('contextmenu',e=>{if(pic(e.target))e.preventDefault()});
  document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG'&&pic(e.target))e.preventDefault()});}
 
+/* ---------- Start screen: "How will you start?" ----------
+   Shown while both Layout and Border are empty. Each card opens the photo picker for its side (or takes dropped photos);
+   the tabs still work and close it too. */
+{const st=document.createElement('section');st.id='startScr';st.setAttribute('aria-label','Let’s get creative');
+ st.innerHTML=`<h1>Let’s get <i>creative.</i></h1><div class="sc">
+  <div class="scard" data-s="layout" role="button" tabindex="0"><svg viewBox="0 0 240 120"><rect x="8" y="10" width="68" height="100" rx="3"/><rect x="86" y="10" width="68" height="100" rx="3"/><rect x="164" y="10" width="68" height="100" rx="3"/></svg><h2>Make a layout</h2><p>Put two, three or more photos together in one print.</p><button type="button" class="go">Choose photos</button></div>
+  <div class="scard" data-s="border" role="button" tabindex="0"><svg viewBox="0 0 240 120"><rect x="70" y="8" width="100" height="104" rx="2"/><rect x="82" y="18" width="76" height="70" rx="1"/></svg><h2>Add a border</h2><p>Put a border round one photo or a whole set.</p><button type="button" class="go">Choose photos</button><button type="button" class="link" data-dir>or choose a folder</button></div>
+ </div><p class="sdrop">Or drop your photos on either one.</p>`;
+ document.body.appendChild(st);
+ const place=()=>{const t=document.querySelector('.top');st.style.top=(t?t.getBoundingClientRect().bottom:56)+'px'};
+ const close=()=>{if(st.hidden)return;st.hidden=true;document.body.classList.remove('starting');removeEventListener('resize',place)};
+ const go=(side,files)=>{close();if(side==='layout'){sendTo.layout(files)}else sendTo.border(files);if(side==='layout'&&window.TOUR_WAIT){window.TOUR_WAIT=false;setTimeout(()=>window.tourStart&&window.tourStart(),1200)}};
+ st.querySelectorAll('.scard').forEach(c=>{const side=c.dataset.s;
+  c.addEventListener('click',e=>{const dir=!!e.target.closest('[data-dir]');pick(dir,f=>go(side,f))});
+  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(false,f=>go(side,f))}});
+  c.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();c.classList.add('over')});
+  c.addEventListener('dragleave',()=>c.classList.remove('over'));
+  c.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();c.classList.remove('over');const f=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(f.length)go(side,f)})});
+ st.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation()});st.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation()});
+ $$('.modes button').forEach(b=>b.addEventListener('click',close));
+ const empty=()=>!L.root&&!(typeof BF!=='undefined'&&BF.length);
+ if(empty()&&(mode==='layout'||mode==='border')){document.body.classList.add('starting');place();addEventListener('resize',place);
+  /* work restored a moment later (saved session) closes it */
+  let n=0;const chk=setInterval(()=>{if(st.hidden||++n>20)return clearInterval(chk);if(!empty()){close();clearInterval(chk)}},250)}
+ else st.hidden=true}
+
 /* ---------- First-visit guide: pencil notes that point at each part ----------
    Shows once (remembered in this browser); "Guide" in the top bar replays it. */
 {const H=t=>{const h=[...$$('#lPanel h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
@@ -2893,7 +2942,7 @@ shopSave();
  tb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Guide';tb.title='Show how it works';tb.onclick=start;
  const undoB=$('#undo');if(undoB)undoB.parentElement.insertBefore(tb,undoB);
  let seen=false;try{seen=localStorage.getItem('tychweb.tour')==='1'}catch(e){}
- if(!seen)setTimeout(start,700)}
+ window.tourStart=start;if(!seen)setTimeout(()=>{if(document.body.classList.contains('starting'))window.TOUR_WAIT=true;else start()},700)}
 
 /* ---------- Print sizes come from the Print shop ----------
    Layout sets the shape only; the paper-size (cm) mode and cm borders are hidden so nobody thinks they set the print size. */
