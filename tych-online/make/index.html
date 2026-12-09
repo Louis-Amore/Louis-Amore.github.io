@@ -2879,10 +2879,16 @@ shopSave();
  document.body.appendChild(st);
  const place=()=>{const t=document.querySelector('.top');st.style.top=(t?t.getBoundingClientRect().bottom:56)+'px'};
  const close=()=>{if(st.hidden)return;st.hidden=true;document.body.classList.remove('starting');removeEventListener('resize',place)};
+ const has=side=>side==='layout'?!!L.root:!!(typeof BF!=='undefined'&&BF.length);
+ /* a side that already has photos just goes back to them */
+ const label=()=>st.querySelectorAll('.scard').forEach(c=>{const h=has(c.dataset.s);c.querySelector('.go').textContent=h?'Carry on':'Choose photos';const d=c.querySelector('[data-dir]');if(d)d.hidden=h});
+ const open=()=>{label();st.hidden=false;document.body.classList.add('starting');place();addEventListener('resize',place)};
+ /* the TYCH Online logo brings this screen back */
+ {const br=document.querySelector('.brand');if(br){br.style.cursor='pointer';br.title='Back to the start';br.addEventListener('click',e=>{e.preventDefault();open()})}}
  const go=(side,files)=>{close();if(side==='layout'){sendTo.layout(files)}else sendTo.border(files);if(side==='layout'&&window.TOUR_WAIT){window.TOUR_WAIT=false;setTimeout(()=>window.tourStart&&window.tourStart(),1200)}};
  st.querySelectorAll('.scard').forEach(c=>{const side=c.dataset.s;
-  c.addEventListener('click',e=>{const dir=!!e.target.closest('[data-dir]');pick(dir,f=>go(side,f))});
-  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(false,f=>go(side,f))}});
+  c.addEventListener('click',e=>{if(has(side)){close();setMode(side);return}const dir=!!e.target.closest('[data-dir]');pick(dir,f=>go(side,f))});
+  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(has(side)){close();setMode(side)}else pick(false,f=>go(side,f))}});
   c.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();c.classList.add('over')});
   c.addEventListener('dragleave',()=>c.classList.remove('over'));
   c.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();c.classList.remove('over');const f=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(f.length)go(side,f)})});
