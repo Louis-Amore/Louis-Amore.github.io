@@ -376,19 +376,23 @@ input[type=number],input[type=text],select{border-radius:8px}
 .fa-in.bord img{box-shadow:none}
 .fa-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(122deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 24%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12) 100%)}
 .fa.ag .fa-in::after{background:linear-gradient(122deg,rgba(255,255,255,.06),rgba(255,255,255,0) 35%)}
-.pseewall{margin-top:10px;width:100%}
-.fview{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,20,20,.55);padding:24px}
+.room{position:relative;width:100%;overflow:hidden;border-radius:6px;background:#e9e7e3;cursor:zoom-in;box-shadow:0 10px 30px rgba(20,20,20,.12)}
+.room-bg{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}
+.room-fr{position:absolute}
+/* the room photo laid over the frame: window shadows and dark objects in front (lamp, branches) fall across it */
+.room-lt{position:absolute;inset:0;mix-blend-mode:multiply;filter:brightness(1.3) contrast(1.06);pointer-events:none;background-repeat:no-repeat}
+.room .fa{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.4),2px 3px 4px rgba(20,20,20,.22),9px 14px 18px rgba(20,20,20,.22)}
+.room .fa.box{box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),inset -1px -1px 0 rgba(0,0,0,.45),4px 5px 6px rgba(20,20,20,.26),18px 24px 26px rgba(20,20,20,.26)}
+.room-tag{position:absolute;right:12px;bottom:12px;margin:0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.85);font-size:12px;color:#3d3d3d;pointer-events:none}
+.pitem.fr{grid-template-columns:minmax(0,1fr);gap:18px}
+.pitem.fr .pleft{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pitem.fr .pleft .pedit{width:auto}
+.fview{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,20,20,.6);padding:24px}
 .fview[hidden]{display:none}
-.fwall{position:relative;width:min(1000px,100%);height:min(680px,calc(100vh - 48px));background:radial-gradient(120% 90% at 50% 20%,#f4f1ea 0%,#e6e1d7 70%,#dcd6ca 100%);border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
-.fwall .fplace{position:absolute;left:50%;transform:translateX(-50%)}
-.fwall .fside{position:absolute;left:50%;transform:translateX(-50%);border-radius:2px;background:linear-gradient(180deg,#6b5442 0 5%,rgba(0,0,0,.18) 5% 6%,transparent 6%),repeating-linear-gradient(90deg,transparent 0 calc(33.333% - 1px),rgba(0,0,0,.28) calc(33.333% - 1px) 33.333%),linear-gradient(180deg,#9a8471,#86705d);box-shadow:0 10px 24px rgba(0,0,0,.18)}
-.fwall .fside::before,.fwall .fside::after{content:"";position:absolute;top:100%;width:3%;height:var(--leg);background:#4a3a2e}
-.fwall .fside::before{left:5%}.fwall .fside::after{right:5%}
-.fwall .ffloor{position:absolute;left:0;right:0;bottom:0;height:7%;background:linear-gradient(180deg,#bfb5a3,#cfc6b4)}
-.fwall .fcap{position:absolute;left:24px;top:20px;right:90px;font-size:14px;color:#3d3d3d}.fwall .fcap p{margin:0}
-.fwall .fcap b{display:block;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:26px;color:#141414}
-.fwall .fx{position:absolute;right:16px;top:16px}
-.fwall .fscale{margin:6px 0 0;font-size:12px;color:#5a5a5a}
+.fwall{position:relative;width:min(1200px,100%,calc((100vh - 48px) * 1.356));background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.fwall .room{border-radius:0;box-shadow:none;cursor:default}
+.fwall .fcap{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px;font-size:14px;color:#3d3d3d}.fwall .fcap p{margin:0}
+.fwall .fcap b{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:24px;color:#141414;margin-right:8px}
+.fwall .fscale{font-size:12px;color:#5a5a5a}
 .pimg img{display:block;width:100%;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 .pitem h4{margin:0 0 4px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:28px;line-height:1.1}
 .pitem .meta{margin:0 0 16px;font-size:14px;color:#5a5a5a}
@@ -872,7 +876,7 @@ body.paid .pdl{display:none!important}
  </aside>
 </section>
 <!-- ============ PRINT SHOP ============ -->
-<div class="fview" id="fView" hidden role="dialog" aria-modal="true" aria-label="Your print on a wall"><div class="fwall"><div class="fcap"><p class="fcapt"></p><p class="fscale">Shown to scale above a 140 cm sideboard. Colours on screen are a guide.</p></div><button type="button" class="ghost fx">Close</button><div class="ffloor"></div><div class="fside"></div><div class="fplace pimg framed" style="cursor:default"></div></div></div>
+<div class="fview" id="fView" hidden role="dialog" aria-modal="true" aria-label="Your print on a wall"><div class="fwall"><div class="fplace"></div><div class="fcap"><p><span class="fcapt"></span></p><button type="button" class="ghost fx">Close</button></div></div></div>
 <section class="mode" id="mP" hidden>
  <div class="stage shopstage">
   <div class="shopwrap">
@@ -2607,6 +2611,11 @@ function fixFrames(){let n=0;SHOP.forEach(it=>{if(it.frame==='Oak')it.frame='Nat
 /* draws a frame: f from frameFit (glass size fw × fh, picture pw), width in px or '' for the full width */
 function frameArt(it,f,w){const st=styleOf(it),face=st.face,ow=f.fw+2*face,oh=f.fh+2*face,c=it.frame,wood=P_WOOD.includes(c),mt=P_MOUNTS[it.mount|0]||P_MOUNTS[0],bord=it.fit==='border';
  return `<div class="fa ${st.id}${wood?' wood':''}${(it.glaze|0)?' ag':''}${P_METAL.includes(c)?' metal':''}" style="--fc:${P_FRAME[c]||'#1d1d1c'};padding:${(face/ow*100).toFixed(2)}%;aspect-ratio:${ow}/${oh};${w?`width:${w}px`:''}"><div class="fa-in${bord?' bord':''}" style="aspect-ratio:${f.fw}/${f.fh};${bord?'':`background:${mt[1]};--bev:${mt[2]}`}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.fw*100).toFixed(1)}%"></div></div>`}
+/* The room: photo by Imani Bahati on Unsplash (free under the Unsplash License), cropped to 1600 × 1180.
+   pxcm: the sideboard, about 180 cm wide, is 1500 px, so 8.33 px to a cm. Frames hang centred at cx, their bottom edge at base. */
+const P_ROOM={src:'../img/room-oak.jpg',w:1600,h:1180,pxcm:8.33,cx:660,base:890};
+function roomScene(it,f,tag){const R=P_ROOM,st=styleOf(it),ow=f.fw+2*st.face,oh=f.fh+2*st.face,w=ow*R.pxcm,h=oh*R.pxcm,x=R.cx-w/2,y=Math.max(8,R.base-h),pc=(v,t)=>(v/t*100).toFixed(3)+'%';
+ return `<div class="room" style="aspect-ratio:${R.w}/${R.h}"><img class="room-bg" src="${R.src}" alt="A living room with an oak sideboard" draggable="false"><div class="room-fr" style="left:${pc(x,R.w)};top:${pc(y,R.h)};width:${pc(w,R.w)}">${frameArt(it,f,'')}<div class="room-lt" style="background-image:url(${R.src});background-size:${(R.w/w*100).toFixed(2)}% auto;background-position:${pc(x,R.w-w)} ${pc(y,R.h-h)}"></div></div>${tag?`<p class="room-tag">${tag}</p>`:''}</div>`}
 function fixPapers(){let n=0,why='';SHOP.forEach(it=>{const p=paperOf(it);if(!paperOK(p,it)){why=p.framed.length?`Framed ${p.name} is made in the UK only`:`${p.name} isn’t used for framed prints`;it.paper=0;n++}});
  if(n){shopSave();toast(`${why}, so ${n>1?'those prints':'that print'} now use${n>1?'':'s'} ${P_PAPERS[0].name}.`)}}
 /* how much of the frame the picture fills: below about half, the shape suits the frame badly */
@@ -2647,9 +2656,9 @@ async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
 function shopRender(){SHOP.forEach(it=>{if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black'});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=fr?frameFit(it,it.size):null;
-  const pic=fr?`<div class="pimg framed" data-view="${i}" title="See it on a wall">${frameArt(it,f,'')}</div><button type="button" class="ghost pseewall" data-view="${i}">See it on a wall</button>`:`<div class="pimg"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
+  const pic=fr?'':`<div class="pimg"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout',canEd=editable(it);
-  return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
+  return `<article class="pitem${fr?' fr':''}" data-i="${i}">${fr?`<div class="pimg framed" data-view="${i}">${roomScene(it,f,`Shown to scale · ${f.fw} × ${f.fh} cm frame · click to enlarge`)}</div>`:''}<div class="pleft">${pic}${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
   <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{const [a,b]=dims(it,l);return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
@@ -2686,13 +2695,11 @@ $('#pList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'
 ['#pEmpty'].forEach(x=>$(x).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)}));
 $('#pZone').innerHTML=P_COUNTRIES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.country;
 $('#pZone').onchange=e=>{PSET.country=e.target.value;psetSave();fixPapers();fixFrames();shopSave();shopRender()};
-/* See it on a wall: the frame at its real size next to a 140 cm sideboard, on a wall 2.5 m high */
-function viewWall(i){const it=SHOP[i];if(!it||!isFramed(it))return;const f=frameFit(it,it.size),st=styleOf(it),v=$('#fView'),wall=v.querySelector('.fwall');v.hidden=false;
- const H=wall.clientHeight,px=H/250,ow=f.fw+2*st.face,floor=H*.07,legs=12,body=64,place=v.querySelector('.fplace'),sb=v.querySelector('.fside');
- sb.style.width=140*px+'px';sb.style.height=body*px+'px';sb.style.bottom=(floor+legs*px)+'px';sb.style.setProperty('--leg',legs*px+'px');
- place.innerHTML=frameArt(it,f,Math.round(ow*px));place.style.bottom=(floor+(legs+body+22)*px)+'px';
- v.querySelector('.fcapt').innerHTML=`<b>${esc(it.frame)} ${esc(st.name.toLowerCase())}</b>Frame ${f.fw} × ${f.fh} cm, ${it.fit==='border'?'white border':esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}, ${esc(paperOf(it).short)}`;
- setTimeout(()=>v.querySelector('.fx').focus(),30)}
+/* bigger view of the room */
+function viewWall(i){const it=SHOP[i];if(!it||!isFramed(it))return;const f=frameFit(it,it.size),st=styleOf(it),v=$('#fView');
+ v.querySelector('.fplace').innerHTML=roomScene(it,f,'');
+ v.querySelector('.fcapt').innerHTML=`<b>${esc(it.frame)} ${esc(st.name.toLowerCase())}</b>Frame ${f.fw} × ${f.fh} cm, ${it.fit==='border'?'white border':esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}, ${esc(paperOf(it).short)}. <span class="fscale">Shown to scale above a 180 cm sideboard. Colours on screen are a guide. Room photo: Imani Bahati, Unsplash.</span>`;
+ v.hidden=false;setTimeout(()=>v.querySelector('.fx').focus(),30)}
 $('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)viewWall(+b.dataset.view)});
 {const v=$('#fView'),close=()=>{v.hidden=true};v.querySelector('.fx').onclick=close;v.addEventListener('click',e=>{if(e.target===v)close()});v.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
 const codeUI=()=>{const c=P_CODES[PSET.code];$('#pCode').value=PSET.code;$('#pCodeMsg').textContent=c?`Applied: ${c.label}.`:''};
@@ -2753,7 +2760,7 @@ shopSave();
 
 /* ---------- No right-click saving or dragging of the pictures ----------
    Only on the layout, border and Print shop pictures: menus elsewhere (text boxes) still work. Screenshots cannot be blocked by any website. */
-{const pic=t=>t&&t.closest&&t.closest('#lCv,#bCv,#lOv,.board,.pimg,.fa,#ordImg');
+{const pic=t=>t&&t.closest&&t.closest('#lCv,#bCv,#lOv,.board,.pimg,.fa,.room,#ordImg');
  document.addEventListener('contextmenu',e=>{if(pic(e.target))e.preventDefault()});
  document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG'&&pic(e.target))e.preventDefault()});}
 
