@@ -2583,7 +2583,10 @@ $('#lOrder').disabled=$('#lExport').disabled;
 
 /* ---------- Print shop ----------
    Items keep a small preview and their shape. Checkout is not connected yet: the print partner sends the real files later. */
-const P_SIZES=[40,50,60,80,100,120],P_FINISH=['Print only','Mounted','Framed'],P_FRAME={Black:'#1d1d1c',White:'#f3f2ee',Natural:'#c7a173',Brown:'#5a3a26','Light grey':'#bebdb9','Dark grey':'#4a4a48',Gold:'#b8954f',Silver:'#b9bcbf'};
+/* Print sizes: the sheet (and frame) sizes people order most: A sizes, and the frame sizes sold on the high street in the UK and Europe.
+   [short, long, A name]. Check them against the print partner's list. */
+const P_STD=[[21,29.7,'A4'],[30,40],[29.7,42,'A3'],[40,50],[42,59.4,'A2'],[50,70],[59.4,84.1,'A1'],[70,100],[84.1,118.9,'A0']];
+const P_SIZES=P_STD.map(x=>x[1]),P_FINISH=['Print only','Mounted','Framed'],P_FRAME={Black:'#1d1d1c',White:'#f3f2ee',Natural:'#c7a173',Brown:'#5a3a26','Light grey':'#bebdb9','Dark grey':'#4a4a48',Gold:'#b8954f',Silver:'#b9bcbf'};
 const P_METAL=['Gold','Silver'];
 /* Mount colours Prodigi offers: [name, colour, colour of the bevel cut edge] */
 const P_MOUNTS=[['Snow white','#fbfaf6','#f3efe4'],['Off-white','#f0eadb','#e7dfcb'],['Black','#1e1e1d','#3a3a38']];
@@ -2591,12 +2594,12 @@ const P_WOOD=['Natural','Brown'];
 /* Frame styles from Prodigi. face: frame width in cm seen from the front. add: extra £ by size. Starting guesses: set from Prodigi's prices.
    colours: the colours each style comes in; ukOnly: colours made in the UK only (box frame brown). */
 const P_STYLES=[
- {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0,0,0],colours:['Black','White','Natural','Brown','Light grey','Dark grey','Gold','Silver'],ukOnly:[]},
- {id:'box',name:'Box frame',about:'Deeper solid wood frame that stands 33 mm off the wall, for a gallery look. Ready to hang.',face:2,add:[14,18,22,28,38,50],colours:['Black','White','Natural','Brown'],ukOnly:['Brown']}];
+ {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0,0,0,0,0,0],colours:['Black','White','Natural','Brown','Light grey','Dark grey','Gold','Silver'],ukOnly:[]},
+ {id:'box',name:'Box frame',about:'Deeper solid wood frame that stands 33 mm off the wall, for a gallery look. Ready to hang.',face:2,add:[10,13,14,16,18,22,28,38,50],colours:['Black','White','Natural','Brown'],ukOnly:['Brown']}];
 /* Glass: Perspex as standard; moth-eye is an anti-reflective coating that looks almost like no glass at all. */
-const P_GLAZE=[{name:'Standard (Perspex)',short:'Perspex',add:[0,0,0,0,0,0]},{name:'Anti-glare (moth-eye)',short:'anti-glare glass',add:[20,28,34,45,65,90]}];
+const P_GLAZE=[{name:'Standard (Perspex)',short:'Perspex',add:[0,0,0,0,0,0,0,0,0]},{name:'Anti-glare (moth-eye)',short:'anti-glare glass',add:[16,20,22,26,28,34,45,65,90]}];
 /* Starting prices in £ including VAT, by finish then size (long edge 40, 50, 60, 80, 100, 120 cm). Set from UK lab prices, Dec 2026: change once the print partner's trade prices are in. */
-const P_PRICE=[[32,42,52,72,95,130],[52,68,82,110,145,195],[69,89,119,175,239,329]];
+const P_PRICE=[[22,30,32,40,45,55,72,95,130],[38,48,50,62,68,82,110,145,195],[49,65,69,85,92,119,175,239,329]];
 /* Delivery per order: [prints and mounted, any framed print]. Starting guesses: replace with the print partner's rates. */
 const P_ZONES=[['uk','United Kingdom',4.95,9.95],['eu','Europe',9.95,24.95],['na','USA and Canada',14.95,39.95],['row','Rest of the world',19.95,49.95]];
 /* Discount codes: percent off the prints (not delivery). WELCOME10 is an example: change or remove before launch.
@@ -2607,11 +2610,11 @@ const P_CODES={WELCOME10:{pct:10,label:'10% off your prints'}};
    framed: the countries where that paper can be framed ('all' or a list). Framed Photo Rag is made in the UK only;
    all three papers are global unframed (made in Prodigi's UK, EU, US and Australian labs). Check Lustre framing with Prodigi. */
 const P_PAPERS=[
- {id:'ema',name:'Enhanced Matte Art',short:'matte art paper',about:'Smooth matte paper, 200 gsm. Our standard paper.',add:[0,0,0,0,0,0],framed:'all'},
- {id:'hpr',name:'Hahnemühle Photo Rag',short:'Hahnemühle Photo Rag',about:'Fine art paper made of 100% cotton, 308 gsm, with a soft texture and deep blacks.',add:[18,26,32,48,70,95],framed:['GB']},
- {id:'lpp',name:'Lustre photo paper',short:'lustre photo paper',about:'Photo paper with a soft sheen, 240 gsm.',add:[4,6,7,10,14,19],framed:[]},
+ {id:'ema',name:'Enhanced Matte Art',short:'matte art paper',about:'Smooth matte paper, 200 gsm. Our standard paper.',add:[0,0,0,0,0,0,0,0,0],framed:'all'},
+ {id:'hpr',name:'Hahnemühle Photo Rag',short:'Hahnemühle Photo Rag',about:'Fine art paper made of 100% cotton, 308 gsm, with a soft texture and deep blacks.',add:[12,16,18,22,26,32,48,70,95],framed:['GB']},
+ {id:'lpp',name:'Lustre photo paper',short:'lustre photo paper',about:'Photo paper with a soft sheen, 240 gsm.',add:[3,4,4,5,6,7,10,14,19],framed:[]},
  /* Basic: Prodigi's Wall Art Poster paper (BLP), global. Cheaper than the standard paper, so its amounts take money off. Not offered framed. */
- {id:'blp',name:'Basic poster paper',short:'basic poster paper',about:'Lighter matte paper, 170 gsm. Good value for everyday prints.',add:[-8,-10,-12,-16,-22,-30],framed:[]}];
+ {id:'blp',name:'Basic poster paper',short:'basic poster paper',about:'Lighter matte paper, 170 gsm. Good value for everyday prints.',add:[-6,-8,-8,-9,-10,-12,-16,-22,-30],framed:[]}];
 /* the order papers appear in the menu: cheapest first */
 const P_ORDER=[3,0,2,1];
 const addText=v=>v>0?` · +${gbp(v)}`:v<0?` · −${gbp(-v)}`:'';
@@ -2634,12 +2637,13 @@ let SHOP=[];try{SHOP=JSON.parse(sessionStorage.getItem('tychweb.shop')||'[]')}ca
 function shopSave(){try{sessionStorage.setItem('tychweb.shop',JSON.stringify(SHOP))}catch(e){}const n=SHOP.reduce((a,it)=>a+it.qty,0),c=$('#pCount');c.hidden=!n;c.textContent=n}
 function dims(it,l){const a=it.ratio,s=Math.round(a>=1?l/a:l*a);return a>=1?[l,s]:[s,l]}
 /* Framed prints use standard frame sizes. The layout keeps its shape and sits in a white mount whose window is cut to fit it,
-   at least 5 cm of mount each side (6 cm on the middle two frames, 8 cm on the two biggest). Check these sizes against the print partner's frame list. */
-const P_FRAMES=[[30,40],[40,50],[50,70],[60,80],[70,100],[80,120]];
+   with P_MOUNT_CM of mount each side (3 cm on A4 up to 8 cm on the biggest). Check these sizes against the print partner's frame list. */
+const P_FRAMES=P_STD,P_MOUNT_CM=[3,4,4,5,5,6,6,8,8];
 const half=v=>Math.round(v*2)/2;
 /* fit 'border': Tych prints a white border on the paper so the print fills the frame; only 2 cm is kept clear for the frame's edge */
-function frameFit(it,j){const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,fw=land?lo:sh,fh=land?sh:lo,m=it.fit==='border'?2:(j<2?5:j<4?6:8),aw=fw-2*m,ah=fh-2*m,pw=Math.min(aw,ah*it.ratio);return{fw,fh,pw:half(pw),ph:half(pw/it.ratio)}}
 const isFramed=it=>P_FINISH[it.finish]==='Framed';
+function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,fw=land?lo:sh,fh=land?sh:lo,m=P_FINISH[it.finish]==='Print only'?1:isFramed(it)&&it.fit==='border'?2:P_MOUNT_CM[j],aw=fw-2*m,ah=fh-2*m,pw=Math.min(aw,ah*it.ratio);return{fw,fh,pw:half(pw),ph:half(pw/it.ratio)}}
+
 const paperOK=(p,it)=>!isFramed(it)||p.framed==='all'||p.framed.includes(PSET.country);
 /* after the country or finish changes, a paper that can't be made any more goes back to the standard paper */
 const coloursOf=it=>styleOf(it).colours.filter(c=>PSET.country==='GB'||!styleOf(it).ukOnly.includes(c));
@@ -2670,9 +2674,9 @@ P_SCENES.forEach(R=>(async()=>{const set=u=>{ROOM_URL[R.id]=u;$$(`.room[data-roo
 try{caches.delete('tych-rooms-7');caches.delete('tych-rooms-6');caches.delete('tych-rooms-5');caches.delete('tych-rooms-4');caches.delete('tych-rooms-3');caches.delete('tych-rooms-2');caches.delete('tych-rooms-1')}catch(e){}
 /* an unframed print on the wall: the print itself, or on its mount board (5 cm round it) */
 const P_MOUNTED_BORDER=5;
-function pieceOf(it){if(isFramed(it)){const f=frameFit(it,it.size),face=styleOf(it).face;return{ow:f.fw+2*face,oh:f.fh+2*face,html:frameArt(it,f,''),f}}
- const [w,h]=dims(it,P_SIZES[it.size]),mt=it.finish===1,b=mt?P_MOUNTED_BORDER:0,ow=w+2*b,oh=h+2*b;
- return{ow,oh,html:`<div class="pa${mt?' mt':''}" style="aspect-ratio:${ow}/${oh};padding:${(b/ow*100).toFixed(2)}%"><img src="${it.img}" alt="${esc(it.name)}" draggable="false"></div>`}}
+function pieceOf(it){const f=frameFit(it,it.size);if(isFramed(it)){const face=styleOf(it).face;return{ow:f.fw+2*face,oh:f.fh+2*face,html:frameArt(it,f,''),f}}
+ const mt=it.finish===1;
+ return{ow:f.fw,oh:f.fh,f,html:`<div class="pa${mt?' mt':''}" style="aspect-ratio:${f.fw}/${f.fh};display:grid;place-items:center"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.fw*100).toFixed(2)}%;height:auto;aspect-ratio:${f.pw}/${f.ph};object-fit:cover"></div>`}}
 /* set when a piece is too big for the scene and is drawn smaller than life */
 let ROOM_SMALLER=false;
 function roomScene(it,V){ROOM_SMALLER=false;const pc=(v,t)=>(v/t*100).toFixed(3)+'%',P=pieceOf(it);let px,x,y;
@@ -2686,7 +2690,7 @@ function roomScene(it,V){ROOM_SMALLER=false;const pc=(v,t)=>(v/t*100).toFixed(3)
  return `<div class="room" data-room="${R.id}" data-z="${z.toFixed(2)}" style="--ar:${(R.w/R.h).toFixed(3)};aspect-ratio:${R.w}/${R.h};background-image:url(${R.ph})"><div class="room-in" style="transform:scale(${z.toFixed(4)}) translate(${(-vl/R.w*100).toFixed(3)}%,${(-vt/R.h*100).toFixed(3)}%)"><img class="room-bg" src="${u}" alt="" draggable="false"><div class="room-fr${R.lean?' lean':''}" style="left:${pc(x,R.w)};top:${pc(y,R.h)};width:${pc(w,R.w)}">${P.html}<div class="room-lt" style="background-image:url(${u});background-size:${(R.w/w*100).toFixed(2)}% auto;background-position:${pc(x,R.w-w)} ${pc(y,R.h-h)}"></div></div></div></div>`}
 let SEL=null;
 const selIdx=()=>{let i=SHOP.findIndex(x=>x.id===SEL);if(i<0&&SHOP.length){i=0;SEL=SHOP[0].id}return i};
-function pieceText(it){const P=pieceOf(it);return isFramed(it)?`${P.f.fw} × ${P.f.fh} cm ${it.frame.toLowerCase()} ${styleOf(it).name.toLowerCase()}`:`${Math.round(P.ow)} × ${Math.round(P.oh)} cm ${P_FINISH[it.finish].toLowerCase()==='mounted'?'mounted print':'print'}`}
+function pieceText(it){const P=pieceOf(it);const a=P_STD[Math.min(it.size,P_STD.length-1)][2],an=a?` (${a})`:'';return isFramed(it)?`${P.f.fw} × ${P.f.fh} cm${an} ${it.frame.toLowerCase()} ${styleOf(it).name.toLowerCase()}`:`${P.f.fw} × ${P.f.fh} cm${an} ${P_FINISH[it.finish].toLowerCase()==='mounted'?'mounted print':'print'}`}
 function stageRender(){const st=$('#pStage'),i=selIdx();st.hidden=i<0;if(i<0)return;const it=SHOP[i],R=P_ROOMS[ROOM_I];
  $('#pScene').innerHTML=roomScene(it,R);
  $$('#pRoomSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.room===ROOM_I));
@@ -2696,14 +2700,14 @@ function fixPapers(){let n=0,why='';SHOP.forEach(it=>{const p=paperOf(it);if(!pa
  if(n){shopSave();toast(`${why}, so ${n>1?'those prints':'that print'} now use${n>1?'':'s'} ${P_PAPERS[0].name}.`)}}
 /* how much of the frame the picture fills: below about half, the shape suits the frame badly */
 const fillOf=f=>(f.pw*f.ph)/(f.fw*f.fh);
-function sizeText(it,j,mm){if(isFramed(it)){const f=frameFit(it,j);return `${f.fw} × ${f.fh} cm`+(mm?` · ${f.fw*10} × ${f.fh*10} mm`:' frame')}
- const [a,b]=dims(it,P_SIZES[j]);return `${a} × ${b} cm`+(mm?` · ${a*10} × ${b*10} mm`:'')}
+const mmOf=v=>Math.round(v*10);
+function sizeText(it,j,mm){const f=frameFit(it,j),a=P_STD[j][2];return `${f.fw} × ${f.fh} cm`+(a?` (${a})`:'')+(mm?` · ${mmOf(f.fw)} × ${mmOf(f.fh)} mm`:isFramed(it)?' frame':'')}
 function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=document.createElement('canvas');t.width=Math.max(1,Math.round(cv.width*k));t.height=Math.max(1,Math.round(cv.height*k));
  const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.82)}
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
 const FULL=new Map();
 /* src remembers how each print was made (the layout or border settings), so "Change it" can reopen it */
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:1,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);SEL=id;shopSave();return id}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full)FULL.set(id,full);SEL=id;shopSave();return id}
 /* Edit takes a print out of the shop and back to Layout or Border; sending it again puts it back in the same place with the same options */
 let EDIT=null;
 /* each print keeps its own copy of the photos it was made from, so it can be edited even after they are removed from Layout or Border (until the tab is closed) */
@@ -2731,7 +2735,7 @@ async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
 function shopRender(){SHOP.forEach(it=>{if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black'});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
- L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=fr?frameFit(it,it.size):null;
+ L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=frameFit(it,it.size);
   const pic=fr?`<div class="pimg framed" data-pick="${i}" title="Put it on the wall">${frameArt(it,f,'')}</div>`:`<div class="pimg" data-pick="${i}" title="Put it on the wall"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout',canEd=editable(it);
   return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<p class="ponwall">On the wall</p>${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
@@ -2748,7 +2752,7 @@ function shopRender(){SHOP.forEach(it=>{if(it.frame==='Oak'||!P_FRAME[it.frame])
   <p class="ppaper">${fr?esc(styleOf(it).about)+' ':''}${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
   ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it leaves a lot of white in a standard frame.${it.fit!=='border'?' A white border printed on makes the picture bigger.':''} Or go back and pick a ratio like 3:2 or 4:5 so it fills the frame: the print comes out of the Print shop while you change it.</p><div class="row">${it.fit!=='border'?`<button type="button" class="ghost" data-fitb="${i}">Use a white border</button>`:''}${canEd?`<button type="button" class="ghost" data-golay="${i}">${it.src&&it.src.type==='B'?'Back to Border':'Back to Layout'}</button>`:''}</div></div>`:''}
   <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
-  <div class="prow"><span>${fr?`Frame ${f.fw} × ${f.fh} cm (${f.fw*10} × ${f.fh*10} mm), picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':`in a${(it.mount|0)===1?'n':''} ${(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase()} mount cut to fit`}`:`${w} × ${h} cm (${w*10} × ${h*10} mm)`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
+  <div class="prow"><span>${fr?`Frame ${sizeText(it,it.size,true)}, picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':`in a${(it.mount|0)===1?'n':''} ${(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase()} mount cut to fit`}` :`${P_FINISH[it.finish]==='Mounted'?'Mount':'Paper'} ${sizeText(it,it.size,true)}, picture ${f.pw} × ${f.ph} cm${P_FINISH[it.finish]==='Mounted'?` in a ${(P_MOUNTS[0])[0].toLowerCase()} mount cut to fit`:' with a white edge'}`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
  const n=SHOP.reduce((a,it)=>a+it.qty,0);
  const sub=SHOP.reduce((a,it)=>a+unit(it)*it.qty,0),C=pCountry(),z=P_ZONES.find(x=>x[0]===C[2])||P_ZONES[0],post=SHOP.length?(SHOP.some(it=>it.finish===2)?z[3]:z[2]):0;
  const cd=P_CODES[PSET.code],disc=cd?Math.round(sub*cd.pct)/100:0;
