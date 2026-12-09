@@ -1,4 +1,5 @@
-:root{--ink:#141414;--mute:#6b6b6b;--line:#dcdcda;--paper:#ffffff;--grey:#ebebe9;--acc:#1f7a43;--acc2:#2f9e5b}
+:root{--ink:#141414;--mute:#6b6b6b;--line:#dcdcda;--paper:#ffffff;--grey:#ebebe9;--acc:#3d76a6;--acc2:#2c5a80;--sky:#a9cbe8;--pri:#1d1d1c}
+/* In the Tych app's look, matching Tych Online: Schibsted Grotesk text, the app's blue (no green), black main buttons with small corners; Instrument Serif kept for the big headlines */
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -14,9 +15,9 @@ a{color:var(--ink)}a:hover{color:var(--acc)}
 .logo span{font-family:"Bebas Neue",sans-serif;font-size:24px;letter-spacing:.12em;line-height:1}
 .nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-size:15px}
 .nav ul a{text-decoration:none;color:var(--mute)}.nav ul a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:500;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:transparent;transition:background .15s,color .15s}
-.btn:hover{background:var(--ink);color:#fff}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:#165c32;border-color:#165c32;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:4px;font-weight:500;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:transparent;transition:background .15s,color .15s}
+.btn:hover{border-color:var(--acc);color:var(--ink)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:#000;border-color:#000;color:#fff}
 .btn.sm{min-height:40px;padding:0 18px;font-size:15px}
 /* hero */
 .hero{padding:88px 0 0;text-align:center}
@@ -84,7 +85,7 @@ a{color:var(--ink)}a:hover{color:var(--acc)}
 /* everything */
 .all{padding:100px 0;background:#141414;color:#f2f2f0}
 .all h2{font-size:clamp(34px,5vw,56px);margin:0 0 40px;line-height:1.05}
-.all .kick{color:#4cc07a}
+.all .kick{color:var(--sky)}
 .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:36px}
 .cols h4{font-family:"Bebas Neue",sans-serif;letter-spacing:.12em;font-size:20px;font-weight:400;margin:0 0 12px;color:#fff}
 .cols ul{list-style:none;margin:0;padding:0}
@@ -92,7 +93,7 @@ a{color:var(--ink)}a:hover{color:var(--acc)}
 /* price */
 .price{padding:110px 0}
 .price .wrap{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-.card{border:1px solid var(--line);border-radius:18px;padding:36px}
+.card{border:1px solid var(--line);border-radius:6px;padding:36px}
 .card.main{border:2px solid var(--ink)}
 .card h3{font-size:34px;margin:0 0 6px}
 .amt{font-family:"Instrument Serif",Georgia,serif;font-size:76px;line-height:1;margin:16px 0 4px}
@@ -134,3 +135,6 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
  .pic{padding:20px}
  .hero{padding-top:56px}
 }
+
+/* link to Tych Online under the hero */
+.online{margin:10px 0 0;font-size:15px;color:var(--mute)}.online a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}.online a:hover{color:var(--acc2)}
