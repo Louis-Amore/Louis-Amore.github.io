@@ -387,21 +387,24 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .shopwrap{width:min(860px,100%)}
 #lOrder,#bShopOne{background:var(--acc);color:var(--acc-ink);font-weight:600}#lOrder:not(:disabled):hover,#bShopOne:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 85%,#000)}
 /* start screen: one question, two choices, before either tab is used */
-#startScr{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--easel);overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px 48px}
+#startScr{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--easel);overflow:auto;display:flex;flex-direction:column;align-items:center;padding:32px 24px 40px}
+#startScr h1{margin-top:auto!important}#startScr .sdrop{margin-bottom:auto!important}
 #startScr h1 i{color:var(--acc)}
 /* on the start screen no tab is chosen yet, and the tabs sit centred over the two cards */
 body.starting .modes button[aria-selected=true]{color:var(--mute);font-weight:400;border-bottom-color:transparent}
 @media(min-width:761px){body.starting .modes{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:41}}
-#startScr h1{margin:0 0 40px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1;letter-spacing:-.01em;color:var(--ink);text-align:center}
-#startScr .sc{display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:24px;width:100%;justify-content:center}
+#startScr h1{margin:0 0 32px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1;letter-spacing:-.01em;color:var(--ink);text-align:center}
+#startScr .sc{display:grid;grid-template-columns:repeat(2,minmax(0,410px));gap:24px;width:100%;justify-content:center}
 @media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)}}
 .scard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:34px 28px 30px;background:light-dark(#faf9f6,#232323);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .scard:hover,.scard.over{border-color:var(--ink);box-shadow:0 10px 30px rgba(20,20,20,.08)}
 .scard svg{width:150px;height:76px;fill:none;stroke:var(--ink);stroke-width:2;opacity:.75;margin-bottom:8px}
 .scard h2{margin:0;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:22px;letter-spacing:-.01em}
-.scard p{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--mute);max-width:260px}
+.scard>p{margin:0 0 4px;font-size:16px;line-height:1.45;color:var(--ink);max-width:320px}
+.scard .sx{display:grid;gap:8px;margin:0 0 14px}.scard .sx p{margin:0;font-size:14px;line-height:1.5;color:var(--mute);max-width:330px}.scard .sx p.hint{font-size:13px}
+.scard .st p{margin:8px 0 0;font-size:13px;line-height:1.7;color:var(--mute);max-width:330px}
 .scard .go{width:auto;padding:12px 26px}
-.scard .link{background:none;border:0;padding:4px;font-size:13px;color:var(--mute);text-decoration:underline;cursor:pointer}
+.scard .sx{flex:1}.scard .sb{display:flex;gap:8px;justify-content:center}.scard .sb .ghost{min-height:46px;padding:0 18px}
 #startScr .sdrop{margin:26px 0 0;font-size:14px;color:var(--mute)}
 .kick{margin:0 0 8px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#3d76a6,var(--acc))}
 .shoph{margin:0 0 22px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.01em;line-height:1.1}
@@ -2873,10 +2876,15 @@ shopSave();
    the tabs still work and close it too. */
 {const st=document.createElement('section');st.id='startScr';st.setAttribute('aria-label','Let’s get creative');
  st.innerHTML=`<h1>Let’s get <i>creative.</i></h1><div class="sc">
-  <div class="scard" data-s="layout" role="button" tabindex="0"><svg viewBox="0 0 240 120"><rect x="8" y="10" width="68" height="100" rx="3"/><rect x="86" y="10" width="68" height="100" rx="3"/><rect x="164" y="10" width="68" height="100" rx="3"/></svg><h2>Make a layout</h2><p>Put two, three or more photos together in one print.</p><button type="button" class="go">Choose photos</button></div>
-  <div class="scard" data-s="border" role="button" tabindex="0"><svg viewBox="0 0 240 120"><rect x="70" y="8" width="100" height="104" rx="2"/><rect x="82" y="18" width="76" height="70" rx="1"/></svg><h2>Add a border</h2><p>Put a border round one photo or a whole set.</p><button type="button" class="go">Choose photos</button><button type="button" class="link" data-dir>or choose a folder</button></div>
+  <div class="scard" data-s="layout" role="button" tabindex="0"><svg viewBox="0 0 240 120"><rect x="8" y="10" width="68" height="100" rx="3"/><rect x="86" y="10" width="68" height="100" rx="3"/><rect x="164" y="10" width="68" height="100" rx="3"/></svg><h2>Make a layout</h2><p>Put two, three or more photos together in one print.</p><div class="sx" data-from="lEmpty"></div><button type="button" class="go">Choose photos</button><div class="st" data-from="lEmpty"></div></div>
+  <div class="scard" data-s="border" role="button" tabindex="0"><svg viewBox="0 0 240 120"><rect x="70" y="8" width="100" height="104" rx="2"/><rect x="82" y="18" width="76" height="70" rx="1"/></svg><h2>Add a border</h2><p>Put a border round one photo or a whole set.</p><div class="sx" data-from="bEmpty"></div><div class="sb"><button type="button" class="go">Choose photos</button><button type="button" class="ghost" data-dir>Choose folder</button></div><div class="st" data-from="bEmpty"></div></div>
  </div><p class="sdrop">Or drop your photos on either one.</p>`;
  document.body.appendChild(st);
+ /* the fuller how-to text and keyboard tips, taken from each tab's own empty screen so they stay the same */
+ st.querySelectorAll('[data-from]').forEach(d=>{const src=document.getElementById(d.dataset.from);if(!src)return;
+  const ps=d.classList.contains('st')?[...src.querySelectorAll('p.tip')]:[...src.querySelectorAll('p:not(.tip)')];
+  ps.forEach(x=>d.appendChild(x.cloneNode(true)))});
+ if(/Mac|iPhone|iPad/.test(navigator.platform))st.querySelectorAll('kbd.mk').forEach(k=>{if(k.textContent==='Ctrl')k.textContent='\u2318 Cmd'});
  const place=()=>{const t=document.querySelector('.top');st.style.top=(t?t.getBoundingClientRect().bottom:56)+'px'};
  const close=()=>{if(st.hidden)return;st.hidden=true;document.body.classList.remove('starting');removeEventListener('resize',place)};
  const has=side=>side==='layout'?!!L.root:!!(typeof BF!=='undefined'&&BF.length);
