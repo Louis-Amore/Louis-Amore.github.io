@@ -2532,7 +2532,12 @@ const P_CODES={WELCOME10:{pct:10,label:'10% off your prints'}};
 const P_PAPERS=[
  {id:'ema',name:'Enhanced Matte Art',short:'matte art paper',about:'Smooth matte paper, 200 gsm. Our standard paper.',add:[0,0,0,0],framed:'all'},
  {id:'hpr',name:'Hahnemühle Photo Rag',short:'Hahnemühle Photo Rag',about:'Fine art paper made of 100% cotton, 308 gsm, with a soft texture and deep blacks.',add:[12,18,26,40],framed:['GB']},
- {id:'lpp',name:'Lustre photo paper',short:'lustre photo paper',about:'Photo paper with a soft sheen, 240 gsm.',add:[3,4,6,9],framed:[]}];
+ {id:'lpp',name:'Lustre photo paper',short:'lustre photo paper',about:'Photo paper with a soft sheen, 240 gsm.',add:[3,4,6,9],framed:[]},
+ /* Basic: Prodigi's Wall Art Poster paper (BLP), global. Cheaper than the standard paper, so its amounts take money off. Not offered framed. */
+ {id:'blp',name:'Basic poster paper',short:'basic poster paper',about:'Lighter matte paper, 170 gsm. Good value for everyday prints.',add:[-6,-8,-10,-15],framed:[]}];
+/* the order papers appear in the menu: cheapest first */
+const P_ORDER=[3,0,2,1];
+const addText=v=>v>0?` · +${gbp(v)}`:v<0?` · −${gbp(-v)}`:'';
 /* Countries: [code, name, delivery zone, Prodigi lab in that country]. No lab means the print is posted from abroad:
    outside the UK and EU it ships DAP, so the buyer may pay import duty or tax on delivery, and the shop says so. */
 const P_EU='AT Austria,BE Belgium,BG Bulgaria,HR Croatia,CY Cyprus,CZ Czechia,DK Denmark,EE Estonia,FI Finland,FR France,DE Germany,GR Greece,HU Hungary,IE Ireland,IT Italy,LV Latvia,LT Lithuania,LU Luxembourg,MT Malta,NL Netherlands,PL Poland,PT Portugal,RO Romania,SK Slovakia,SI Slovenia,ES Spain,SE Sweden';
@@ -2559,7 +2564,8 @@ function frameFit(it,j){const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,fw=land?lo:sh
 const isFramed=it=>P_FINISH[it.finish]==='Framed';
 const paperOK=(p,it)=>!isFramed(it)||p.framed==='all'||p.framed.includes(PSET.country);
 /* after the country or finish changes, a paper that can't be made any more goes back to the standard paper */
-function fixPapers(){let n=0;SHOP.forEach(it=>{if(!paperOK(paperOf(it),it)){it.paper=0;n++}});if(n){shopSave();toast(`Framed ${P_PAPERS[1].name} is made in the UK only, so ${n>1?'those prints':'that print'} now use${n>1?'':'s'} ${P_PAPERS[0].name}.`)}}
+function fixPapers(){let n=0,why='';SHOP.forEach(it=>{const p=paperOf(it);if(!paperOK(p,it)){why=p.framed.length?`Framed ${p.name} is made in the UK only`:`${p.name} isn’t used for framed prints`;it.paper=0;n++}});
+ if(n){shopSave();toast(`${why}, so ${n>1?'those prints':'that print'} now use${n>1?'':'s'} ${P_PAPERS[0].name}.`)}}
 /* how much of the frame the picture fills: below about half, the shape suits the frame badly */
 const fillOf=f=>(f.pw*f.ph)/(f.fw*f.fh);
 function sizeText(it,j,mm){if(isFramed(it)){const f=frameFit(it,j);return `${f.fw} × ${f.fh} cm`+(mm?` · ${f.fw*10} × ${f.fh*10} mm`:' frame')}
@@ -2604,7 +2610,7 @@ function shopRender(){const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
   <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{const [a,b]=dims(it,l);return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
-  <label class="ppap">Paper<select data-k="paper">${P_PAPERS.map((p,j)=>paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${p.add[it.size]?` · +${gbp(p.add[it.size])}`:''}</option>`:'').join('')}</select></label>
+  <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(p.add[it.size])}</option>`:''}).join('')}</select></label>
   ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>White mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
   ${fr?`<label>Frame<select data-k="frame">${Object.keys(P_FRAME).map(f=>`<option${f===it.frame?' selected':''}>${f}</option>`).join('')}</select></label>`:''}
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>
