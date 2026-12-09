@@ -379,6 +379,8 @@ input[type=number],input[type=text],select{border-radius:8px}
 .room{position:relative;width:100%;overflow:hidden;border-radius:6px;background:#e9e7e3 center/cover no-repeat;cursor:zoom-in;box-shadow:0 10px 30px rgba(20,20,20,.12)}
 .room-bg{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}
 .room-fr{position:absolute}
+/* a print leaning on the shelf: light from the window on the left throws its shadow to the right, and it touches the shelf */
+.room-fr.lean .fa,.room-fr.lean .pa{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.4),1px 2px 2px rgba(20,20,20,.35),16px 4px 18px rgba(20,20,20,.22),6px 0 6px rgba(20,20,20,.12)}
 /* the room photo laid over the frame: window shadows and dark objects in front (lamp, branches) fall across it */
 .room-lt{position:absolute;inset:0;mix-blend-mode:multiply;filter:brightness(1.3) contrast(1.06);pointer-events:none;background-repeat:no-repeat}
 .room .fa{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.4),2px 3px 4px rgba(20,20,20,.22),9px 14px 18px rgba(20,20,20,.22)}
@@ -2624,24 +2626,23 @@ function fixFrames(){let n=0;SHOP.forEach(it=>{if(it.frame==='Oak')it.frame='Nat
 /* draws a frame: f from frameFit (glass size fw × fh, picture pw), width in px or '' for the full width */
 function frameArt(it,f,w){const st=styleOf(it),face=st.face,ow=f.fw+2*face,oh=f.fh+2*face,c=it.frame,wood=P_WOOD.includes(c),mt=P_MOUNTS[it.mount|0]||P_MOUNTS[0],bord=it.fit==='border';
  return `<div class="fa ${st.id}${wood?' wood':''}${(it.glaze|0)?' ag':''}${P_METAL.includes(c)?' metal':''}" style="--fc:${P_FRAME[c]||'#1d1d1c'};padding:${(face/ow*100).toFixed(2)}%;aspect-ratio:${ow}/${oh};${w?`width:${w}px`:''}"><div class="fa-in${bord?' bord':''}" style="aspect-ratio:${f.fw}/${f.fh};${bord?'':`background:${mt[1]};--bev:${mt[2]}`}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.fw*100).toFixed(1)}%"></div></div>`}
-/* The rooms: photo by dada_design on Pexels (free under the Pexels License), with a plant taken out.
-   'Room' is the walnut sideboard, 1400 × 989: the lamp, about 45 cm tall, sets the scale at 9.3 px to a cm. Prints hang centred at cx,
-   their middle at cy, never lower than maxBottom (just above the sideboard); a very tall print moves up to stay in the picture.
-   'Close-up' is the same cream wall, 1300 × 945: the print is scaled to fill it nicely (fit), so it is not to scale. */
+/* The rooms: Tych's own shelf scene, rendered in Blender from web/scene-shelf.py (no outside photo, so no licence to keep).
+   Prints stand on the shelf, leaning on the wall (lean): their bottom edge sits at base, centred at cx; pxcm is pixels per cm at the wall.
+   'Room' is the whole scene, 1600 × 1000, at 7.24 px to a cm. 'Close-up' is a crop of it, 1300 × 1098, at 10.46 px to a cm. */
 const P_ROOMS=[
- {id:'walnut',name:'Room',src:'room-walnut.webp',w:1400,h:989,pxcm:9.3,cx:700,cy:456,maxBottom:640,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAcACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD0M0hpADuJJ4NLWZYlJS0lMBKKDRQByA13VCQTcp9BEtdPpU8lzp0M0xBdgckDHc9q8+lmdB8tdv4Ycv4ftWbqQ3/oRqVcqVjVqOWVIYy8gYqCBhBkkk4AAp9QXPMluOxmH6An+lMkgivRNPtCSxqRkF48ZGcfzopjcJER1+zsfyKmipc7FKFz/9k='},
- {id:'wall',name:'Close-up',src:'room-walnut-wall.webp',w:1300,h:945,fit:true,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAdACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD0KkpaSoLCkpaSgAooooAdSUtFIQlJS0UxiUUUUAf/2Q=='}];
+ {id:'shelf',name:'Room',src:'room-shelf.webp',w:1600,h:1000,pxcm:7.24,cx:800,base:840,lean:true,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAZACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDsDGAxaI+Wx6+h+opRLj5ZRsY9D2P0NSMOR+NRgF1IOCPQjikMZYj/AEf/AIEf50y50+KbLJ8j+3Q060R0i+Q5GT8p/pVpCG45B9DQBz1xbSw5Drj37GiulCIB05opAZFxrFu8CG3mQSA5wwPX39qZpt+q2yC/urYzY+YoxPP5Vzwp4oA6uG/sETBuovwJqQ6hp7dbmOuTWnigDem1KBZfkudwIx0orCooGf/Z'},
+ {id:'shelfclose',name:'Close-up',src:'room-shelf-close.webp',w:1300,h:1098,pxcm:10.46,cx:650,base:1012,lean:true,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAhACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDrcTwdCZo//Hh/jUN7Kktv8h+o7irSs3yqigAHke3bFVr6NXi34w44JFIZat/9StS1UgkkijAkXK/3hVpWDjKkEUAI6K64YAiingUUAQrxv/2eKZeLmKqOky3rWcYu7eTzGVdxYYIOK1J0LLgAn6UAEK/uwKQwYO6M7T+hqaNMKAeKftoAhVyOJBg+tFTlQRg4ooArmiiigAooooAKKKKAP//Z'}];
 let ROOM_I=0;try{ROOM_I=Math.min(P_ROOMS.length-1,Math.max(0,+localStorage.getItem('tychweb.room')||0))}catch(e){}
 /* Room photos are fetched in the background as soon as the maker opens and kept in this browser's own storage (Cache Storage),
    so the Print shop shows them straight away, now and on later visits. A tiny blurred copy shows while they load.
-   Change 'tych-rooms-6' when a photo changes. */
+   Change 'tych-rooms-7' when a photo changes. */
 const ROOM_URL={};
 P_ROOMS.forEach(R=>(async()=>{const set=u=>{ROOM_URL[R.id]=u;$$(`.room[data-room="${R.id}"] .room-bg`).forEach(i=>i.src=u);$$(`.room[data-room="${R.id}"] .room-lt`).forEach(d=>d.style.backgroundImage=`url(${u})`)};
- try{if(!('caches' in self))throw 0;const c=await caches.open('tych-rooms-6');let res=await c.match(R.src);
+ try{if(!('caches' in self))throw 0;const c=await caches.open('tych-rooms-7');let res=await c.match(R.src);
   if(!res){const net=await fetch(R.src);if(!net.ok)throw 0;await c.put(R.src,net.clone());res=net}
   set(URL.createObjectURL(await res.blob()))}
  catch(e){const im=new Image();im.onload=()=>set(R.src);im.src=R.src}})());
-try{caches.delete('tych-rooms-5');caches.delete('tych-rooms-4');caches.delete('tych-rooms-3');caches.delete('tych-rooms-2');caches.delete('tych-rooms-1')}catch(e){}
+try{caches.delete('tych-rooms-6');caches.delete('tych-rooms-5');caches.delete('tych-rooms-4');caches.delete('tych-rooms-3');caches.delete('tych-rooms-2');caches.delete('tych-rooms-1')}catch(e){}
 /* an unframed print on the wall: the print itself, or on its mount board (5 cm round it) */
 const P_MOUNTED_BORDER=5;
 function pieceOf(it){if(isFramed(it)){const f=frameFit(it,it.size),face=styleOf(it).face;return{ow:f.fw+2*face,oh:f.fh+2*face,html:frameArt(it,f,''),f}}
@@ -2649,16 +2650,16 @@ function pieceOf(it){if(isFramed(it)){const f=frameFit(it,it.size),face=styleOf(
  return{ow,oh,html:`<div class="pa${mt?' mt':''}" style="aspect-ratio:${ow}/${oh};padding:${(b/ow*100).toFixed(2)}%"><img src="${it.img}" alt="${esc(it.name)}" draggable="false"></div>`}}
 function roomScene(it,R){const pc=(v,t)=>(v/t*100).toFixed(3)+'%',P=pieceOf(it);let px,x,y;
  if(R.fit){px=Math.min(R.h*.72/P.oh,R.w*.6/P.ow);const w=P.ow*px,h=P.oh*px;x=(R.w-w)/2;y=(R.h-h)/2+R.h*.02}
- else{px=R.pxcm;const w=P.ow*px,h=P.oh*px;x=R.cx-w/2;y=Math.max(24,Math.min(R.cy-h/2,R.maxBottom-h))}
+ else{px=R.pxcm;const w=P.ow*px,h=P.oh*px;x=R.cx-w/2;y=R.lean?Math.max(8,R.base-h):Math.max(24,Math.min(R.cy-h/2,R.maxBottom-h))}
  const w=P.ow*px,h=P.oh*px,u=ROOM_URL[R.id]||R.src;
- return `<div class="room" data-room="${R.id}" style="--ar:${(R.w/R.h).toFixed(3)};aspect-ratio:${R.w}/${R.h};background-image:url(${R.ph})"><img class="room-bg" src="${u}" alt="" draggable="false"><div class="room-fr" style="left:${pc(x,R.w)};top:${pc(y,R.h)};width:${pc(w,R.w)}">${P.html}<div class="room-lt" style="background-image:url(${u});background-size:${(R.w/w*100).toFixed(2)}% auto;background-position:${pc(x,R.w-w)} ${pc(y,R.h-h)}"></div></div></div>`}
+ return `<div class="room" data-room="${R.id}" style="--ar:${(R.w/R.h).toFixed(3)};aspect-ratio:${R.w}/${R.h};background-image:url(${R.ph})"><img class="room-bg" src="${u}" alt="" draggable="false"><div class="room-fr${R.lean?' lean':''}" style="left:${pc(x,R.w)};top:${pc(y,R.h)};width:${pc(w,R.w)}">${P.html}<div class="room-lt" style="background-image:url(${u});background-size:${(R.w/w*100).toFixed(2)}% auto;background-position:${pc(x,R.w-w)} ${pc(y,R.h-h)}"></div></div></div>`}
 let SEL=null;
 const selIdx=()=>{let i=SHOP.findIndex(x=>x.id===SEL);if(i<0&&SHOP.length){i=0;SEL=SHOP[0].id}return i};
 function pieceText(it){const P=pieceOf(it);return isFramed(it)?`${P.f.fw} × ${P.f.fh} cm ${it.frame.toLowerCase()} ${styleOf(it).name.toLowerCase()}`:`${Math.round(P.ow)} × ${Math.round(P.oh)} cm ${P_FINISH[it.finish].toLowerCase()==='mounted'?'mounted print':'print'}`}
 function stageRender(){const st=$('#pStage'),i=selIdx();st.hidden=i<0;if(i<0)return;const it=SHOP[i],R=P_ROOMS[ROOM_I];
  $('#pScene').innerHTML=roomScene(it,R);
  $$('#pRoomSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.room===ROOM_I));
- $('#pStageCap').innerHTML=`<b>${esc(it.kind)}</b> · ${esc(pieceText(it))}${R.fit?' · close-up, not to scale':' · shown to scale'}${SHOP.length>1?'<br><span>Tap another print below to put it on the wall.</span>':''}`;
+ $('#pStageCap').innerHTML=`<b>${esc(it.kind)}</b> · ${esc(pieceText(it))}${R.fit?' · close-up, not to scale':' · shown to scale on a shelf'}${SHOP.length>1?'<br><span>Tap another print below to put it on the wall.</span>':''}`;
  $$('#pList .pitem').forEach(a=>a.classList.toggle('sel',+a.dataset.i===i))}
 function fixPapers(){let n=0,why='';SHOP.forEach(it=>{const p=paperOf(it);if(!paperOK(p,it)){why=p.framed.length?`Framed ${p.name} is made in the UK only`:`${p.name} isn’t used for framed prints`;it.paper=0;n++}});
  if(n){shopSave();toast(`${why}, so ${n>1?'those prints':'that print'} now use${n>1?'':'s'} ${P_PAPERS[0].name}.`)}}
@@ -2744,7 +2745,7 @@ function viewWall(i){const it=SHOP[i];if(!it)return;const R=P_ROOMS[ROOM_I],v=$(
  v.querySelector('.fwall').style.setProperty('--ar',(R.w/R.h).toFixed(3));
  v.querySelector('.fplace').innerHTML=roomScene(it,R);
  const fr=isFramed(it);
- v.querySelector('.fcapt').innerHTML=`<b>${esc(it.kind)}</b>${esc(pieceText(it))}${fr?`, ${it.fit==='border'?'white border':esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}`:''}, ${esc(paperOf(it).short)}. <span class="fscale">${R.fit?'Close-up, not to scale.':'Shown to scale.'} Colours on screen are a guide. Room photo: dada_design, Pexels.</span>`;
+ v.querySelector('.fcapt').innerHTML=`<b>${esc(it.kind)}</b>${esc(pieceText(it))}${fr?`, ${it.fit==='border'?'white border':esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}`:''}, ${esc(paperOf(it).short)}. <span class="fscale">${R.fit?'Close-up, not to scale.':'Shown to scale, leaning on a shelf.'} Colours on screen are a guide.</span>`;
  v.hidden=false;setTimeout(()=>v.querySelector('.fx').focus(),30)}
 $('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const it=SHOP[+b.dataset.pick];if(it){SEL=it.id;stageRender();$('#pStage').scrollIntoView({behavior:'smooth',block:'nearest'})}}});
 $('#pScene').addEventListener('click',()=>{const i=selIdx();if(i>=0)viewWall(i)});
