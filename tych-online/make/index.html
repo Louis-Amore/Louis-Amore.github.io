@@ -2562,7 +2562,7 @@ $('#lOrder').disabled=$('#lExport').disabled;
 
 /* ---------- Print shop ----------
    Items keep a small preview and their shape. Checkout is not connected yet: the print partner sends the real files later. */
-const P_SIZES=[30,40,50,70],P_FINISH=['Print only','Mounted','Framed'],P_FRAME={Black:'#1d1d1c',White:'#f3f2ee',Natural:'#c7a173',Brown:'#5a3a26','Light grey':'#bebdb9','Dark grey':'#4a4a48',Gold:'#b8954f',Silver:'#b9bcbf'};
+const P_SIZES=[40,50,60,80,100,120],P_FINISH=['Print only','Mounted','Framed'],P_FRAME={Black:'#1d1d1c',White:'#f3f2ee',Natural:'#c7a173',Brown:'#5a3a26','Light grey':'#bebdb9','Dark grey':'#4a4a48',Gold:'#b8954f',Silver:'#b9bcbf'};
 const P_METAL=['Gold','Silver'];
 /* Mount colours Prodigi offers: [name, colour, colour of the bevel cut edge] */
 const P_MOUNTS=[['Snow white','#fbfaf6','#f3efe4'],['Off-white','#f0eadb','#e7dfcb'],['Black','#1e1e1d','#3a3a38']];
@@ -2570,27 +2570,27 @@ const P_WOOD=['Natural','Brown'];
 /* Frame styles from Prodigi. face: frame width in cm seen from the front. add: extra £ by size. Starting guesses: set from Prodigi's prices.
    colours: the colours each style comes in; ukOnly: colours made in the UK only (box frame brown). */
 const P_STYLES=[
- {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0],colours:['Black','White','Natural','Brown','Light grey','Dark grey','Gold','Silver'],ukOnly:[]},
- {id:'box',name:'Box frame',about:'Deeper solid wood frame that stands 33 mm off the wall, for a gallery look. Ready to hang.',face:2,add:[10,14,18,25],colours:['Black','White','Natural','Brown'],ukOnly:['Brown']}];
+ {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0,0,0],colours:['Black','White','Natural','Brown','Light grey','Dark grey','Gold','Silver'],ukOnly:[]},
+ {id:'box',name:'Box frame',about:'Deeper solid wood frame that stands 33 mm off the wall, for a gallery look. Ready to hang.',face:2,add:[14,18,22,28,38,50],colours:['Black','White','Natural','Brown'],ukOnly:['Brown']}];
 /* Glass: Perspex as standard; moth-eye is an anti-reflective coating that looks almost like no glass at all. */
-const P_GLAZE=[{name:'Standard (Perspex)',short:'Perspex',add:[0,0,0,0]},{name:'Anti-glare (moth-eye)',short:'anti-glare glass',add:[15,20,28,40]}];
-/* Starting prices in £ including VAT, by finish then size (long edge 30, 40, 50, 70 cm). Set from UK lab prices, Dec 2026: change once the print partner's trade prices are in. */
-const P_PRICE=[[24,32,42,65],[39,52,68,99],[69,89,119,175]];
+const P_GLAZE=[{name:'Standard (Perspex)',short:'Perspex',add:[0,0,0,0,0,0]},{name:'Anti-glare (moth-eye)',short:'anti-glare glass',add:[20,28,34,45,65,90]}];
+/* Starting prices in £ including VAT, by finish then size (long edge 40, 50, 60, 80, 100, 120 cm). Set from UK lab prices, Dec 2026: change once the print partner's trade prices are in. */
+const P_PRICE=[[32,42,52,72,95,130],[52,68,82,110,145,195],[69,89,119,175,239,329]];
 /* Delivery per order: [prints and mounted, any framed print]. Starting guesses: replace with the print partner's rates. */
 const P_ZONES=[['uk','United Kingdom',4.95,9.95],['eu','Europe',9.95,24.95],['na','USA and Canada',14.95,39.95],['row','Rest of the world',19.95,49.95]];
 /* Discount codes: percent off the prints (not delivery). WELCOME10 is an example: change or remove before launch.
    At checkout the code must be checked again by the server, as anything in the page can be read. */
 const P_CODES={WELCOME10:{pct:10,label:'10% off your prints'}};
-/* Papers, printed by Prodigi. Enhanced Matte Art is the standard; the others add to the price by size (long edge 30, 40, 50, 70 cm).
+/* Papers, printed by Prodigi. Enhanced Matte Art is the standard; the others add to the price by size (long edge 40, 50, 60, 80, 100, 120 cm).
    The extra amounts are starting guesses: set them from Prodigi's trade prices.
    framed: the countries where that paper can be framed ('all' or a list). Framed Photo Rag is made in the UK only;
    all three papers are global unframed (made in Prodigi's UK, EU, US and Australian labs). Check Lustre framing with Prodigi. */
 const P_PAPERS=[
- {id:'ema',name:'Enhanced Matte Art',short:'matte art paper',about:'Smooth matte paper, 200 gsm. Our standard paper.',add:[0,0,0,0],framed:'all'},
- {id:'hpr',name:'Hahnemühle Photo Rag',short:'Hahnemühle Photo Rag',about:'Fine art paper made of 100% cotton, 308 gsm, with a soft texture and deep blacks.',add:[12,18,26,40],framed:['GB']},
- {id:'lpp',name:'Lustre photo paper',short:'lustre photo paper',about:'Photo paper with a soft sheen, 240 gsm.',add:[3,4,6,9],framed:[]},
+ {id:'ema',name:'Enhanced Matte Art',short:'matte art paper',about:'Smooth matte paper, 200 gsm. Our standard paper.',add:[0,0,0,0,0,0],framed:'all'},
+ {id:'hpr',name:'Hahnemühle Photo Rag',short:'Hahnemühle Photo Rag',about:'Fine art paper made of 100% cotton, 308 gsm, with a soft texture and deep blacks.',add:[18,26,32,48,70,95],framed:['GB']},
+ {id:'lpp',name:'Lustre photo paper',short:'lustre photo paper',about:'Photo paper with a soft sheen, 240 gsm.',add:[4,6,7,10,14,19],framed:[]},
  /* Basic: Prodigi's Wall Art Poster paper (BLP), global. Cheaper than the standard paper, so its amounts take money off. Not offered framed. */
- {id:'blp',name:'Basic poster paper',short:'basic poster paper',about:'Lighter matte paper, 170 gsm. Good value for everyday prints.',add:[-6,-8,-10,-15],framed:[]}];
+ {id:'blp',name:'Basic poster paper',short:'basic poster paper',about:'Lighter matte paper, 170 gsm. Good value for everyday prints.',add:[-8,-10,-12,-16,-22,-30],framed:[]}];
 /* the order papers appear in the menu: cheapest first */
 const P_ORDER=[3,0,2,1];
 const addText=v=>v>0?` · +${gbp(v)}`:v<0?` · −${gbp(-v)}`:'';
@@ -2613,11 +2613,11 @@ let SHOP=[];try{SHOP=JSON.parse(sessionStorage.getItem('tychweb.shop')||'[]')}ca
 function shopSave(){try{sessionStorage.setItem('tychweb.shop',JSON.stringify(SHOP))}catch(e){}const n=SHOP.reduce((a,it)=>a+it.qty,0),c=$('#pCount');c.hidden=!n;c.textContent=n}
 function dims(it,l){const a=it.ratio,s=Math.round(a>=1?l/a:l*a);return a>=1?[l,s]:[s,l]}
 /* Framed prints use standard frame sizes. The layout keeps its shape and sits in a white mount whose window is cut to fit it,
-   at least 5 cm of mount each side (6 cm on the two big frames). Check these sizes against the print partner's frame list. */
-const P_FRAMES=[[30,40],[40,50],[50,70],[60,80]];
+   at least 5 cm of mount each side (6 cm on the middle two frames, 8 cm on the two biggest). Check these sizes against the print partner's frame list. */
+const P_FRAMES=[[30,40],[40,50],[50,70],[60,80],[70,100],[80,120]];
 const half=v=>Math.round(v*2)/2;
 /* fit 'border': Tych prints a white border on the paper so the print fills the frame; only 2 cm is kept clear for the frame's edge */
-function frameFit(it,j){const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,fw=land?lo:sh,fh=land?sh:lo,m=it.fit==='border'?2:(j<2?5:6),aw=fw-2*m,ah=fh-2*m,pw=Math.min(aw,ah*it.ratio);return{fw,fh,pw:half(pw),ph:half(pw/it.ratio)}}
+function frameFit(it,j){const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,fw=land?lo:sh,fh=land?sh:lo,m=it.fit==='border'?2:(j<2?5:j<4?6:8),aw=fw-2*m,ah=fh-2*m,pw=Math.min(aw,ah*it.ratio);return{fw,fh,pw:half(pw),ph:half(pw/it.ratio)}}
 const isFramed=it=>P_FINISH[it.finish]==='Framed';
 const paperOK=(p,it)=>!isFramed(it)||p.framed==='all'||p.framed.includes(PSET.country);
 /* after the country or finish changes, a paper that can't be made any more goes back to the standard paper */
@@ -2634,7 +2634,7 @@ function frameArt(it,f,w){const st=styleOf(it),face=st.face,ow=f.fw+2*face,oh=f.
 /* two renders of the same shelf: 'wide' for big pieces, 'near' (objects closer, camera nearer) for pieces up to 50 cm wide */
 const P_SCENES=[
  {id:'near',src:'room-shelf-near.webp',w:1600,h:1000,pxcm:11.48,cx:800,base:874,maxW:50,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAZACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDsn++oqpdxr5e9cqzDnHQ1ckK/aI0PUqagnU/Z0B7qM1IwtJtsapINpxwexq4FJHBplug8kAjPFPCFPuHj0NMCaMPHko+M9aKjEh37W4yMiikBUu/MXdsjd+S2EXJb0FZujw6l/Z0Ed7A6ui42sRwO3f0qTtSimBsxJtQA4BqTAx1FYdLQBpTRPI4K4AA9aKzqKQH/2Q=='},
- {id:'wide',src:'room-shelf.webp',w:1600,h:1000,pxcm:7.24,cx:800,base:840,maxW:999,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAZACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDsDGAxaI+Wx6+h+opRLj5ZRsY9D2P0NSMOR+NRgF1IOCPQjikMZYj/AEf/AIEf50y50+KbLJ8j+3Q060R0i+Q5GT8p/pVpCG45B9DQBz1xbSw5Drj37GiulCIB05opAZFxrFu8CG3mQSA5wwPX39qZpt+q2yC/urYzY+YoxPP5Vzwp4oA6uG/sETBuovwJqQ6hp7dbmOuTWnigDem1KBZfkudwIx0orCooGf/Z'}];
+ {id:'wide',src:'room-shelf.webp',w:1600,h:1000,pxcm:7.24,cx:822,base:840,maxW:999,ph:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAZACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDsDGAxaI+Wx6+h+opRLj5ZRsY9D2P0NSMOR+NRgF1IOCPQjikMZYj/AEf/AIEf50y50+KbLJ8j+3Q060R0i+Q5GT8p/pVpCG45B9DQBz1xbSw5Drj37GiulCIB05opAZFxrFu8CG3mQSA5wwPX39qZpt+q2yC/urYzY+YoxPP5Vzwp4oA6uG/sETBuovwJqQ6hp7dbmOuTWnigDem1KBZfkudwIx0orCooGf/Z'}];
 const P_ROOMS=[{id:'room',name:'Room',lean:true,zoom:{fw:.3,fh:.4,max:1.2}},{id:'close',name:'Close-up',lean:true,zoom:{fw:.6,fh:.72,max:3}}];
 let ROOM_I=0;try{ROOM_I=Math.min(P_ROOMS.length-1,Math.max(0,+localStorage.getItem('tychweb.room')||0))}catch(e){}
 /* Room photos are fetched in the background as soon as the maker opens and kept in this browser's own storage (Cache Storage),
@@ -2652,10 +2652,13 @@ const P_MOUNTED_BORDER=5;
 function pieceOf(it){if(isFramed(it)){const f=frameFit(it,it.size),face=styleOf(it).face;return{ow:f.fw+2*face,oh:f.fh+2*face,html:frameArt(it,f,''),f}}
  const [w,h]=dims(it,P_SIZES[it.size]),mt=it.finish===1,b=mt?P_MOUNTED_BORDER:0,ow=w+2*b,oh=h+2*b;
  return{ow,oh,html:`<div class="pa${mt?' mt':''}" style="aspect-ratio:${ow}/${oh};padding:${(b/ow*100).toFixed(2)}%"><img src="${it.img}" alt="${esc(it.name)}" draggable="false"></div>`}}
-function roomScene(it,V){const pc=(v,t)=>(v/t*100).toFixed(3)+'%',P=pieceOf(it);let px,x,y;
+/* set when a piece is too big for the scene and is drawn smaller than life */
+let ROOM_SMALLER=false;
+function roomScene(it,V){ROOM_SMALLER=false;const pc=(v,t)=>(v/t*100).toFixed(3)+'%',P=pieceOf(it);let px,x,y;
  const R={...(P_SCENES.find(S=>P.ow<=S.maxW)||P_SCENES[P_SCENES.length-1]),...V,id:(P_SCENES.find(S=>P.ow<=S.maxW)||P_SCENES[P_SCENES.length-1]).id};
  if(R.fit){px=Math.min(R.h*.72/P.oh,R.w*.6/P.ow);const w=P.ow*px,h=P.oh*px;x=(R.w-w)/2;y=(R.h-h)/2+R.h*.02}
- else{px=R.pxcm;const w=P.ow*px,h=P.oh*px;x=R.cx-w/2;y=R.lean?Math.max(8,R.base-h):Math.max(24,Math.min(R.cy-h/2,R.maxBottom-h))}
+ else{px=R.pxcm;if(R.lean&&(P.oh*px>R.base-16||P.ow*px>R.w*.92)){px=Math.min((R.base-16)/P.oh,R.w*.92/P.ow);ROOM_SMALLER=true}
+  const w=P.ow*px,h=P.oh*px;x=R.cx-w/2;y=R.lean?Math.max(8,R.base-h):Math.max(24,Math.min(R.cy-h/2,R.maxBottom-h))}
  const w=P.ow*px,h=P.oh*px,u=ROOM_URL[R.id]||R.src;
  let z=1,vl=0,vt=0;if(R.zoom){z=Math.max(1,Math.min(R.zoom.max,R.zoom.fw*R.w/w,R.zoom.fh*R.h/h));
   vl=Math.max(0,Math.min(R.w-R.w/z,x+w/2-R.w/z/2));vt=Math.max(0,Math.min(R.h-R.h/z,y+h-.8*R.h/z))}
@@ -2666,7 +2669,7 @@ function pieceText(it){const P=pieceOf(it);return isFramed(it)?`${P.f.fw} × ${P
 function stageRender(){const st=$('#pStage'),i=selIdx();st.hidden=i<0;if(i<0)return;const it=SHOP[i],R=P_ROOMS[ROOM_I];
  $('#pScene').innerHTML=roomScene(it,R);
  $$('#pRoomSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.room===ROOM_I));
- $('#pStageCap').innerHTML=`<b>${esc(it.kind)}</b> · ${esc(pieceText(it))}${R.fit?' · close-up, not to scale':' · shown to scale on a shelf'}${SHOP.length>1?'<br><span>Tap another print below to put it on the wall.</span>':''}`;
+ $('#pStageCap').innerHTML=`<b>${esc(it.kind)}</b> · ${esc(pieceText(it))}${ROOM_SMALLER?' · shown smaller than life: it is bigger than this shelf':' · shown to scale on a shelf'}${SHOP.length>1?'<br><span>Tap another print below to put it on the wall.</span>':''}`;
  $$('#pList .pitem').forEach(a=>a.classList.toggle('sel',+a.dataset.i===i))}
 function fixPapers(){let n=0,why='';SHOP.forEach(it=>{const p=paperOf(it);if(!paperOK(p,it)){why=p.framed.length?`Framed ${p.name} is made in the UK only`:`${p.name} isn’t used for framed prints`;it.paper=0;n++}});
  if(n){shopSave();toast(`${why}, so ${n>1?'those prints':'that print'} now use${n>1?'':'s'} ${P_PAPERS[0].name}.`)}}
