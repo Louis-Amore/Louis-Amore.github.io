@@ -69,6 +69,36 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 </section>
 
 <style>
+/* Everyday photos, modern pop: bold colour, thin frames, and the border colour picked from the photos (as Tych does).
+   Photos from Unsplash (free licence), chosen with no recognisable faces. */
+.evbig .stage{background:var(--easel);display:grid;place-items:center;padding:clamp(28px,5vw,64px) clamp(20px,8vw,120px)}
+.evs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px 24px;margin-top:24px}
+.ev .stage{background:var(--easel);aspect-ratio:5/4;display:grid;place-items:center;padding:clamp(18px,3vw,30px)}
+.fr{--f:#1d1d1c;padding:5px;background:var(--f);box-shadow:0 14px 28px rgba(20,20,20,.16);width:100%}
+.evbig .fr{padding:7px;box-shadow:0 26px 50px rgba(20,20,20,.18),0 3px 8px rgba(20,20,20,.08)}
+.fr.oak{--f:linear-gradient(135deg,#d9bf96,#c9a878 45%,#dcc39d 60%,#c19f70)}.fr.wht{--f:#fbfaf7;box-shadow:0 14px 28px rgba(20,20,20,.12),inset 0 0 0 1px rgba(0,0,0,.06)}
+.mt{--b:#fff;background:var(--b);padding:7%}.evbig .mt{padding:5% 6%}
+.pr{display:grid;gap:clamp(6px,1.4vw,12px);background:var(--b)}.ev .pr{gap:6px}.pr img{width:100%;height:100%;object-fit:cover;display:block}
+.pr.big2{grid-template-columns:1fr 1fr;aspect-ratio:4/3}.pr.two{grid-template-columns:1fr 1fr;aspect-ratio:3/2}
+.pr.three{grid-template-columns:1fr 1fr 1fr;aspect-ratio:9/4}.pr.four{grid-template-columns:1fr 1fr;aspect-ratio:1}
+.ev h3,.evbig h3{margin:14px 0 4px;font-size:20px;line-height:1.15}.ev p,.evbig p{margin:0;font-size:15px;line-height:1.5;color:var(--caption)}
+.evbig figcaption{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+</style>
+<section class="sec" id="everyday" style="padding-top:88px"><div class="wrap">
+ <p class="kick">For everyone</p>
+ <h2 class="serif">The photos on your phone.<br><i>Framed like they matter.</i></h2>
+ <p style="max-width:640px;margin:20px 0 0;color:var(--body)">One photo is a moment. Two side by side tell a story. Put your favourites together, pick a colour that ties them up, and we’ll frame them, ready to hang.</p>
+ <figure class="evbig" style="margin:32px 0 0"><div class="stage" style="padding-left:clamp(20px,22vw,330px);padding-right:clamp(20px,22vw,330px)"><div class="fr wht"><div class="mt" style="--b:#f8ecbf"><div class="pr big2"><img src="img/pop-yellow-1.webp" alt="An ice cream with sprinkles held up against a yellow background" loading="lazy"><img src="img/pop-yellow-2.webp" alt="Someone in a yellow raincoat walking down a street, seen from behind" loading="lazy"></div></div></div></div>
+  <figcaption><h3 class="serif">Yellow</h3><p><span class="swatch" style="background:#f8ecbf"></span>Two photos, one colour. The border picks it up.</p></figcaption></figure>
+ <div class="evs">
+  <div class="ev"><div class="stage"><div class="fr oak"><div class="mt" style="--b:#f3dcd8"><div class="pr two"><img src="img/pop-pink-1.webp" alt="A slice of watermelon held up against a pink wall" loading="lazy"><img src="img/pop-pink-2.webp" alt="Two hands holding cherries against deep pink" loading="lazy"></div></div></div></div><h3 class="serif">Pink</h3><p><span class="swatch" style="background:#f3dcd8"></span>Two photos, a blush border.</p></div>
+  <div class="ev"><div class="stage"><div class="fr"><div class="mt" style="--b:#dde7f1"><div class="pr three"><img src="img/pop-sky-1.webp" alt="A red flower held up to a deep blue sky" loading="lazy"><img src="img/pop-sky-2.webp" alt="A red rose held up to a pale sky" loading="lazy"><img src="img/pop-sky-3.webp" alt="A white flower held up to the sky" loading="lazy"></div></div></div></div><h3 class="serif">Blue sky</h3><p><span class="swatch" style="background:#dde7f1"></span>Three photos, side by side.</p></div>
+  <div class="ev"><div class="stage" style="padding-left:20%;padding-right:20%"><div class="fr wht"><div class="mt"><div class="pr four"><img src="img/pop-col-1.webp" alt="A corgi giving a paw in front of a colourful mural" loading="lazy"><img src="img/pop-col-2.webp" alt="A golden retriever sitting against a painted wall" loading="lazy"><img src="img/pop-col-3.webp" alt="A corgi under rainbow arches" loading="lazy"><img src="img/pop-col-4.webp" alt="A wall of bright balloons" loading="lazy"></div></div></div></div><h3 class="serif">Colour everywhere</h3><p><span class="swatch" style="background:#fff"></span>Four photos, as a grid.</p></div>
+ </div>
+</div></section>
+
+<style>
 .steps{border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:72px}
 .steps div{padding:24px 24px 24px 0;border-right:1px solid var(--line)}
 .steps div+div{padding-left:24px}.steps div:last-child{border-right:0}
