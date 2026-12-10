@@ -538,10 +538,10 @@ body.paid .pdl{display:none!important}
   <div class="board" id="lBoard" hidden>
    <canvas id="lCv"></canvas>
    <div class="ov" id="lOv"></div>
-   <button class="oadd t" data-s="t" aria-label="Add a row on top"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New row across the top</button>
-   <button class="oadd b" data-s="b" aria-label="Add a row at the bottom"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New row across the bottom</button>
-   <button class="oadd l" data-s="l" aria-label="Add a column on the left"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New column on the left</button>
-   <button class="oadd r" data-s="r" aria-label="Add a column on the right"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New column on the right</button>
+   <button class="oadd t" data-s="t" aria-label="Add a row on top"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo above</button>
+   <button class="oadd b" data-s="b" aria-label="Add a row at the bottom"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo below</button>
+   <button class="oadd l" data-s="l" aria-label="Add a column on the left"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo on the left</button>
+   <button class="oadd r" data-s="r" aria-label="Add a column on the right"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo on the right</button>
   </div>
   <div class="banner" id="lBanner" hidden></div>
   <div class="ibar" id="lIbar" hidden></div>
@@ -2951,8 +2951,8 @@ shopSave();
   layout:[
    {el:()=>$('#lAdd'),t:'Add more photos here, or drop them straight onto the layout.'},
    {el:()=>$('#lCv'),t:'Drop a photo on the edge of another to put it beside, above or below it. Drop it in the middle to swap. Drag one photo onto another to switch them.'},
-   {el:()=>$('#mL .oadd.t'),t:'The + bars round the outside add a whole new row or column, right across the layout.'},
-   {el:()=>$('#lOv .cell .add.t'),show:1,t:'The + inside a photo is different: it adds a photo just above, below or beside that one photo, sharing its space.'},
+   {el:()=>$('#mL .oadd.t'),t:'The + bars round the outside add a photo above, below or beside the whole layout, right across it.'},
+   {el:()=>$('#lOv .cell .add.t'),show:1,t:'The + inside a photo adds a photo just above, below or beside that one photo, sharing its space.'},
    {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Rearrange them all at once: Mix, Row, Column or Grid.'},
    {el:()=>sec('#lPanel','Ratio'),t:'Pick the shape. Auto keeps every photo whole; the others crop to fit.'},
    {el:()=>$('#eLook')||$('#lLooks'),t:'Borders: start from a look, then fine-tune it below.'},
