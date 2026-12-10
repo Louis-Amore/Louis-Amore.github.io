@@ -163,6 +163,11 @@ input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-rad
 .oadd:hover{border-style:solid;border-color:var(--acc);color:var(--acc2)}
 .oadd.t,.oadd.b{left:38px;right:38px;height:26px}.oadd.t{top:6px}.oadd.b{bottom:6px}
 .oadd.l,.oadd.r{top:38px;bottom:38px;width:26px;writing-mode:vertical-rl}.oadd.l{left:6px}.oadd.r{right:6px}
+/* Remove all photos, centred just under the layout */
+.lrm{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;min-height:32px;height:32px;padding:0 12px;font-size:13px;gap:6px;color:var(--mute);background:none;border-color:transparent;white-space:nowrap}
+.lrm:hover{color:var(--ink);border-color:var(--line);background:var(--field)}.lrm svg{width:15px;height:15px}
+/* the Guide shows one photo's + strips while it points at them */
+.cell.gshow .add{opacity:1}
 .ibar{position:absolute;left:16px;right:16px;bottom:12px;font-size:13px;line-height:1.5;color:var(--mute);pointer-events:none;display:grid;gap:1px}
 .ibar b{color:var(--ink);font-weight:500;font-size:14px}.ibar .warn,.ibar2 .warn{color:var(--acc2);font-weight:500}
 .ibar span,.ibar2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -267,6 +272,38 @@ select{background:var(--field);border:1px solid var(--line);border-radius:7px;pa
 .tcard .tb .ghost{min-height:40px}
 .tcard .skip{margin-left:auto;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:8px 0;cursor:pointer}
 #tourBtn{width:40px;min-width:40px;padding:0;justify-content:center;font-size:0;gap:0;flex:none}#tourBtn svg{width:18px;height:18px}
+/* Guide on/off switch in the top bar */
+#guideBtn{display:inline-flex;align-items:center;gap:8px;min-height:32px;height:32px;padding:0 10px;font-size:13px;border-color:transparent;background:none;white-space:nowrap;flex:none}
+#guideBtn:hover{border-color:var(--line)}
+.gsw{position:relative;width:28px;height:16px;border-radius:9px;background:var(--line);transition:background .15s}.gsw i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+#guideBtn[aria-pressed=true] .gsw{background:light-dark(#3d76a6,var(--acc))}#guideBtn[aria-pressed=true] .gsw i{left:14px}
+.tcard .toff{display:block;margin:10px 0 0;padding:0;border:0;background:none;font-size:12px;color:var(--mute);text-decoration:underline;cursor:pointer}
+@media(max-width:560px){#guideBtn{padding:0 4px;font-size:0;gap:0}}
+/* start screen: one card per page, shown while every page is empty */
+#startScr{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--easel);overflow:auto;display:flex;flex-direction:column;align-items:center;padding:32px 24px 40px}
+#startScr[hidden]{display:none}
+#startScr h1{margin:auto 0 32px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1;letter-spacing:-.01em;color:var(--ink);text-align:center}
+#startScr h1 i{color:#a9cbe8}
+#startScr .sc{display:grid;grid-template-columns:repeat(4,minmax(0,300px));gap:20px;width:100%;justify-content:center}
+@media(max-width:1340px){#startScr .sc{grid-template-columns:repeat(2,minmax(0,400px))}}
+@media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)}}
+#startScr .sdrop{margin:24px 0 auto;font-size:14px;color:var(--mute)}
+body.starting .modes button[aria-selected=true]{color:var(--mute);font-weight:400;border-bottom-color:transparent}
+/* tabs centred over the cards where there's room; the trial badge keeps its place on the right */
+@media(min-width:1360px){body.starting .modes{position:fixed;top:0;height:56px;align-items:center;left:50%;transform:translateX(-50%);z-index:41}body.starting .tl>#licBtn{grid-column:3;justify-self:end}}
+.scard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 22px 26px;background:light-dark(#faf9f6,#232323);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.scard:hover,.scard.over{border-color:var(--ink);box-shadow:0 10px 30px rgba(20,20,20,.08)}
+.scard svg{width:140px;height:70px;fill:none;stroke:var(--ink);stroke-width:2;opacity:.75;margin-bottom:6px}
+.scard h2{margin:0;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:21px;letter-spacing:-.01em}
+.scard>p{margin:0 0 4px;font-size:15px;line-height:1.45;color:var(--ink);max-width:320px}
+.scard .sx{display:grid;gap:8px;margin:0 0 12px;flex:1;align-content:start}.scard .sx p{margin:0;font-size:13.5px;line-height:1.5;color:var(--mute);max-width:330px}.scard .sx p.hint{font-size:12.5px}
+.scard .st p{margin:8px 0 0;font-size:12.5px;line-height:1.7;color:var(--mute);max-width:330px}
+.scard .sb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-content:flex-start;min-height:100px}@media(max-width:760px){.scard .sb{min-height:0}}
+/* every card shares the same rows (drawing, heading, line, how-to, buttons, tips), so the buttons sit exactly level */
+#startScr .sc{grid-auto-rows:auto}
+.scard{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:10px;justify-items:center;align-items:start}
+.scard .sx{align-self:start}.scard .go{width:auto;padding:12px 22px}.scard .sb .ghost{min-height:46px;padding:0 16px}
+
 .wkrow{margin:16px 0 0}.wkrow.wktop{margin:0;padding:14px 0 14px;border-bottom:1px solid var(--line)}.wkrow .ghost{flex:1;justify-content:center}
 .wkbox{width:min(640px,100%);max-height:min(86vh,820px);display:flex;flex-direction:column}
 .wkx{position:absolute;right:14px;top:14px;width:36px;min-width:36px;height:36px;padding:0;justify-content:center;font-size:20px}
@@ -380,40 +417,15 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .tcard .tb .go{width:auto;flex:1;min-height:42px;font-size:15px}
 .tcard .tb .ghost{min-height:42px}
 .tcard .skip{margin-left:auto;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:8px 0;cursor:pointer}
-#guideBtn{display:inline-flex;align-items:center;gap:8px;min-height:32px;height:32px;padding:0 10px;font-size:13px;border-color:transparent;background:none;white-space:nowrap}
-#guideBtn:hover{border-color:var(--line)}
-.lrm{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;min-height:32px;height:32px;padding:0 12px;font-size:13px;gap:6px;color:var(--mute);background:none;border-color:transparent;white-space:nowrap}
-.lrm:hover{color:var(--ink);border-color:var(--line);background:var(--field)}.lrm svg{width:15px;height:15px}
-#lOv.gshow .cell:first-child .add{opacity:1}
-.gsw{position:relative;width:28px;height:16px;border-radius:9px;background:var(--line);transition:background .15s}.gsw i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
-#guideBtn[aria-pressed=true] .gsw{background:var(--acc)}#guideBtn[aria-pressed=true] .gsw i{left:14px}
-.tcard .toff{display:block;margin:10px 0 0;padding:0;border:0;background:none;font-size:12px;color:var(--mute);text-decoration:underline;cursor:pointer}
 .wkrow .ghost{white-space:nowrap;padding:8px 10px}
 .pcount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--ink);color:#fff;font-size:12px;font-weight:500;vertical-align:1px}
 .shopstage{overflow-y:auto;place-items:start center;padding:48px 32px}
 .shopwrap{width:min(860px,100%)}
 #lOrder,#bShopOne{background:var(--acc);color:var(--acc-ink);font-weight:600}#lOrder:not(:disabled):hover,#bShopOne:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 85%,#000)}
-/* start screen: one question, two choices, before either tab is used */
-#startScr{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--easel);overflow:auto;display:flex;flex-direction:column;align-items:center;padding:32px 24px 40px}
-#startScr h1{margin-top:auto!important}#startScr .sdrop{margin-bottom:auto!important}
-#startScr h1 i{color:var(--acc)}
-/* on the start screen no tab is chosen yet, and the tabs sit centred over the two cards */
-body.starting .modes button[aria-selected=true]{color:var(--mute);font-weight:400;border-bottom-color:transparent}
-@media(min-width:761px){body.starting .modes{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:41}}
-#startScr h1{margin:0 0 32px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1;letter-spacing:-.01em;color:var(--ink);text-align:center}
-#startScr .sc{display:grid;grid-template-columns:repeat(2,minmax(0,410px));gap:24px;width:100%;justify-content:center}
-@media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)}}
-.scard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:34px 28px 30px;background:light-dark(#faf9f6,#232323);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;transition:border-color .15s,box-shadow .15s}
-.scard:hover,.scard.over{border-color:var(--ink);box-shadow:0 10px 30px rgba(20,20,20,.08)}
-.scard svg{width:150px;height:76px;fill:none;stroke:var(--ink);stroke-width:2;opacity:.75;margin-bottom:8px}
-.scard h2{margin:0;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:22px;letter-spacing:-.01em}
-.scard>p{margin:0 0 4px;font-size:16px;line-height:1.45;color:var(--ink);max-width:320px}
-.scard .sx{display:grid;gap:8px;margin:0 0 14px}.scard .sx p{margin:0;font-size:14px;line-height:1.5;color:var(--mute);max-width:330px}.scard .sx p.hint{font-size:13px}
-.scard .st p{margin:8px 0 0;font-size:13px;line-height:1.7;color:var(--mute);max-width:330px}
-.scard .go{width:auto;padding:12px 26px}
-.scard .sx{flex:1}.scard .sb{display:flex;gap:8px;justify-content:center}.scard .sb .ghost{min-height:46px;padding:0 18px}
-#startScr .sdrop{margin:26px 0 0;font-size:14px;color:var(--mute)}
 .pclose{margin:14px 0 2px}.pclose>div{display:flex;gap:12px;flex-wrap:wrap}.pclose figure{margin:0;width:112px}.pclose img{display:block;width:112px;height:112px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r);background:#fff}.pclose figcaption{margin-top:5px;font-size:12px;color:var(--mute);line-height:1.3}
+#startScr .scard[data-s=carousel],#startScr .scard[data-s=contact]{display:none}
+#startScr .sc{grid-template-columns:repeat(2,minmax(0,410px))!important;justify-content:center}
+@media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)!important}}
 .kick{margin:0 0 8px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#3d76a6,var(--acc))}
 .shoph{margin:0 0 22px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.01em;line-height:1.1}
 .pitem{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start;padding:28px 0;border-top:1px solid var(--ink)}
@@ -540,10 +552,11 @@ body.paid .pdl{display:none!important}
   <div class="board" id="lBoard" hidden>
    <canvas id="lCv"></canvas>
    <div class="ov" id="lOv"></div>
-   <button class="oadd t" data-s="t" aria-label="Add a row on top"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo above</button>
-   <button class="oadd b" data-s="b" aria-label="Add a row at the bottom"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo below</button>
-   <button class="oadd l" data-s="l" aria-label="Add a column on the left"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo on the left</button>
-   <button class="oadd r" data-s="r" aria-label="Add a column on the right"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo on the right</button>
+   <button class="oadd t" data-s="t" aria-label="Add a photo above"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo above</button>
+   <button class="oadd b" data-s="b" aria-label="Add a photo below"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo below</button>
+   <button class="oadd l" data-s="l" aria-label="Add a photo on the left"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo on the left</button>
+   <button class="oadd r" data-s="r" aria-label="Add a photo on the right"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a photo on the right</button>
+   <button type="button" class="ghost lrm" id="lRmAll" title="Takes every photo off the layout. Undo brings them back."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Remove all photos</button>
   </div>
   <div class="banner" id="lBanner" hidden></div>
   <div class="ibar" id="lIbar" hidden></div>
@@ -1365,7 +1378,8 @@ function pick(dir,cb){pending=cb;const inp=dir?$('#fDir'):$('#fPick');inp.value=
 ['#fPick','#fDir'].forEach(s=>$(s).addEventListener('change',e=>{const f=[...e.target.files];const cb=pending;pending=null;if(cb&&f.length)cb(f)}));
 const addFiles=async(target,side,files)=>{const fr=!L.root?freshStart('L',()=>{try{syncL()}catch(e){}update()}):null;insert(target,side,await loadMany(files));if(fr&&L.root)fr()};
 $('#lPickBtn').onclick=()=>pick(false,f=>addFiles(null,'r',f));$('#lAdd').onclick=()=>pick(false,f=>L.root?lPlaceStart(f):addFiles(null,'r',f));$('#lDir2').onclick=()=>pick(true,f=>L.root?lPlaceStart(f):addFiles(null,'r',f));
-$('#lClear').onclick=()=>{if(!L.root)return;snap(true);L.root=null;IM.clear();update()};
+$('#lClear').onclick=()=>{if(!L.root)return;snap(true);L.root=null;removeUnused();update()};
+$('#lRmAll').onclick=()=>$('#lClear').click();
 $$('[data-arr]').forEach(b=>b.onclick=()=>arrange(b.dataset.arr));
 $$('.oadd').forEach(b=>b.onclick=()=>pick(false,f=>addFiles(null,b.dataset.s,f)));
 
@@ -1380,7 +1394,8 @@ ov.addEventListener('click',e=>{const btn=e.target.closest('button');const cell=
  else if(a==='del')removeLeaf(n);
  else if(a==='rep')pick(false,async f=>{const ids=await loadMany(f.slice(0,1));if(ids[0]){snap(true);n.img=ids[0];n.px=n.py=.5;n.z=1;removeUnused();update()}});
  else if(a==='swap'){swapFrom=n;banner('Now click the photo to swap with. Esc to cancel.');overlay()}});
-function removeUnused(){const used=new Set(leaves(L.root).map(l=>l.img));for(const id of [...IM.keys()])if(!used.has(id))IM.delete(id)}
+/* keeps photos that Undo or Redo can still bring back */
+function removeUnused(){const used=new Set(leaves(L.root).map(l=>l.img));for(const h of [...undo,...redoL])for(const m of h.matchAll(/"img":"?([^",}]+)/g))used.add(m[1]);for(const id of [...IM.keys()])if(!used.has(id))IM.delete(id)}
 let drag=null;
 ov.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;
  const dv=e.target.closest('.dv');
@@ -1606,7 +1621,7 @@ function scheduleEst(){clearTimeout(estT);estT=setTimeout(estimate,450)}
 async function estimate(){const box=$('#lSizes');if(!G||G.bad){box.innerHTML='';return}const tok=++estTok;
  const ws=webScale(),wW=Math.round(G.W*ws),wH=Math.round(G.H*ws);
  const row=(on,title,dims,size,note)=>`<div class="${on?'on':''}"><b>${title}</b><em>${size}</em><small>${dims}${note?' · '+note:''}</small></div>`;
- const draw=(full,web)=>{if(tok!==estTok)return;box.innerHTML=row(L.out==='full','Full size',`${G.W.toLocaleString()} × ${G.H.toLocaleString()} px, ${L.fmt==='psd'?'layered PSD':(FMT[L.fmt]||FMT.jpg)[0]}`,full,'')+
+ const draw=(full,web)=>{if(tok!==estTok||!G)return;box.innerHTML=row(L.out==='full','Full size',`${G.W.toLocaleString()} × ${G.H.toLocaleString()} px, ${L.fmt==='psd'?'layered PSD':(FMT[L.fmt]||FMT.jpg)[0]}`,full,'')+
   row(L.out==='web','For web',`${wW.toLocaleString()} × ${wH.toLocaleString()} px, JPEG`,web.size,web.note)};
  draw('…',{size:'…',note:''});
  try{const th=id=>IM.get(id).th;
@@ -2410,7 +2425,7 @@ if(SIMPLE_PANEL){(function(){
   tb.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>`;tb.title=t[1]+' (click to change)';tb.setAttribute('aria-label',t[1]);
   try{localStorage.setItem('tych.theme',t[0])}catch(e){}if(say)toast(t[0]==='auto'?'Light or dark now follows your computer.':t[1]+'.')};
  tb.onclick=()=>{const cur=document.documentElement.dataset.theme||'auto',i=TH.findIndex(x=>x[0]===cur);apply(TH[(i+1)%TH.length][0],true)};
- 
+ const u=$('#undo');u.parentElement.insertBefore(tb,u);
  let m='auto';try{m=localStorage.getItem('tych.theme')||'auto'}catch(e){}apply(m,false)}
 $('#undo').onclick=doUndo;$('#redo').onclick=doRedo;
 /* ---------- Saved work: Layout, Border and Carousel ----------
@@ -2531,12 +2546,147 @@ function tourRun(steps,key){tourEnd();let i=0;const box=tourBox=document.createE
  box.addEventListener('keydown',e=>{if(e.key==='Escape')tourEnd()});
  addEventListener('resize',draw);addEventListener('scroll',draw,true);show();setTimeout(()=>tourBox===box&&box.querySelector('.tnext').focus(),50)}
 function tourEnd(){if(tourBox){tourBox._end();tourBox.remove();tourBox=null}}
-function pageTip(m){return;const t=TIPS[m];if(!t||tourBox||!seenGet('tych.tour')||seenGet('tych.tip.'+m))return;setTimeout(()=>{if(mode===m&&!tourBox)tourRun([t],'tych.tip.'+m)},400)}
-if(false){const tb=document.createElement('button');tb.className='ghost';tb.id='tourBtn';tb.type='button';
- tb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Guide';
- tb.title='Guide: show how Tych works';tb.setAttribute('aria-label','Guide');tb.onclick=()=>{if(mode!=='layout')setMode('layout');tourRun(TOUR,'tych.tour')};
- const u=$('#undo');u.parentElement.insertBefore(tb,u);
- if(false)setTimeout(()=>{const lb=$('.licbox');if(!tourBox&&!(lb&&lb.offsetParent)&&!document.querySelector('dialog[open]'))tourRun(TOUR,'tych.tour')},1300)}
+function pageTip(m){if(APP_GUIDE)return;const t=TIPS[m];if(!t||tourBox||!seenGet('tych.tour')||seenGet('tych.tip.'+m))return;setTimeout(()=>{if(mode===m&&!tourBox)tourRun([t],'tych.tip.'+m)},400)}
+/* the old ? tour button and first-run tour are replaced by the Guide switch below */
+
+
+/* ---------- Start screen: "Let's get creative." ----------
+   Shown while every page is empty: one card per page, each with its own how-to and keyboard tips (taken from
+   that page's own empty screen), and a Choose photos button. Photos can be dropped straight onto a card.
+   The settings panel is hidden behind it and the tabs sit centred above it, none selected.
+   A card or a tab opens that page; the TYCH logo brings the screen back. A page with photos says Carry on.
+   Ids: #startScr (the screen), .scard[data-s=layout|border|carousel|contact] (cards), body.starting while it shows. */
+const APP_START=true;
+const startScr={open(){},close(){}};
+if(APP_START){const st=document.createElement('section');st.id='startScr';st.setAttribute('aria-label','Let’s get creative');
+ const card=(s,svg,h,p,from,dir)=>`<div class="scard" data-s="${s}" role="button" tabindex="0"><svg viewBox="0 0 240 120" aria-hidden="true">${svg}</svg><h2>${h}</h2><p>${p}</p><div class="sx" data-from="${from}"></div><div class="sb"><button type="button" class="go" data-pick>Choose photos</button>${dir?'<button type="button" class="ghost" data-dir>Choose folder</button>':''}</div><div class="st" data-from="${from}"></div></div>`;
+ st.innerHTML=`<h1>Let’s get <i>creative.</i></h1><div class="sc">`+
+  card('layout','<rect x="8" y="10" width="68" height="100" rx="3"/><rect x="86" y="10" width="68" height="100" rx="3"/><rect x="164" y="10" width="68" height="100" rx="3"/>','Make a layout','Put two, three or more photos together in one print.','lEmpty')+
+  card('border','<rect x="70" y="8" width="100" height="104" rx="2"/><rect x="82" y="18" width="76" height="70" rx="1"/>','Add a border','Put a border round one photo or a whole set.','bEmpty',true)+
+  card('carousel','<rect x="6" y="22" width="228" height="76" rx="3"/><path d="M82 14v92M158 14v92" stroke-dasharray="5 5"/>','Make a carousel','Cut a wide photo into slides that join up as people swipe.','cEmpty')+
+  card('contact','<rect x="60" y="6" width="120" height="108" rx="2"/><rect x="70" y="18" width="30" height="20"/><rect x="105" y="18" width="30" height="20"/><rect x="140" y="18" width="30" height="20"/><rect x="70" y="48" width="30" height="20"/><rect x="105" y="48" width="30" height="20"/><rect x="140" y="48" width="30" height="20"/><rect x="70" y="78" width="30" height="20"/><rect x="105" y="78" width="30" height="20"/><rect x="140" y="78" width="30" height="20"/>','Make a contact sheet','Every frame of a shoot on numbered pages.','kEmpty')+
+  `</div><p class="sdrop">Or drop your photos on either one.</p>`;
+ document.body.appendChild(st);
+ st.querySelectorAll('[data-from]').forEach(d=>{const src=document.getElementById(d.dataset.from);if(!src)return;
+  const ps=d.classList.contains('st')?[...src.querySelectorAll('p.tip')]:[...src.querySelectorAll('p:not(.tip)')];
+  ps.forEach(x=>d.appendChild(x.cloneNode(true)))});
+ if(/Mac|iPhone|iPad/.test(navigator.platform))st.querySelectorAll('kbd.mk').forEach(k=>{if(k.textContent==='Ctrl')k.textContent='⌘ Cmd'});
+ const place=()=>{const t=document.querySelector('.top');st.style.top=(t?t.getBoundingClientRect().bottom:56)+'px'};
+ const has=p=>p==='layout'?!!L.root:p==='border'?BF.length>0:p==='carousel'?CF.length>0:KF.length>0;
+ const empty=()=>!['layout','border','carousel','contact'].some(has);
+ const label=()=>st.querySelectorAll('.scard').forEach(c=>{const h=has(c.dataset.s);c.querySelector('[data-pick]').textContent=h?'Carry on':'Choose photos';const d=c.querySelector('[data-dir]');if(d)d.hidden=h});
+ const close=()=>{if(st.hidden)return;st.hidden=true;document.body.classList.remove('starting');removeEventListener('resize',place)};
+ const open=()=>{try{tourEnd()}catch(e){}label();st.hidden=false;document.body.classList.add('starting');place();addEventListener('resize',place)};
+ startScr.open=open;startScr.close=close;
+ const go=(p,files)=>{close();sendTo[p](files)};
+ st.querySelectorAll('.scard').forEach(c=>{const p=c.dataset.s;
+  c.addEventListener('click',e=>{if(has(p)){close();setMode(p);return}const dir=!!e.target.closest('[data-dir]');pick(dir,f=>go(p,f))});
+  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(has(p)){close();setMode(p)}else pick(false,f=>go(p,f))}});
+  c.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();c.classList.add('over')});
+  c.addEventListener('dragleave',()=>c.classList.remove('over'));
+  c.addEventListener('drop',async e=>{e.preventDefault();e.stopPropagation();c.classList.remove('over');const f=await filesFromDrop(e.dataTransfer);if(f.length)go(p,f)})});
+ st.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation()});st.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation()});
+ $$('.modes button').forEach(b=>b.addEventListener('click',close));
+ {const br=document.querySelector('.brand');if(br){br.style.cursor='pointer';br.title='Back to the start';br.addEventListener('click',e=>{e.preventDefault();open()})}}
+ if(empty()){open();let n=0;const chk=setInterval(()=>{if(st.hidden||++n>20)return clearInterval(chk);if(!empty()){close();clearInterval(chk)}},250)}
+ else st.hidden=true}
+
+/* ---------- Guide: pencil notes that point at each part of the page you're on ----------
+   The Guide switch in the top bar (#guideBtn) turns it on and off; it starts on. While it's on, each page walks you
+   through itself once, the first time it has photos. Turning it off and on again replays them.
+   Saved as tych.guide ('off' when off) and tych.guide.done (pages already shown). */
+const APP_GUIDE=true;
+if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[...r.querySelectorAll('h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
+ const lab=sel=>{const e=$(sel);return e&&(e.closest('label')||e)};
+ const NAMES={layout:'Layout',border:'Border',carousel:'Carousel',contact:'Contact sheet',shop:'Print shop'};
+ const ALL={
+  layout:[
+   {el:()=>$('#lAdd'),t:'Add more photos here, or drop them straight onto the layout.'},
+   {el:()=>$('#lCv'),t:'Drop a photo on the edge of another to put it beside, above or below it, or in the middle to replace it. Drag one photo onto another to swap them.'},
+   {el:()=>$('#lBoard .oadd.t'),t:'The + bars round the outside add a photo above, below or beside the whole layout, right across it.'},
+   {el:()=>{const c=$('#lOv .cell');return c&&c.querySelector('.add')?c:null},t:'The + inside a photo adds a photo above, below or beside it within that photo\u2019s space, so the two share it.',show:()=>{const c=$('#lOv .cell');if(c)c.classList.add('gshow')}},
+   {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Rearrange them all at once: Mix, Row, Column or Grid.'},
+   {el:()=>$('#eShape')||sec('#lPanel','Ratio'),t:'Pick the ratio. Auto keeps every photo whole; the others crop to fit.'},
+   {el:()=>$('#eLook')||$('#lLooks'),t:'Borders: start from a look, then fine-tune it below.'},
+   {el:()=>lab('#lPanel [data-k=gap]'),t:'Inside border: Gap is the space between the photos.'},
+   {el:()=>$('#lSides'),t:'Outside border: these add space round the whole layout, on every side or just some.'},
+   {el:()=>$('[data-colors=L]'),t:'Pick the border colour.'},
+   {el:()=>$('#lPanel .wktop'),t:'Finish later? Save work keeps your photos and layout.'},
+   {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop.'}],
+  border:[
+   {el:()=>$('#bPick2'),t:'Add one photo, a handful, or a whole folder.'},
+   {el:()=>$('#bLookT')||$('#bLooks'),t:'Start from a border look.'},
+   {el:()=>$('#bPlaceSec'),t:'Two ways to add a border. Outside goes round the photo and makes it bigger. Inside lays it over the photo\u2019s edges, so the size stays the same.'},
+   {el:()=>$('#bSides'),t:'Set each side, or link them. % keeps the border looking the same on photos of different sizes.'},
+   {el:()=>$('[data-colors=B]'),t:'Pick the colour.'},
+   {el:()=>sec('#mB','Film edges'),t:'Extras if you want them: film edges, captions and a watermark.'},
+   {el:()=>$('#bShopOne'),t:'Send this photo, or all of them, to the Print shop.'}],
+  carousel:[
+   {el:()=>$('#cAdd'),t:'Add one wide photo, or several to run side by side.'},
+   {el:()=>$('#cShapeT')||$('#cShape'),t:'Pick the slide ratio. 4:5 fills the most of the screen on Instagram.'},
+   {el:()=>sec('#cPanel','Slides'),t:'How many slides to cut it into.'},
+   {el:()=>$('#cSwipe'),t:'Check it on a phone preview: swipe through, just like Instagram.'},
+   {el:()=>$('#cExport'),t:'Export the slides, numbered in order, ready to post.'}],
+  shop:[
+   {el:()=>$('#pStage'),t:'Your print, to scale on a shelf. Switch between Room and Close-up.'},
+   {el:()=>SHOP.length>1&&$('#pList .pimg'),t:'Tap a print to put it on the shelf.'},
+   {el:()=>{const e=$('#pList select[data-k=size]');return e&&(e.closest('label')||e)},t:'Pick the size. Only sizes your photos are sharp enough for are offered.'},
+   {el:()=>{const e=$('#pList select[data-k=finish]');return e&&(e.closest('label')||e)},t:'Print only, mounted, or framed and ready to hang.'},
+   {el:()=>$('#pList .pclose'),t:'See the real frame corner and mount up close.'},
+   {el:()=>$('#pList .pedit'),t:'Want to change it? Edit takes it back to Layout or Border, and out of the shop.'},
+   {el:()=>$('#pGo'),t:'Choose where it\u2019s going, add a code if you have one, then check out.'}],
+  contact:[
+   {el:()=>$('#kPick2'),t:'Add more frames, or a whole folder.'},
+   {el:()=>sec('#kPanel','Page'),t:'Paper size, light or dark, portrait or landscape.'},
+   {el:()=>sec('#kPanel','Grid'),t:'How many frames across and down.'},
+   {el:()=>sec('#kPanel','Under each frame'),t:'What goes under each frame: file name, camera, lens and settings.'},
+   {el:()=>$('#kExport'),t:'Export a PDF for a client, or images for your archive.'}]};
+ const vis=e=>e&&e.getClientRects().length>0;
+ let i=0,box=null,page=null,STEPS=[];
+ const pt=(x,y)=>`${Math.round(x)} ${Math.round(y)}`;
+ function draw(){if(!box)return;const stp=STEPS[i],el=stp.el();if(!el){next(1);return}
+  const R=el.getBoundingClientRect(),W=innerWidth,Hh=innerHeight,cd=box.querySelector('.tcard');
+  cd.querySelector('.tn').textContent=`${NAMES[page]} · ${i+1} of ${STEPS.length}`;cd.querySelector('p').textContent=stp.t;
+  cd.querySelector('.tnext').textContent=i===STEPS.length-1?'Done':'Next';cd.querySelector('.tback').hidden=!i;
+  const cw=cd.offsetWidth,ch=cd.offsetHeight,pad=10;let x,y,side;
+  if(R.left>cw+70){side='l';x=R.left-cw-56;y=Math.min(Math.max(16,R.top+R.height/2-ch/2),Hh-ch-16)}
+  else if(Hh-R.bottom>ch+70){side='b';x=Math.min(Math.max(16,R.left),W-cw-16);y=R.bottom+56}
+  else if(R.top>ch+70){side='t';x=Math.min(Math.max(16,R.left),W-cw-16);y=Math.max(16,R.top-ch-56)}
+  else{side='i';x=Math.min(Math.max(16,R.left+24),W-cw-16);y=Math.min(Math.max(16,R.top+24),Hh-ch-16)}
+  cd.style.left=x+'px';cd.style.top=y+'px';
+  const Lf=Math.max(4,R.left-pad),T=Math.max(4,R.top-pad),Rt=Math.min(W-4,R.right+pad),B=Math.min(Hh-4,R.bottom+pad);
+  const r1=`M${pt(Lf,T+6)} Q${pt(Lf,T)} ${pt(Lf+8,T)} L${pt(Rt-6,T-1)} Q${pt(Rt+1,T)} ${pt(Rt,T+8)} L${pt(Rt+1,B-6)} Q${pt(Rt,B+1)} ${pt(Rt-8,B)} L${pt(Lf+6,B+1)} Q${pt(Lf-1,B)} ${pt(Lf,B-8)} Z`;
+  const r2=`M${pt(Lf+3,T-2)} L${pt(Rt+4,T+2)} L${pt(Rt-2,B+3)} L${pt(Lf-3,B-1)} Z`;
+  let arrow='';
+  if(side!=='i'){let ax,ay,bx,by;
+   if(side==='l'){ax=x+cw+6;ay=y+ch/2;bx=Lf-6;by=R.top+R.height/2}
+   else if(side==='b'){ax=x+Math.min(cw/2,60);ay=y-6;bx=Math.min(R.left+R.width/2,R.right-10);by=B+6}
+   else{ax=x+Math.min(cw/2,60);ay=y+ch+6;bx=Math.min(R.left+R.width/2,R.right-10);by=T-6}
+   const mx=(ax+bx)/2+(side==='l'?0:30),my=(ay+by)/2-(side==='l'?36:0),ang=Math.atan2(by-my,bx-mx),hl=11;
+   arrow=`<path class="arrow" d="M${pt(ax,ay)} Q${pt(mx,my)} ${pt(bx,by)}"/><path class="arrow" d="M${pt(bx-hl*Math.cos(ang-0.45),by-hl*Math.sin(ang-0.45))} L${pt(bx,by)} L${pt(bx-hl*Math.cos(ang+0.45),by-hl*Math.sin(ang+0.45))}"/>`}
+  box.querySelector('svg').innerHTML=`<path class="ring" d="${r1}"/><path class="ring" d="${r2}" opacity=".45"/>`+arrow}
+ function show(){$$('.cell.gshow').forEach(c=>c.classList.remove('gshow'));const stp=STEPS[i];if(stp&&stp.show)stp.show();const el=stp&&stp.el();if(!vis(el)){next(1);return}{const r=el.getBoundingClientRect();if(r.bottom>innerHeight-40||r.top<60)el.scrollIntoView({block:'center'})}
+  const sc=el.closest('.panel');if(sc){const er=el.getBoundingClientRect(),pr=sc.getBoundingClientRect();if(er.top<pr.top+20||er.bottom>pr.bottom-20)sc.scrollTop+=er.top-pr.top-pr.height/3}
+  requestAnimationFrame(draw)}
+ function next(d){i+=d;if(i<0)i=0;if(i>=STEPS.length)return end(true);show()}
+ function end(done){$$('.cell.gshow').forEach(c=>c.classList.remove('gshow'));if(box){box.remove();box=null}removeEventListener('resize',draw);removeEventListener('scroll',draw,true);if(done&&page)mark(page)}
+ const KEY='tych.guide',get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+ const isOn=()=>get(KEY)!=='off',doneSet=()=>{try{return JSON.parse(get(KEY+'.done')||'[]')}catch(e){return[]}},mark=p=>{const d=doneSet();if(!d.includes(p)){d.push(p);put(KEY+'.done',JSON.stringify(d))}};
+ function start(p){end();page=p;STEPS=ALL[p].filter(stp=>vis(stp.el()));if(!STEPS.length)return;i=0;box=document.createElement('div');box.className='tour';
+  box.innerHTML='<svg aria-hidden="true"></svg><div class="tcard" role="dialog" aria-label="Guide"><span class="tn"></span><p></p><div class="tb"><button type="button" class="ghost tback">Back</button><button type="button" class="go tnext">Next</button><button type="button" class="skip">Skip</button></div><button type="button" class="toff">Turn off Guide</button></div>';
+  document.body.appendChild(box);box.querySelector('.tnext').onclick=()=>next(1);box.querySelector('.tback').onclick=()=>next(-1);box.querySelector('.skip').onclick=()=>end(true);box.querySelector('.toff').onclick=()=>setOn(false);
+  box.addEventListener('keydown',e=>{if(e.key==='Escape')end(true)});
+  addEventListener('resize',draw);addEventListener('scroll',draw,true);show();setTimeout(()=>box&&box.querySelector('.tnext').focus(),50)}
+ const here=()=>{if(document.body.classList.contains('starting')||document.querySelector('dialog[open]')||document.querySelector('.licbox:not([hidden])')&&document.querySelector('.licbox').offsetParent)return null;
+  return mode==='layout'?(L.root?'layout':null):mode==='border'?(BF.length?'border':null):mode==='carousel'?(CF.length?'carousel':null):mode==='contact'?(KF.length?'contact':null):mode==='shop'?(SHOP.length?'shop':null):null};
+ setInterval(()=>{const p=here();if(box&&p!==page)end(false);
+  if(!box&&isOn()&&p&&!doneSet().includes(p))setTimeout(()=>{if(!box&&here()===p&&isOn())start(p)},600)},700);
+ const tb=document.createElement('button');tb.id='guideBtn';tb.type='button';tb.className='ghost';
+ tb.innerHTML='Guide<span class="gsw" aria-hidden="true"><i></i></span>';
+ const lbl=on=>{tb.setAttribute('aria-pressed',on);tb.title=on?'Guide is on: click to turn it off':'Guide is off: click to turn it on';tb.setAttribute('aria-label',on?'Guide on':'Guide off')};
+ function setOn(on){put(KEY,on?null:'off');put(KEY+'.done',null);lbl(on);if(!on)end(false);else{const p=here();if(p)start(p)}}
+ tb.onclick=()=>setOn(!isOn());lbl(isOn());
+ const u=$('#undo');u.parentElement.insertBefore(tb,u)}
 
 document.addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
  if((e.ctrlKey||e.metaKey)&&!typing&&(e.key.toLowerCase()==='z'||e.key.toLowerCase()==='y')){e.preventDefault();if(e.key.toLowerCase()==='y'||e.shiftKey)doRedo();else doUndo()}
@@ -2904,134 +3054,6 @@ shopSave();
 {const pic=t=>t&&t.closest&&t.closest('#lCv,#bCv,#lOv,.board,.pimg,.fa,.pa,.room,#ordImg');
  document.addEventListener('contextmenu',e=>{if(pic(e.target))e.preventDefault()});
  document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG'&&pic(e.target))e.preventDefault()});}
-
-/* ---------- Start screen: "How will you start?" ----------
-   Shown while both Layout and Border are empty. Each card opens the photo picker for its side (or takes dropped photos);
-   the tabs still work and close it too. */
-{const st=document.createElement('section');st.id='startScr';st.setAttribute('aria-label','Let’s get creative');
- st.innerHTML=`<h1>Let’s get <i>creative.</i></h1><div class="sc">
-  <div class="scard" data-s="layout" role="button" tabindex="0"><svg viewBox="0 0 240 120"><rect x="8" y="10" width="68" height="100" rx="3"/><rect x="86" y="10" width="68" height="100" rx="3"/><rect x="164" y="10" width="68" height="100" rx="3"/></svg><h2>Make a layout</h2><p>Put two, three or more photos together in one print.</p><div class="sx" data-from="lEmpty"></div><button type="button" class="go">Choose photos</button><div class="st" data-from="lEmpty"></div></div>
-  <div class="scard" data-s="border" role="button" tabindex="0"><svg viewBox="0 0 240 120"><rect x="70" y="8" width="100" height="104" rx="2"/><rect x="82" y="18" width="76" height="70" rx="1"/></svg><h2>Add a border</h2><p>Put a border round one photo or a whole set.</p><div class="sx" data-from="bEmpty"></div><div class="sb"><button type="button" class="go">Choose photos</button><button type="button" class="ghost" data-dir>Choose folder</button></div><div class="st" data-from="bEmpty"></div></div>
- </div><p class="sdrop">Or drop your photos on either one.</p>`;
- document.body.appendChild(st);
- /* the fuller how-to text and keyboard tips, taken from each tab's own empty screen so they stay the same */
- st.querySelectorAll('[data-from]').forEach(d=>{const src=document.getElementById(d.dataset.from);if(!src)return;
-  const ps=d.classList.contains('st')?[...src.querySelectorAll('p.tip')]:[...src.querySelectorAll('p:not(.tip)')];
-  ps.forEach(x=>d.appendChild(x.cloneNode(true)))});
- if(/Mac|iPhone|iPad/.test(navigator.platform))st.querySelectorAll('kbd.mk').forEach(k=>{if(k.textContent==='Ctrl')k.textContent='\u2318 Cmd'});
- const place=()=>{const t=document.querySelector('.top');st.style.top=(t?t.getBoundingClientRect().bottom:56)+'px'};
- const close=()=>{if(st.hidden)return;st.hidden=true;document.body.classList.remove('starting');removeEventListener('resize',place)};
- const has=side=>side==='layout'?!!L.root:!!(typeof BF!=='undefined'&&BF.length);
- /* a side that already has photos just goes back to them */
- const label=()=>st.querySelectorAll('.scard').forEach(c=>{const h=has(c.dataset.s);c.querySelector('.go').textContent=h?'Carry on':'Choose photos';const d=c.querySelector('[data-dir]');if(d)d.hidden=h});
- const open=()=>{label();st.hidden=false;document.body.classList.add('starting');place();addEventListener('resize',place)};
- /* the TYCH Online logo brings this screen back */
- {const br=document.querySelector('.brand');if(br){br.style.cursor='pointer';br.title='Back to the start';br.addEventListener('click',e=>{e.preventDefault();open()})}}
- const go=(side,files)=>{close();if(side==='layout'){sendTo.layout(files)}else sendTo.border(files);if(side==='layout'&&window.TOUR_WAIT){window.TOUR_WAIT=false;setTimeout(()=>window.tourStart&&window.tourStart(),1200)}};
- st.querySelectorAll('.scard').forEach(c=>{const side=c.dataset.s;
-  c.addEventListener('click',e=>{if(has(side)){close();setMode(side);return}const dir=!!e.target.closest('[data-dir]');pick(dir,f=>go(side,f))});
-  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(has(side)){close();setMode(side)}else pick(false,f=>go(side,f))}});
-  c.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();c.classList.add('over')});
-  c.addEventListener('dragleave',()=>c.classList.remove('over'));
-  c.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();c.classList.remove('over');const f=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(f.length)go(side,f)})});
- st.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation()});st.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation()});
- $$('.modes button').forEach(b=>b.addEventListener('click',close));
- const empty=()=>!L.root&&!(typeof BF!=='undefined'&&BF.length);
- if(empty()&&(mode==='layout'||mode==='border')){document.body.classList.add('starting');place();addEventListener('resize',place);
-  /* work restored a moment later (saved session) closes it */
-  let n=0;const chk=setInterval(()=>{if(st.hidden||++n>20)return clearInterval(chk);if(!empty()){close();clearInterval(chk)}},250)}
- else st.hidden=true}
-
-/* ---------- Guide: pencil notes that point at each part of the page you're on ----------
-   Turned on and off with the Guide switch in the top bar (on for a first visit). While it's on, each page (Layout, Border,
-   Print shop) walks you through itself once, the first time you're there with something on it. Turning it off and on again
-   replays them. */
-{const sec=(root,t)=>{const h=[...$$(root+' h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
- const lab=sel=>{const e=$(sel);return e&&(e.closest('label')||e)};
- const NAMES={layout:'Layout',border:'Border',shop:'Print shop'};
- const ALL={
-  layout:[
-   {el:()=>$('#lAdd'),t:'Add more photos here, or drop them straight onto the layout.'},
-   {el:()=>$('#lCv'),t:'Drop a photo on the edge of another to put it beside, above or below it. Drop it in the middle to swap. Drag one photo onto another to switch them.'},
-   {el:()=>$('#mL .oadd.t'),t:'The + bars round the outside add a photo above, below or beside the whole layout, right across it.'},
-   {el:()=>$('#lOv .cell .add.t'),show:1,t:'The + inside a photo adds a photo above, below or beside it within that photo’s space, so the two share it.'},
-   {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Rearrange them all at once: Mix, Row, Column or Grid.'},
-   {el:()=>sec('#lPanel','Ratio'),t:'Pick the shape. Auto keeps every photo whole; the others crop to fit.'},
-   {el:()=>$('#eLook')||$('#lLooks'),t:'Borders: start from a look, then fine-tune it below.'},
-   {el:()=>lab('#lPanel [data-k=gap]'),t:'Inside border: Gap is the space between the photos.'},
-   {el:()=>$('#lSides'),t:'Outside border: these add space round the whole layout, on every side or just some.'},
-   {el:()=>$('[data-colors=L]'),t:'One colour for both borders. Bright colours print a little softer on matte paper.'},
-   {el:()=>$('#lPanel .wktop'),t:'Finish later? Save work keeps your photos and layout in this browser.'},
-   {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop.'}],
-  border:[
-   {el:()=>$('#bPick2'),t:'Add one photo, a handful, or a whole folder.'},
-   {el:()=>$('#bLookT')||$('#bLooks'),t:'Start from a border look.'},
-   {el:()=>$('#bPlaceSec'),t:'Two ways to add a border. Outside goes round the photo and makes it bigger. Inside lays it over the photo’s edges, so the size stays the same.'},
-   {el:()=>$('#bSides'),t:'Set each side, or link them. % keeps the border looking the same on photos of different sizes.'},
-   {el:()=>$('[data-colors=B]'),t:'Pick the colour. Bright colours print a little softer on matte paper.'},
-   {el:()=>sec('#mB','Film edges'),t:'Extras if you want them: film edges, captions and a watermark.'},
-   {el:()=>$('#bShopOne'),t:'Send this photo, or all of them, to the Print shop.'}],
-  shop:[
-   {el:()=>$('#pStage'),t:'Your print, to scale on a shelf. Switch between Room and Close-up.'},
-   {el:()=>SHOP.length>1&&$('#pList .pimg'),t:'Tap a print to put it on the shelf.'},
-   {el:()=>lab('#pList select[data-k=size]'),t:'Pick the size. Only sizes your photos are sharp enough for are offered.'},
-   {el:()=>lab('#pList select[data-k=finish]'),t:'Print only, mounted, or framed and ready to hang.'},
-   {el:()=>$('#pList .pclose'),t:'See the real frame corner and mount up close.'},
-   {el:()=>$('#pList .pedit'),t:'Want to change it? Edit takes it back to Layout or Border, and out of the shop.'},
-   {el:()=>$('#pGo'),t:'Choose where it’s going, add a code if you have one, then check out.'}]};
- const vis=e=>e&&e.getClientRects().length>0;
- let i=0,box=null,page=null,STEPS=[];
- const pt=(x,y)=>`${Math.round(x)} ${Math.round(y)}`;
- function draw(){if(!box)return;const st=STEPS[i],el=st.el();if(!el){next(1);return}
-  const R=el.getBoundingClientRect(),W=innerWidth,Hh=innerHeight,card=box.querySelector('.tcard');
-  card.querySelector('.tn').textContent=`${NAMES[page]} · ${i+1} of ${STEPS.length}`;card.querySelector('p').textContent=st.t;
-  card.querySelector('.tnext').textContent=i===STEPS.length-1?'Done':'Next';card.querySelector('.tback').hidden=!i;
-  const cw=card.offsetWidth,ch=card.offsetHeight,pad=10;let x,y,side;
-  if(R.left>cw+70){side='l';x=R.left-cw-56;y=Math.min(Math.max(16,R.top+R.height/2-ch/2),Hh-ch-16)}
-  else if(Hh-R.bottom>ch+70){side='b';x=Math.min(Math.max(16,R.left),W-cw-16);y=R.bottom+56}
-  else{side='t';x=Math.min(Math.max(16,R.left),W-cw-16);y=Math.max(16,R.top-ch-56)}
-  card.style.left=x+'px';card.style.top=y+'px';
-  /* a hand-drawn ring: two loose rounded rectangles, slightly off each other */
-  const r1=`M${pt(R.left-pad,R.top-pad+6)} Q${pt(R.left-pad,R.top-pad)} ${pt(R.left-pad+8,R.top-pad)} L${pt(R.right+pad-6,R.top-pad-1)} Q${pt(R.right+pad+1,R.top-pad)} ${pt(R.right+pad,R.top-pad+8)} L${pt(R.right+pad+1,R.bottom+pad-6)} Q${pt(R.right+pad,R.bottom+pad+1)} ${pt(R.right+pad-8,R.bottom+pad)} L${pt(R.left-pad+6,R.bottom+pad+1)} Q${pt(R.left-pad-1,R.bottom+pad)} ${pt(R.left-pad,R.bottom+pad-8)} Z`;
-  const r2=`M${pt(R.left-pad+3,R.top-pad-2)} L${pt(R.right+pad+4,R.top-pad+2)} L${pt(R.right+pad-2,R.bottom+pad+3)} L${pt(R.left-pad-3,R.bottom+pad-1)} Z`;
-  let ax,ay,bx,by;
-  if(side==='l'){ax=x+cw+6;ay=y+ch/2;bx=R.left-pad-6;by=R.top+R.height/2}
-  else if(side==='b'){ax=x+Math.min(cw/2,60);ay=y-6;bx=Math.min(R.left+R.width/2,R.right-10);by=R.bottom+pad+6}
-  else{ax=x+Math.min(cw/2,60);ay=y+ch+6;bx=Math.min(R.left+R.width/2,R.right-10);by=R.top-pad-6}
-  const mx=(ax+bx)/2+(side==='l'?0:30),my=(ay+by)/2-(side==='l'?36:0),ang=Math.atan2(by-my,bx-mx),hl=11;
-  const head=`M${pt(bx-hl*Math.cos(ang-0.45),by-hl*Math.sin(ang-0.45))} L${pt(bx,by)} L${pt(bx-hl*Math.cos(ang+0.45),by-hl*Math.sin(ang+0.45))}`;
-  box.querySelector('svg').innerHTML=`<path class="ring" d="${r1}"/><path class="ring" d="${r2}" opacity=".45"/><path class="arrow" d="M${pt(ax,ay)} Q${pt(mx,my)} ${pt(bx,by)}"/><path class="arrow" d="${head}"/>`}
- function show(){const st=STEPS[i],el=st&&st.el();const ov=$('#lOv');if(ov)ov.classList.toggle('gshow',!!(st&&st.show));if(!vis(el)){next(1);return}
-  const sc=el.closest('.panel');if(sc){const er=el.getBoundingClientRect(),pr=sc.getBoundingClientRect();if(er.top<pr.top+20||er.bottom>pr.bottom-20)sc.scrollTop+=er.top-pr.top-pr.height/3}
-  if(el.getBoundingClientRect().bottom>innerHeight||el.getBoundingClientRect().top<0)el.scrollIntoView({block:'center'});
-  requestAnimationFrame(draw)}
- function next(d){i+=d;if(i<0)i=0;if(i>=STEPS.length)return end(true);show()}
- /* finished or skipped: that page is done until the Guide is turned off and on again */
- function end(done){const ov=$('#lOv');if(ov)ov.classList.remove('gshow');if(box){box.remove();box=null}removeEventListener('resize',draw);removeEventListener('scroll',draw,true);if(done&&page)mark(page)}
- const KEY='tychweb.guide',get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
- const isOn=()=>get(KEY)!=='off',doneSet=()=>{try{return JSON.parse(get(KEY+'.done')||'[]')}catch(e){return[]}},mark=p=>{const d=doneSet();if(!d.includes(p)){d.push(p);put(KEY+'.done',JSON.stringify(d))}};
- function start(p){end();page=p;STEPS=ALL[p].filter(st=>vis(st.el()));if(!STEPS.length)return;i=0;box=document.createElement('div');box.className='tour';
-  box.innerHTML='<svg aria-hidden="true"></svg><div class="tcard" role="dialog" aria-label="Guide"><span class="tn"></span><p></p><div class="tb"><button type="button" class="ghost tback">Back</button><button type="button" class="go tnext">Next</button><button type="button" class="skip">Skip</button></div><button type="button" class="toff">Turn off Guide</button></div>';
-  document.body.appendChild(box);box.querySelector('.tnext').onclick=()=>next(1);box.querySelector('.tback').onclick=()=>next(-1);box.querySelector('.skip').onclick=()=>end(true);box.querySelector('.toff').onclick=()=>setOn(false);
-  box.addEventListener('keydown',e=>{if(e.key==='Escape')end(true)});
-  addEventListener('resize',draw);addEventListener('scroll',draw,true);show();setTimeout(()=>box&&box.querySelector('.tnext').focus(),50)}
- /* which page's guide fits right now: the page you're on, once it has something on it */
- const here=()=>document.body.classList.contains('starting')||document.querySelector('dialog[open]')?null:
-  mode==='layout'?(L.root?'layout':null):mode==='border'?(typeof BF!=='undefined'&&BF.length?'border':null):mode==='shop'?(SHOP.length?'shop':null):null;
- setInterval(()=>{const p=here();if(box&&p!==page)end(false);
-  if(!box&&isOn()&&p&&!doneSet().includes(p))setTimeout(()=>{if(!box&&here()===p&&isOn())start(p)},600)},700);
- /* the Guide switch in the top bar */
- const tb=document.createElement('button');tb.id='guideBtn';tb.type='button';tb.className='ghost';
- tb.innerHTML='Guide<span class="gsw" aria-hidden="true"><i></i></span>';
- function setOn(on){put(KEY,on?null:'off');put(KEY+'.done',null);tb.setAttribute('aria-pressed',on);tb.title=on?'Guide is on: click to turn it off':'Guide is off: click to turn it on';if(!on)end(false);else{const p=here();if(p)start(p)}}
- tb.onclick=()=>setOn(!isOn());tb.setAttribute('aria-pressed',isOn());tb.title=isOn()?'Guide is on: click to turn it off':'Guide is off: click to turn it on';
- const undoB=$('#undo');if(undoB)undoB.parentElement.insertBefore(tb,undoB);
- window.tourStart=()=>{}}
-
-/* ---------- Remove all photos, right under the layout (the panel's link was easy to miss). Undo brings them back. ---------- */
-{const b=document.createElement('button');b.type='button';b.className='ghost lrm';b.id='lRmAll';
- b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Remove all photos';
- b.title='Takes every photo off the layout. Undo brings them back.';b.onclick=()=>$('#lClear').click();$('#lBoard').appendChild(b)}
 
 /* ---------- Print sizes come from the Print shop ----------
    Layout sets the shape only; the paper-size (cm) mode and cm borders are hidden so nobody thinks they set the print size. */
