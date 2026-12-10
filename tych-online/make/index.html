@@ -406,6 +406,7 @@ body.starting .modes button[aria-selected=true]{color:var(--mute);font-weight:40
 .scard .go{width:auto;padding:12px 26px}
 .scard .sx{flex:1}.scard .sb{display:flex;gap:8px;justify-content:center}.scard .sb .ghost{min-height:46px;padding:0 18px}
 #startScr .sdrop{margin:26px 0 0;font-size:14px;color:var(--mute)}
+.pclose{margin:14px 0 2px}.pclose>div{display:flex;gap:12px;flex-wrap:wrap}.pclose figure{margin:0;width:112px}.pclose img{display:block;width:112px;height:112px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r);background:#fff}.pclose figcaption{margin-top:5px;font-size:12px;color:var(--mute);line-height:1.3}
 .kick{margin:0 0 8px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#3d76a6,var(--acc))}
 .shoph{margin:0 0 22px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.01em;line-height:1.1}
 .pitem{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start;padding:28px 0;border-top:1px solid var(--ink)}
@@ -2662,6 +2663,13 @@ const P_FRAMES=P_STD,P_MOUNT_CM=[3,4,4,5,5,6,6,8,8];
 const half=v=>Math.round(v*2)/2;
 /* fit 'border': Tych prints a white border on the paper so the print fills the frame; only 2 cm is kept clear for the frame's edge */
 const isFramed=it=>P_FINISH[it.finish]==='Framed';
+/* Close-ups of the real frame corner and mount board (Prodigi's own product photos, free to use; files sit beside the page) */
+const slug=t=>String(t).toLowerCase().replace(/\s+/g,'-');
+function closeUp(it){const fr=isFramed(it),mt=fr?it.fit!=='border':P_FINISH[it.finish]==='Mounted';if(!fr&&!mt)return '';
+ const st=styleOf(it),m=(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0];let h='';
+ if(fr)h+=`<figure><img src="frame-${st.id}-${slug(it.frame)}.webp" alt="Corner of a ${esc(it.frame.toLowerCase())} ${esc(st.name.toLowerCase())}" loading="lazy"><figcaption>${esc(it.frame)} ${esc(st.name.toLowerCase())}</figcaption></figure>`;
+ if(mt)h+=`<figure><img src="mount-${slug(fr?m:P_MOUNTS[0][0])}.webp" alt="${esc(fr?m:P_MOUNTS[0][0])} mount board" loading="lazy"><figcaption>${esc(fr?m:P_MOUNTS[0][0])} mount</figcaption></figure>`;
+ return `<div class="pclose"><p class="kick">Up close</p><div>${h}</div></div>`}
 function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,fw=land?lo:sh,fh=land?sh:lo,m=P_FINISH[it.finish]==='Print only'?1:isFramed(it)&&it.fit==='border'?2:P_MOUNT_CM[j],aw=fw-2*m,ah=fh-2*m,pw=Math.min(aw,ah*it.ratio);return{fw,fh,pw:half(pw),ph:half(pw/it.ratio)}}
 
 const paperOK=(p,it)=>!isFramed(it)||p.framed==='all'||p.framed.includes(PSET.country);
@@ -2774,7 +2782,7 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
   ${fr?`<label>Colour<select data-k="frame">${coloursOf(it).map(c=>`<option${c===it.frame?' selected':''}>${c}</option>`).join('')}</select></label>`:''}
   ${fr&&it.fit!=='border'?`<label>Mount<select data-k="mount">${P_MOUNTS.map((x,j)=>`<option value="${j}"${j===(it.mount|0)?' selected':''}>${x[0]}</option>`).join('')}</select></label>`:''}
   ${fr?`<label>Glass<select data-k="glaze">${P_GLAZE.map((x,j)=>`<option value="${j}"${j===(it.glaze|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
-  <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>
+  <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>${closeUp(it)}
   <p class="ppaper">${fr?esc(styleOf(it).about)+' ':''}${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
   ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it leaves a lot of white in a standard frame.${it.fit!=='border'?' A white border printed on makes the picture bigger.':''} Or go back and pick a ratio like 3:2 or 4:5 so it fills the frame: the print comes out of the Print shop while you change it.</p><div class="row">${it.fit!=='border'?`<button type="button" class="ghost" data-fitb="${i}">Use a white border</button>`:''}${canEd?`<button type="button" class="ghost" data-golay="${i}">${it.src&&it.src.type==='B'?'Back to Border':'Back to Layout'}</button>`:''}</div></div>`:''}
   <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
