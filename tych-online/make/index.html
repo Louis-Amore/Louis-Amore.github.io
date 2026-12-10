@@ -382,6 +382,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .tcard .skip{margin-left:auto;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:8px 0;cursor:pointer}
 #guideBtn{display:inline-flex;align-items:center;gap:8px;min-height:32px;height:32px;padding:0 10px;font-size:13px;border-color:transparent;background:none;white-space:nowrap}
 #guideBtn:hover{border-color:var(--line)}
+#lOv.gshow .cell:first-child .add{opacity:1}
 .gsw{position:relative;width:28px;height:16px;border-radius:9px;background:var(--line);transition:background .15s}.gsw i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
 #guideBtn[aria-pressed=true] .gsw{background:var(--acc)}#guideBtn[aria-pressed=true] .gsw i{left:14px}
 .tcard .toff{display:block;margin:10px 0 0;padding:0;border:0;background:none;font-size:12px;color:var(--mute);text-decoration:underline;cursor:pointer}
@@ -537,10 +538,10 @@ body.paid .pdl{display:none!important}
   <div class="board" id="lBoard" hidden>
    <canvas id="lCv"></canvas>
    <div class="ov" id="lOv"></div>
-   <button class="oadd t" data-s="t" aria-label="Add a row on top"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Row on top</button>
-   <button class="oadd b" data-s="b" aria-label="Add a row at the bottom"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Row at bottom</button>
-   <button class="oadd l" data-s="l" aria-label="Add a column on the left"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Column left</button>
-   <button class="oadd r" data-s="r" aria-label="Add a column on the right"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Column right</button>
+   <button class="oadd t" data-s="t" aria-label="Add a row on top"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New row across the top</button>
+   <button class="oadd b" data-s="b" aria-label="Add a row at the bottom"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New row across the bottom</button>
+   <button class="oadd l" data-s="l" aria-label="Add a column on the left"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New column on the left</button>
+   <button class="oadd r" data-s="r" aria-label="Add a column on the right"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New column on the right</button>
   </div>
   <div class="banner" id="lBanner" hidden></div>
   <div class="ibar" id="lIbar" hidden></div>
@@ -1307,7 +1308,7 @@ function info(){const dp=lDpi(),cm=v=>(v/dp*2.54).toFixed(1),inch=v=>(v/dp).toFi
  if(L.print&&G&&!G.bad){$('#lInfo').innerHTML=`<b style="color:var(--ink);font-weight:500">${paperName(L.paper,L.land,L.pcw,L.pch)}</b> \u00b7 ${cm(G.W)} \u00d7 ${cm(G.H)} cm<br>${G.W.toLocaleString()} \u00d7 ${G.H.toLocaleString()} px at ${dp} dpi (saved in the file)`;return}
  $('#lInfo').innerHTML=G.bad?'<span style="color:var(--acc2)">The border and gap are too big for this width.</span>':`${G.W.toLocaleString()} × ${G.H.toLocaleString()} px<br>At ${dp} dpi: ${cm(G.W)} × ${cm(G.H)} cm (${inch(G.W)} × ${inch(G.H)} in)${L.bunit!=='px'?(b=>`<br>Border: ${b.t} / ${b.r} / ${b.b} / ${b.l} px (top / right / bottom / left)`)(bpx(G.W)):''}`}
 function overlay(){const ov=$('#lOv'),auto=L.ratio==='auto';ov.className='ov '+(auto?'auto':'fixed');
- const tip=(s)=>({t:'Add a photo above',b:'Add a photo below',l:'Add a photo to the left',r:'Add a photo to the right'})[s];
+ const tip=(s)=>({t:'Add a photo above this one',b:'Add a photo below this one',l:'Add a photo left of this one',r:'Add a photo right of this one'})[s];
  ov.innerHTML=G.cells.map((c,i)=>`<div class="cell${swapFrom===c.n||selN===c.n?' sel':''}" data-i="${i}" style="left:${c.ox*sc}px;top:${c.oy*sc}px;width:${c.ow*sc}px;height:${c.oh*sc}px">`+
   (c.ow*sc>=190&&c.oh*sc>=110?`<div class="tools"><button data-a="swap" title="Swap with another photo" aria-label="Swap">${IC.swap}</button><button data-a="rep" title="Replace photo" aria-label="Replace">${IC.rep}</button><button data-a="del" title="Remove photo" aria-label="Remove">${IC.del}</button></div>`:'')+
   (c.ow*sc>=70&&c.oh*sc>=60?['t','r','b','l'].map(s=>`<button class="add ${s}" data-a="add" data-s="${s}" title="${tip(s)}" aria-label="${tip(s)}">${IC.plus}</button>`).join(''):'')+`</div>`).join('')+
@@ -2950,6 +2951,8 @@ shopSave();
   layout:[
    {el:()=>$('#lAdd'),t:'Add more photos here, or drop them straight onto the layout.'},
    {el:()=>$('#lCv'),t:'Drop a photo on the edge of another to put it beside, above or below it. Drop it in the middle to swap. Drag one photo onto another to switch them.'},
+   {el:()=>$('#mL .oadd.t'),t:'The + bars round the outside add a whole new row or column, right across the layout.'},
+   {el:()=>$('#lOv .cell .add.t'),show:1,t:'The + inside a photo is different: it adds a photo just above, below or beside that one photo, sharing its space.'},
    {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Rearrange them all at once: Mix, Row, Column or Grid.'},
    {el:()=>sec('#lPanel','Ratio'),t:'Pick the shape. Auto keeps every photo whole; the others crop to fit.'},
    {el:()=>$('#eLook')||$('#lLooks'),t:'Borders: start from a look, then fine-tune it below.'},
@@ -2996,13 +2999,13 @@ shopSave();
   const mx=(ax+bx)/2+(side==='l'?0:30),my=(ay+by)/2-(side==='l'?36:0),ang=Math.atan2(by-my,bx-mx),hl=11;
   const head=`M${pt(bx-hl*Math.cos(ang-0.45),by-hl*Math.sin(ang-0.45))} L${pt(bx,by)} L${pt(bx-hl*Math.cos(ang+0.45),by-hl*Math.sin(ang+0.45))}`;
   box.querySelector('svg').innerHTML=`<path class="ring" d="${r1}"/><path class="ring" d="${r2}" opacity=".45"/><path class="arrow" d="M${pt(ax,ay)} Q${pt(mx,my)} ${pt(bx,by)}"/><path class="arrow" d="${head}"/>`}
- function show(){const st=STEPS[i],el=st&&st.el();if(!vis(el)){next(1);return}
+ function show(){const st=STEPS[i],el=st&&st.el();const ov=$('#lOv');if(ov)ov.classList.toggle('gshow',!!(st&&st.show));if(!vis(el)){next(1);return}
   const sc=el.closest('.panel');if(sc){const er=el.getBoundingClientRect(),pr=sc.getBoundingClientRect();if(er.top<pr.top+20||er.bottom>pr.bottom-20)sc.scrollTop+=er.top-pr.top-pr.height/3}
   if(el.getBoundingClientRect().bottom>innerHeight||el.getBoundingClientRect().top<0)el.scrollIntoView({block:'center'});
   requestAnimationFrame(draw)}
  function next(d){i+=d;if(i<0)i=0;if(i>=STEPS.length)return end(true);show()}
  /* finished or skipped: that page is done until the Guide is turned off and on again */
- function end(done){if(box){box.remove();box=null}removeEventListener('resize',draw);removeEventListener('scroll',draw,true);if(done&&page)mark(page)}
+ function end(done){const ov=$('#lOv');if(ov)ov.classList.remove('gshow');if(box){box.remove();box=null}removeEventListener('resize',draw);removeEventListener('scroll',draw,true);if(done&&page)mark(page)}
  const KEY='tychweb.guide',get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
  const isOn=()=>get(KEY)!=='off',doneSet=()=>{try{return JSON.parse(get(KEY+'.done')||'[]')}catch(e){return[]}},mark=p=>{const d=doneSet();if(!d.includes(p)){d.push(p);put(KEY+'.done',JSON.stringify(d))}};
  function start(p){end();page=p;STEPS=ALL[p].filter(st=>vis(st.el()));if(!STEPS.length)return;i=0;box=document.createElement('div');box.className='tour';
