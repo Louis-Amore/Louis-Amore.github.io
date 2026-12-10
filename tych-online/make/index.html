@@ -420,8 +420,9 @@ body.starting .modes button[aria-selected=true]{color:var(--mute);font-weight:40
 .fa-in{position:relative;display:grid;place-items:center;background:#fbfaf6;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 2px 4px rgba(0,0,0,.25),inset 2px 0 3px rgba(0,0,0,.08);overflow:hidden}
 .fa.box .fa-in{box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 7px 12px rgba(0,0,0,.3),inset 5px 0 9px rgba(0,0,0,.14),inset -3px 0 6px rgba(0,0,0,.08)}
 .fa.metal{background-image:linear-gradient(135deg,rgba(255,255,255,.45),rgba(255,255,255,0) 30%,rgba(0,0,0,.12) 55%,rgba(255,255,255,.3) 80%,rgba(0,0,0,.1))}
-.fa-in img{display:block;box-shadow:0 0 0 2px var(--bev,#f3efe4),0 0 0 3px rgba(0,0,0,.09),inset 0 0 0 1px rgba(0,0,0,.1)}
-.fa-in.bord img{box-shadow:none}
+.fa-in img,.pa .fsh img{display:block}
+.fsh{display:grid;place-items:center;background:#fdfdfb;box-shadow:0 0 0 2px var(--bev,#f3efe4),0 0 0 3px rgba(0,0,0,.09)}
+.fa-in.bord .fsh,.pa:not(.mt) .fsh{box-shadow:none}
 .fa-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(122deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 24%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12) 100%)}
 .fa.ag .fa-in::after{background:linear-gradient(122deg,rgba(255,255,255,.06),rgba(255,255,255,0) 35%)}
 .room{position:relative;width:100%;overflow:hidden;border-radius:var(--r);background:#e9e7e3 center/cover no-repeat;cursor:zoom-in;box-shadow:0 10px 30px rgba(20,20,20,.12)}
@@ -2657,9 +2658,11 @@ const unitAt=(it,j)=>P_PRICE[it.finish][j]+paperOf(it).add[j]+(it.finish===2?sty
 let SHOP=[];try{SHOP=JSON.parse(sessionStorage.getItem('tychweb.shop')||'[]')}catch(e){SHOP=[]}
 function shopSave(){try{sessionStorage.setItem('tychweb.shop',JSON.stringify(SHOP))}catch(e){}const n=SHOP.reduce((a,it)=>a+it.qty,0),c=$('#pCount');c.hidden=!n;c.textContent=n}
 function dims(it,l){const a=it.ratio,s=Math.round(a>=1?l/a:l*a);return a>=1?[l,s]:[s,l]}
-/* Framed prints use standard frame sizes. The layout keeps its shape and sits in a white mount whose window is cut to fit it,
-   with P_MOUNT_CM of mount each side (3 cm on A4 up to 8 cm on the biggest). Check these sizes against the print partner's frame list. */
-const P_FRAMES=P_STD,P_MOUNT_CM=[3,4,4,5,5,6,6,8,8];
+/* How Prodigi builds it (Etleva, Dec 2026): you order a print at a standard size; prints are never trimmed, so the picture sits on the
+   sheet with white paper round it where its shape doesn't match. A mount is a fixed-width border round the whole print (its window is
+   the print size): 2 in (5 cm) for prints 12x16 in and up, 1.5 in (3.8 cm) up to 11x15 in, 1 in (2.5 cm) up to 10x10 in.
+   The frame then holds print + mount; with "White border" there is no mount and the frame is the print size. */
+const P_FRAMES=P_STD,mountCm=long=>long>=40?5:long>=26?3.8:2.5;
 const half=v=>Math.round(v*2)/2;
 /* fit 'border': Tych prints a white border on the paper so the print fills the frame; only 2 cm is kept clear for the frame's edge */
 const isFramed=it=>P_FINISH[it.finish]==='Framed';
@@ -2670,7 +2673,9 @@ function closeUp(it){const fr=isFramed(it),mt=fr?it.fit!=='border':P_FINISH[it.f
  if(fr)h+=`<figure><img src="frame-${st.id}-${slug(it.frame)}.webp" alt="Corner of a ${esc(it.frame.toLowerCase())} ${esc(st.name.toLowerCase())}" loading="lazy"><figcaption>${esc(it.frame)} ${esc(st.name.toLowerCase())}</figcaption></figure>`;
  if(mt)h+=`<figure><img src="mount-${slug(fr?m:P_MOUNTS[0][0])}.webp" alt="${esc(fr?m:P_MOUNTS[0][0])} mount board" loading="lazy"><figcaption>${esc(fr?m:P_MOUNTS[0][0])} mount</figcaption></figure>`;
  return `<div class="pclose"><p class="kick">Up close</p><div>${h}</div></div>`}
-function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,fw=land?lo:sh,fh=land?sh:lo,m=P_FINISH[it.finish]==='Print only'?1:isFramed(it)&&it.fit==='border'?2:P_MOUNT_CM[j],aw=fw-2*m,ah=fh-2*m,pw=Math.min(aw,ah*it.ratio);return{fw,fh,pw:half(pw),ph:half(pw/it.ratio)}}
+function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,sw=land?lo:sh,shh=land?sh:lo,fin=P_FINISH[it.finish],
+ mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),b=mt?mountCm(lo):0,e=fin==='Print only'?1:mt?0:2,aw=sw-2*e,ah=shh-2*e,pw=Math.min(aw,ah*it.ratio);
+ return{fw:half(sw+2*b),fh:half(shh+2*b),sw,sh:shh,b,pw:half(pw),ph:half(pw/it.ratio)}}
 
 const paperOK=(p,it)=>!isFramed(it)||p.framed==='all'||p.framed.includes(PSET.country);
 /* after the country or finish changes, a paper that can't be made any more goes back to the standard paper */
@@ -2679,7 +2684,9 @@ const coloursOf=it=>styleOf(it).colours.filter(c=>PSET.country==='GB'||!styleOf(
 function fixFrames(){let n=0;SHOP.forEach(it=>{if(it.frame==='Oak')it.frame='Natural';if(!P_FRAME[it.frame])it.frame='Black';if(!coloursOf(it).includes(it.frame)){it.frame='Black';n++}});if(n)toast('Brown box frames are made in the UK only, so that frame is now black.')}
 /* draws a frame: f from frameFit (glass size fw × fh, picture pw), width in px or '' for the full width */
 function frameArt(it,f,w){const st=styleOf(it),face=st.face,ow=f.fw+2*face,oh=f.fh+2*face,c=it.frame,wood=P_WOOD.includes(c),mt=P_MOUNTS[it.mount|0]||P_MOUNTS[0],bord=it.fit==='border';
- return `<div class="fa ${st.id}${wood?' wood':''}${(it.glaze|0)?' ag':''}${P_METAL.includes(c)?' metal':''}" style="--fc:${P_FRAME[c]||'#1d1d1c'};padding:${(face/ow*100).toFixed(2)}%;aspect-ratio:${ow}/${oh};${w?`width:${w}px`:''}"><div class="fa-in${bord?' bord':''}" style="aspect-ratio:${f.fw}/${f.fh};${bord?'':`background:${mt[1]};--bev:${mt[2]}`}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.fw*100).toFixed(1)}%"></div></div>`}
+ return `<div class="fa ${st.id}${wood?' wood':''}${(it.glaze|0)?' ag':''}${P_METAL.includes(c)?' metal':''}" style="--fc:${P_FRAME[c]||'#1d1d1c'};padding:${(face/ow*100).toFixed(2)}%;aspect-ratio:${ow}/${oh};${w?`width:${w}px`:''}"><div class="fa-in${bord?' bord':''}" style="aspect-ratio:${f.fw}/${f.fh};${bord?'':`background:${mt[1]};--bev:${mt[2]}`}">${sheetArt(it,f)}</div></div>`}
+/* the print sheet (white paper) inside the mount or frame, with the picture centred on it */
+function sheetArt(it,f){return `<div class="fsh" style="width:${(f.sw/f.fw*100).toFixed(2)}%;aspect-ratio:${f.sw}/${f.sh}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.sw*100).toFixed(2)}%;height:auto;aspect-ratio:${f.pw}/${f.ph};object-fit:cover"></div>`}
 /* The rooms: Tych's own shelf scene, rendered in Blender from web/scene-shelf.py (no outside photo, so no licence to keep).
    Prints stand on the shelf, leaning on the wall (lean): their bottom edge sits at base, centred at cx; pxcm is pixels per cm at the wall.
    Renders by web/scene-shelf.py (wide: spacing 1, camera -2.6; near: spacing 0.62, camera -1.65). zoom: the view moves in on the print so it fills about fw of the width or fh of the
@@ -2704,7 +2711,7 @@ try{caches.delete('tych-rooms-7');caches.delete('tych-rooms-6');caches.delete('t
 const P_MOUNTED_BORDER=5;
 function pieceOf(it){const f=frameFit(it,it.size);if(isFramed(it)){const face=styleOf(it).face;return{ow:f.fw+2*face,oh:f.fh+2*face,html:frameArt(it,f,''),f}}
  const mt=it.finish===1;
- return{ow:f.fw,oh:f.fh,f,html:`<div class="pa${mt?' mt':''}" style="aspect-ratio:${f.fw}/${f.fh};display:grid;place-items:center"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.fw*100).toFixed(2)}%;height:auto;aspect-ratio:${f.pw}/${f.ph};object-fit:cover"></div>`}}
+ return{ow:f.fw,oh:f.fh,f,html:`<div class="pa${mt?' mt':''}" style="aspect-ratio:${f.fw}/${f.fh};display:grid;place-items:center;${mt?`background:${P_MOUNTS[0][1]};--bev:${P_MOUNTS[0][2]}`:'background:none'}">${sheetArt(it,f)}</div>`}}
 /* set when a piece is too big for the scene and is drawn smaller than life */
 let ROOM_SMALLER=false;
 function roomScene(it,V){ROOM_SMALLER=false;const pc=(v,t)=>(v/t*100).toFixed(3)+'%',P=pieceOf(it);let px,x,y;
@@ -2718,7 +2725,7 @@ function roomScene(it,V){ROOM_SMALLER=false;const pc=(v,t)=>(v/t*100).toFixed(3)
  return `<div class="room" data-room="${R.id}" data-z="${z.toFixed(2)}" style="--ar:${(R.w/R.h).toFixed(3)};aspect-ratio:${R.w}/${R.h};background-image:url(${R.ph})"><div class="room-in" style="transform:scale(${z.toFixed(4)}) translate(${(-vl/R.w*100).toFixed(3)}%,${(-vt/R.h*100).toFixed(3)}%)"><img class="room-bg" src="${u}" alt="" draggable="false"><div class="room-fr${R.lean?' lean':''}" style="left:${pc(x,R.w)};top:${pc(y,R.h)};width:${pc(w,R.w)}">${P.html}<div class="room-lt" style="background-image:url(${u});background-size:${(R.w/w*100).toFixed(2)}% auto;background-position:${pc(x,R.w-w)} ${pc(y,R.h-h)}"></div></div></div></div>`}
 let SEL=null;
 const selIdx=()=>{let i=SHOP.findIndex(x=>x.id===SEL);if(i<0&&SHOP.length){i=0;SEL=SHOP[0].id}return i};
-function pieceText(it){const P=pieceOf(it);const a=P_STD[Math.min(it.size,P_STD.length-1)][2],an=a?` (${a})`:'';return isFramed(it)?`${P.f.fw} × ${P.f.fh} cm${an} ${it.frame.toLowerCase()} ${styleOf(it).name.toLowerCase()}`:`${P.f.fw} × ${P.f.fh} cm${an} ${P_FINISH[it.finish].toLowerCase()==='mounted'?'mounted print':'print'}`}
+function pieceText(it){const P=pieceOf(it);const a=P_STD[Math.min(it.size,P_STD.length-1)][2],an=a?` (${a})`:'';return isFramed(it)?`${P.f.sw} × ${P.f.sh} cm${an} print, ${P.f.b?'mounted, ':''}${it.frame.toLowerCase()} ${styleOf(it).name.toLowerCase()} about ${P.f.fw} × ${P.f.fh} cm`:`${P.f.sw} × ${P.f.sh} cm${an} ${P_FINISH[it.finish].toLowerCase()==='mounted'?'mounted print':'print'}`}
 function stageRender(){const st=$('#pStage'),i=selIdx();st.hidden=i<0;if(i<0)return;const it=SHOP[i],R=P_ROOMS[ROOM_I];
  $('#pScene').innerHTML=roomScene(it,R);
  $$('#pRoomSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.room===ROOM_I));
@@ -2729,7 +2736,8 @@ function fixPapers(){let n=0,why='';SHOP.forEach(it=>{const p=paperOf(it);if(!pa
 /* how much of the frame the picture fills: below about half, the shape suits the frame badly */
 const fillOf=f=>(f.pw*f.ph)/(f.fw*f.fh);
 const mmOf=v=>Math.round(v*10);
-function sizeText(it,j,mm){const f=frameFit(it,j),a=P_STD[j][2];return `${f.fw} × ${f.fh} cm`+(a?` (${a})`:'')+(mm?` · ${mmOf(f.fw)} × ${mmOf(f.fh)} mm`:isFramed(it)?' frame':'')}
+function sizeText(it,j,mm){const f=frameFit(it,j),a=P_STD[j][2];return `${f.sw} × ${f.sh} cm`+(a?` (${a})`:'')+(mm?` · ${mmOf(f.sw)} × ${mmOf(f.sh)} mm`:' print')}
+const mountText=(it,f)=>`${String(f.b).replace('.0','')} cm ${((isFramed(it)?P_MOUNTS[it.mount|0]:P_MOUNTS[0])||P_MOUNTS[0])[0].toLowerCase()} mount`;
 function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=document.createElement('canvas');t.width=Math.max(1,Math.round(cv.width*k));t.height=Math.max(1,Math.round(cv.height*k));
  const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.82)}
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
@@ -2774,7 +2782,7 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
   const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout',canEd=editable(it);
   return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<p class="ponwall">On the wall</p>${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
-  <div class="pf"><label>${fr?'Frame size':'Size'}<select data-k="size">${P_SIZES.map((l,j)=>{if(j>maxSize(it))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
+  <div class="pf"><label>Print size<select data-k="size">${P_SIZES.map((l,j)=>{if(j>maxSize(it))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
   <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(p.add[it.size])}</option>`:''}).join('')}</select></label>
   ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>Mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
@@ -2784,9 +2792,9 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
   ${fr?`<label>Glass<select data-k="glaze">${P_GLAZE.map((x,j)=>`<option value="${j}"${j===(it.glaze|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>${closeUp(it)}
   <p class="ppaper">${fr?esc(styleOf(it).about)+' ':''}${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
-  ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it leaves a lot of white in a standard frame.${it.fit!=='border'?' A white border printed on makes the picture bigger.':''} Or go back and pick a ratio like 3:2 or 4:5 so it fills the frame: the print comes out of the Print shop while you change it.</p><div class="row">${it.fit!=='border'?`<button type="button" class="ghost" data-fitb="${i}">Use a white border</button>`:''}${canEd?`<button type="button" class="ghost" data-golay="${i}">${it.src&&it.src.type==='B'?'Back to Border':'Back to Layout'}</button>`:''}</div></div>`:''}
+  ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it sits on a standard print with white paper above and below (or either side). To fill the print, go back and pick a ratio like 3:2 or 4:5: the print comes out of the Print shop while you change it.</p><div class="row">${canEd?`<button type="button" class="ghost" data-golay="${i}">${it.src&&it.src.type==='B'?'Back to Border':'Back to Layout'}</button>`:''}</div></div>`:''}
   <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
-  <div class="prow"><span>${fr?`Frame ${sizeText(it,it.size,true)}, picture ${f.pw} × ${f.ph} cm ${it.fit==='border'?'with a white border printed round it':`in a${(it.mount|0)===1?'n':''} ${(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase()} mount cut to fit`}` :`${P_FINISH[it.finish]==='Mounted'?'Mount':'Paper'} ${sizeText(it,it.size,true)}, picture ${f.pw} × ${f.ph} cm${P_FINISH[it.finish]==='Mounted'?` in a ${(P_MOUNTS[0])[0].toLowerCase()} mount cut to fit`:' with a white edge'}`} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
+  <div class="prow"><span>${`Print ${sizeText(it,it.size,true)}, picture ${f.pw} × ${f.ph} cm`}${f.b?`, in a ${mountText(it,f)}`:fr?', white border printed on':', white paper edge'}${fr?`, framed about ${f.fw} × ${f.fh} cm`:f.b?`, ${f.fw} × ${f.fh} cm with the mount`:''} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
  const n=SHOP.reduce((a,it)=>a+it.qty,0);
  const sub=SHOP.reduce((a,it)=>a+unit(it)*it.qty,0),C=pCountry(),z=P_ZONES.find(x=>x[0]===C[2])||P_ZONES[0],post=SHOP.length?(SHOP.some(it=>it.finish===2)?z[3]:z[2]):0;
  const cd=P_CODES[PSET.code],disc=cd?Math.round(sub*cd.pct)/100:0;
