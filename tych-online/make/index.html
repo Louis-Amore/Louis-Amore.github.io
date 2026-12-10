@@ -580,6 +580,7 @@ body.paid .pdl{display:none!important}
    <label class="f" style="margin-top:14px">Corners<input type="range" min="0" max="200" data-k="radius"><input type="number" min="0" max="2000" data-k="radius"></label>
    <p class="hint" style="margin:12px 0 6px">Border colour</p>
    <div class="colors" data-colors="L"></div>
+   <p class="hint" style="margin-top:8px">Colours print slightly softer on matte paper than on screen.</p>
   </section>
   <section>
    <h3>Saved settings</h3>
@@ -705,6 +706,7 @@ body.paid .pdl{display:none!important}
   <section>
    <h3>Colour</h3>
    <div class="colors" data-colors="B"></div>
+   <p class="hint" style="margin-top:8px">Colours print slightly softer on matte paper than on screen.</p>
   </section>
   <section>
    <h3>Captions</h3>
@@ -2690,7 +2692,7 @@ function fixFrames(){let n=0;SHOP.forEach(it=>{if(it.frame==='Oak')it.frame='Nat
 function frameArt(it,f,w){const st=styleOf(it),face=st.face,ow=f.fw+2*face,oh=f.fh+2*face,c=it.frame,wood=P_WOOD.includes(c),mt=P_MOUNTS[it.mount|0]||P_MOUNTS[0],bord=it.fit==='border';
  return `<div class="fa ${st.id}${wood?' wood':''}${(it.glaze|0)?' ag':''}${P_METAL.includes(c)?' metal':''}" style="--fc:${P_FRAME[c]||'#1d1d1c'};padding:${(face/ow*100).toFixed(2)}%;aspect-ratio:${ow}/${oh};${w?`width:${w}px`:''}"><div class="fa-in${bord?' bord':''}" style="aspect-ratio:${f.fw}/${f.fh};${bord?'':`background:${mt[1]};--bev:${mt[2]}`}">${sheetArt(it,f)}</div></div>`}
 /* the print sheet (white paper) inside the mount or frame, with the picture centred on it */
-function sheetArt(it,f){return `<div class="fsh" style="width:${(f.sw/f.fw*100).toFixed(2)}%;aspect-ratio:${f.sw}/${f.sh}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.sw*100).toFixed(2)}%;height:auto;aspect-ratio:${f.pw}/${f.ph};object-fit:cover"></div>`}
+function sheetArt(it,f){return `<div class="fsh" style="width:${(f.sw/f.fw*100).toFixed(2)}%;aspect-ratio:${f.sw}/${f.sh}${it.bg?`;background:${it.bg}`:''}"><img src="${it.img}" alt="${esc(it.name)}" draggable="false" style="width:${(f.pw/f.sw*100).toFixed(2)}%;height:auto;aspect-ratio:${f.pw}/${f.ph};object-fit:cover"></div>`}
 /* The rooms: Tych's own shelf scene, rendered in Blender from web/scene-shelf.py (no outside photo, so no licence to keep).
    Prints stand on the shelf, leaning on the wall (lean): their bottom edge sits at base, centred at cx; pxcm is pixels per cm at the wall.
    Renders by web/scene-shelf.py (wide: spacing 1, camera -2.6; near: spacing 0.62, camera -1.65). zoom: the view moves in on the print so it fills about fw of the width or fh of the
@@ -2747,7 +2749,12 @@ function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
 const FULL=new Map();
 /* src remembers how each print was made (the layout or border settings), so "Change it" can reopen it */
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
+/* The colour round the picture's edge, when it has an outer border: the print sheet's spare paper is filled with it, so a
+   charcoal border simply grows to the edge of the sheet instead of sitting on a strip of white. White (or no border) leaves bare paper.
+   The print file sent to the lab must be built the same way: sheet filled with bg, picture centred. */
+function edgeColour(src){try{let c=null;if(src&&src.type==='B'){if(B.t||B.r||B.b||B.l)c=B.color}else{const G=geom();if(G){const d=bpx(G.W);if(d.t||d.r||d.b||d.l)c=L.color}}
+ return c&&!/^#?f{3}(f{3})?$/i.test(c)?c:null}catch(e){return null}}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,bg:edgeColour(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
 /* the print file's pixel size, so the Print shop only offers sizes the photos are sharp enough for */
 async function measure(id,full){try{const b=await createImageBitmap(full.blob||full),it=SHOP.find(x=>x.id===id);if(it){it.px=[b.width,b.height];shopSave();if(document.body.dataset.mode==='shop'||$('#pList'))shopRender()}b.close&&b.close()}catch(e){}}
 /* MIN_PPI: below this many pixels per inch of picture a print starts to look soft. Bigger sizes are simply not offered (A4 always is). */
@@ -2798,7 +2805,7 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
   <p class="ppaper">${fr?esc(styleOf(it).about)+' ':''}${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
   ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it sits on a standard print with white paper above and below (or either side). To fill the print, go back and pick a ratio like 3:2 or 4:5: the print comes out of the Print shop while you change it.</p><div class="row">${canEd?`<button type="button" class="ghost" data-golay="${i}">${it.src&&it.src.type==='B'?'Back to Border':'Back to Layout'}</button>`:''}</div></div>`:''}
   <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
-  <div class="prow"><span>${`Print ${sizeText(it,it.size,true)}, picture ${f.pw} × ${f.ph} cm`}${f.b?`, in a ${mountText(it,f)}`:fr?', white border printed on':', white paper edge'}${fr?`, framed about ${f.fw} × ${f.fh} cm`:f.b?`, ${f.fw} × ${f.fh} cm with the mount`:''} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
+  <div class="prow"><span>${`Print ${sizeText(it,it.size,true)}, picture ${f.pw} × ${f.ph} cm`}${it.bg?', border colour to the edge of the paper':''}${f.b?`, in a ${mountText(it,f)}`:it.bg?'':fr?', white border printed on':', white paper edge'}${fr?`, framed about ${f.fw} × ${f.fh} cm`:f.b?`, ${f.fw} × ${f.fh} cm with the mount`:''} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
  const n=SHOP.reduce((a,it)=>a+it.qty,0);
  const sub=SHOP.reduce((a,it)=>a+unit(it)*it.qty,0),C=pCountry(),z=P_ZONES.find(x=>x[0]===C[2])||P_ZONES[0],post=SHOP.length?(SHOP.some(it=>it.finish===2)?z[3]:z[2]):0;
  const cd=P_CODES[PSET.code],disc=cd?Math.round(sub*cd.pct)/100:0;
