@@ -382,6 +382,8 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .tcard .skip{margin-left:auto;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:8px 0;cursor:pointer}
 #guideBtn{display:inline-flex;align-items:center;gap:8px;min-height:32px;height:32px;padding:0 10px;font-size:13px;border-color:transparent;background:none;white-space:nowrap}
 #guideBtn:hover{border-color:var(--line)}
+.lrm{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;min-height:32px;height:32px;padding:0 12px;font-size:13px;gap:6px;color:var(--mute);background:none;border-color:transparent;white-space:nowrap}
+.lrm:hover{color:var(--ink);border-color:var(--line);background:var(--field)}.lrm svg{width:15px;height:15px}
 #lOv.gshow .cell:first-child .add{opacity:1}
 .gsw{position:relative;width:28px;height:16px;border-radius:9px;background:var(--line);transition:background .15s}.gsw i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
 #guideBtn[aria-pressed=true] .gsw{background:var(--acc)}#guideBtn[aria-pressed=true] .gsw i{left:14px}
@@ -3025,6 +3027,11 @@ shopSave();
  tb.onclick=()=>setOn(!isOn());tb.setAttribute('aria-pressed',isOn());tb.title=isOn()?'Guide is on: click to turn it off':'Guide is off: click to turn it on';
  const undoB=$('#undo');if(undoB)undoB.parentElement.insertBefore(tb,undoB);
  window.tourStart=()=>{}}
+
+/* ---------- Remove all photos, right under the layout (the panel's link was easy to miss). Undo brings them back. ---------- */
+{const b=document.createElement('button');b.type='button';b.className='ghost lrm';b.id='lRmAll';
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Remove all photos';
+ b.title='Takes every photo off the layout. Undo brings them back.';b.onclick=()=>$('#lClear').click();$('#lBoard').appendChild(b)}
 
 /* ---------- Print sizes come from the Print shop ----------
    Layout sets the shape only; the paper-size (cm) mode and cm borders are hidden so nobody thinks they set the print size. */
