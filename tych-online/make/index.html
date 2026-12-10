@@ -2677,7 +2677,11 @@ function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],l
  mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),b=mt?mountCm(lo):0,e=fin==='Print only'?1:mt?0:2,aw=sw-2*e,ah=shh-2*e,pw=Math.min(aw,ah*it.ratio);
  return{fw:half(sw+2*b),fh:half(shh+2*b),sw,sh:shh,b,pw:half(pw),ph:half(pw/it.ratio)}}
 
-const paperOK=(p,it)=>!isFramed(it)||p.framed==='all'||p.framed.includes(PSET.country);
+/* Prodigi's unframed mounted print (GLOBAL-MOUNTED-MINI): Enhanced Matte Art only, one snow white window mount, sizes 16x20 in
+   everywhere it ships from (UK, EU, US) and A3 from the UK only (11x14 and 30x30 also exist but aren't in our size list). */
+const isMounted=it=>P_FINISH[it.finish]==='Mounted';
+const sizeOK=(it,j)=>!isMounted(it)||j===3||(j===2&&PSET.country==='GB');
+const paperOK=(p,it)=>isMounted(it)?p.id==='ema':(!isFramed(it)||p.framed==='all'||p.framed.includes(PSET.country));
 /* after the country or finish changes, a paper that can't be made any more goes back to the standard paper */
 const coloursOf=it=>styleOf(it).colours.filter(c=>PSET.country==='GB'||!styleOf(it).ukOnly.includes(c));
 /* old prints and changes of style or country: keep the frame colour only if that style makes it there */
@@ -2776,19 +2780,19 @@ async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
-function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.size=mx;if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black'});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
+function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.size=mx;if(!sizeOK(it,it.size))it.size=3;if(isMounted(it)){it.mount=0;if(!paperOK(P_PAPERS[it.paper|0],it))it.paper=P_PAPERS.findIndex(p=>p.id==='ema')}if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black'});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=frameFit(it,it.size);
   const pic=fr?`<div class="pimg framed" data-pick="${i}" title="Put it on the wall">${frameArt(it,f,'')}</div>`:`<div class="pimg" data-pick="${i}" title="Put it on the wall"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   const edl=it.src&&it.src.type==='B'?'Edit in Border':'Edit in Layout',canEd=editable(it);
   return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<p class="ponwall">On the wall</p>${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
-  <div class="pf"><label>Print size<select data-k="size">${P_SIZES.map((l,j)=>{if(j>maxSize(it))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
+  <div class="pf"><label>Print size<select data-k="size">${P_SIZES.map((l,j)=>{if(!sizeOK(it,j)||(j>maxSize(it)&&!(isMounted(it)&&j===it.size)))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
   <label>Finish<select data-k="finish">${P_FINISH.map((f,j)=>`<option value="${j}"${j===it.finish?' selected':''}>${f}</option>`).join('')}</select></label>
   <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(p.add[it.size])}</option>`:''}).join('')}</select></label>
   ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>Mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
   ${fr?`<label>Frame<select data-k="style">${P_STYLES.map((x,j)=>`<option value="${j}"${j===(it.style|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
   ${fr?`<label>Colour<select data-k="frame">${coloursOf(it).map(c=>`<option${c===it.frame?' selected':''}>${c}</option>`).join('')}</select></label>`:''}
-  ${(fr&&it.fit!=='border')||P_FINISH[it.finish]==='Mounted'?`<label>Mount<select data-k="mount">${P_MOUNTS.map((x,j)=>`<option value="${j}"${j===(it.mount|0)?' selected':''}>${x[0]}</option>`).join('')}</select></label>`:''}
+  ${fr&&it.fit!=='border'?`<label>Mount<select data-k="mount">${P_MOUNTS.map((x,j)=>`<option value="${j}"${j===(it.mount|0)?' selected':''}>${x[0]}</option>`).join('')}</select></label>`:''}
   ${fr?`<label>Glass<select data-k="glaze">${P_GLAZE.map((x,j)=>`<option value="${j}"${j===(it.glaze|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>${closeUp(it)}
   <p class="ppaper">${fr?esc(styleOf(it).about)+' ':''}${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
