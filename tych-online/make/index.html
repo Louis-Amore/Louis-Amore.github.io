@@ -2671,7 +2671,7 @@ const slug=t=>String(t).toLowerCase().replace(/\s+/g,'-');
 function closeUp(it){const fr=isFramed(it),mt=fr?it.fit!=='border':P_FINISH[it.finish]==='Mounted';if(!fr&&!mt)return '';
  const st=styleOf(it),m=(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0];let h='';
  if(fr)h+=`<figure><img src="frame-${st.id}-${slug(it.frame)}.webp" alt="Corner of a ${esc(it.frame.toLowerCase())} ${esc(st.name.toLowerCase())}" loading="lazy"><figcaption>${esc(it.frame)} ${esc(st.name.toLowerCase())}</figcaption></figure>`;
- if(mt)h+=`<figure><img src="mount-${slug(fr?m:P_MOUNTS[0][0])}.webp" alt="${esc(fr?m:P_MOUNTS[0][0])} mount board" loading="lazy"><figcaption>${esc(fr?m:P_MOUNTS[0][0])} mount</figcaption></figure>`;
+ if(mt)h+=`<figure><img src="mount-${slug(m)}.webp" alt="${esc(m)} mount board" loading="lazy"><figcaption>${esc(m)} mount</figcaption></figure>`;
  return `<div class="pclose"><p class="kick">Up close</p><div>${h}</div></div>`}
 function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,sw=land?lo:sh,shh=land?sh:lo,fin=P_FINISH[it.finish],
  mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),b=mt?mountCm(lo):0,e=fin==='Print only'?1:mt?0:2,aw=sw-2*e,ah=shh-2*e,pw=Math.min(aw,ah*it.ratio);
@@ -2711,7 +2711,7 @@ try{caches.delete('tych-rooms-7');caches.delete('tych-rooms-6');caches.delete('t
 const P_MOUNTED_BORDER=5;
 function pieceOf(it){const f=frameFit(it,it.size);if(isFramed(it)){const face=styleOf(it).face;return{ow:f.fw+2*face,oh:f.fh+2*face,html:frameArt(it,f,''),f}}
  const mt=it.finish===1;
- return{ow:f.fw,oh:f.fh,f,html:`<div class="pa${mt?' mt':''}" style="aspect-ratio:${f.fw}/${f.fh};display:grid;place-items:center;${mt?`background:${P_MOUNTS[0][1]};--bev:${P_MOUNTS[0][2]}`:'background:none'}">${sheetArt(it,f)}</div>`}}
+ return{ow:f.fw,oh:f.fh,f,html:`<div class="pa${mt?' mt':''}" style="aspect-ratio:${f.fw}/${f.fh};display:grid;place-items:center;${mt?`background:${(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[1]};--bev:${(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[2]}`:'background:none'}">${sheetArt(it,f)}</div>`}}
 /* set when a piece is too big for the scene and is drawn smaller than life */
 let ROOM_SMALLER=false;
 function roomScene(it,V){ROOM_SMALLER=false;const pc=(v,t)=>(v/t*100).toFixed(3)+'%',P=pieceOf(it);let px,x,y;
@@ -2737,7 +2737,7 @@ function fixPapers(){let n=0,why='';SHOP.forEach(it=>{const p=paperOf(it);if(!pa
 const fillOf=f=>(f.pw*f.ph)/(f.fw*f.fh);
 const mmOf=v=>Math.round(v*10);
 function sizeText(it,j,mm){const f=frameFit(it,j),a=P_STD[j][2];return `${f.sw} × ${f.sh} cm`+(a?` (${a})`:'')+(mm?` · ${mmOf(f.sw)} × ${mmOf(f.sh)} mm`:' print')}
-const mountText=(it,f)=>`${String(f.b).replace('.0','')} cm ${((isFramed(it)?P_MOUNTS[it.mount|0]:P_MOUNTS[0])||P_MOUNTS[0])[0].toLowerCase()} mount`;
+const mountText=(it,f)=>`${String(f.b).replace('.0','')} cm ${(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase()} mount`;
 function thumbOf(cv){const m=600,k=Math.min(1,m/Math.max(cv.width,cv.height)),t=document.createElement('canvas');t.width=Math.max(1,Math.round(cv.width*k));t.height=Math.max(1,Math.round(cv.height*k));
  const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.82)}
 /* full-size files, kept in memory while the tab is open: they go to the lab at checkout, and can be downloaded with an order code */
@@ -2788,7 +2788,7 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
   ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>Mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
   ${fr?`<label>Frame<select data-k="style">${P_STYLES.map((x,j)=>`<option value="${j}"${j===(it.style|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
   ${fr?`<label>Colour<select data-k="frame">${coloursOf(it).map(c=>`<option${c===it.frame?' selected':''}>${c}</option>`).join('')}</select></label>`:''}
-  ${fr&&it.fit!=='border'?`<label>Mount<select data-k="mount">${P_MOUNTS.map((x,j)=>`<option value="${j}"${j===(it.mount|0)?' selected':''}>${x[0]}</option>`).join('')}</select></label>`:''}
+  ${(fr&&it.fit!=='border')||P_FINISH[it.finish]==='Mounted'?`<label>Mount<select data-k="mount">${P_MOUNTS.map((x,j)=>`<option value="${j}"${j===(it.mount|0)?' selected':''}>${x[0]}</option>`).join('')}</select></label>`:''}
   ${fr?`<label>Glass<select data-k="glaze">${P_GLAZE.map((x,j)=>`<option value="${j}"${j===(it.glaze|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>${closeUp(it)}
   <p class="ppaper">${fr?esc(styleOf(it).about)+' ':''}${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
