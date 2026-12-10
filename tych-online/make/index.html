@@ -380,7 +380,11 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .tcard .tb .go{width:auto;flex:1;min-height:42px;font-size:15px}
 .tcard .tb .ghost{min-height:42px}
 .tcard .skip{margin-left:auto;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:8px 0;cursor:pointer}
-#tourBtn{white-space:nowrap}
+#guideBtn{display:inline-flex;align-items:center;gap:8px;min-height:32px;height:32px;padding:0 10px;font-size:13px;border-color:transparent;background:none;white-space:nowrap}
+#guideBtn:hover{border-color:var(--line)}
+.gsw{position:relative;width:28px;height:16px;border-radius:9px;background:var(--line);transition:background .15s}.gsw i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+#guideBtn[aria-pressed=true] .gsw{background:var(--acc)}#guideBtn[aria-pressed=true] .gsw i{left:14px}
+.tcard .toff{display:block;margin:10px 0 0;padding:0;border:0;background:none;font-size:12px;color:var(--mute);text-decoration:underline;cursor:pointer}
 .wkrow .ghost{white-space:nowrap;padding:8px 10px}
 .pcount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--ink);color:#fff;font-size:12px;font-weight:500;vertical-align:1px}
 .shopstage{overflow-y:auto;place-items:start center;padding:48px 32px}
@@ -2403,7 +2407,7 @@ if(SIMPLE_PANEL){(function(){
   tb.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>`;tb.title=t[1]+' (click to change)';tb.setAttribute('aria-label',t[1]);
   try{localStorage.setItem('tych.theme',t[0])}catch(e){}if(say)toast(t[0]==='auto'?'Light or dark now follows your computer.':t[1]+'.')};
  tb.onclick=()=>{const cur=document.documentElement.dataset.theme||'auto',i=TH.findIndex(x=>x[0]===cur);apply(TH[(i+1)%TH.length][0],true)};
- const u=$('#undo');u.parentElement.insertBefore(tb,u);
+ 
  let m='auto';try{m=localStorage.getItem('tych.theme')||'auto'}catch(e){}apply(m,false)}
 $('#undo').onclick=doUndo;$('#redo').onclick=doRedo;
 /* ---------- Saved work: Layout, Border and Carousel ----------
@@ -2524,12 +2528,12 @@ function tourRun(steps,key){tourEnd();let i=0;const box=tourBox=document.createE
  box.addEventListener('keydown',e=>{if(e.key==='Escape')tourEnd()});
  addEventListener('resize',draw);addEventListener('scroll',draw,true);show();setTimeout(()=>tourBox===box&&box.querySelector('.tnext').focus(),50)}
 function tourEnd(){if(tourBox){tourBox._end();tourBox.remove();tourBox=null}}
-function pageTip(m){const t=TIPS[m];if(!t||tourBox||!seenGet('tych.tour')||seenGet('tych.tip.'+m))return;setTimeout(()=>{if(mode===m&&!tourBox)tourRun([t],'tych.tip.'+m)},400)}
+function pageTip(m){return;const t=TIPS[m];if(!t||tourBox||!seenGet('tych.tour')||seenGet('tych.tip.'+m))return;setTimeout(()=>{if(mode===m&&!tourBox)tourRun([t],'tych.tip.'+m)},400)}
 if(false){const tb=document.createElement('button');tb.className='ghost';tb.id='tourBtn';tb.type='button';
  tb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Guide';
  tb.title='Guide: show how Tych works';tb.setAttribute('aria-label','Guide');tb.onclick=()=>{if(mode!=='layout')setMode('layout');tourRun(TOUR,'tych.tour')};
  const u=$('#undo');u.parentElement.insertBefore(tb,u);
- if(!seenGet('tych.tour'))setTimeout(()=>{const lb=$('.licbox');if(!tourBox&&!(lb&&lb.offsetParent)&&!document.querySelector('dialog[open]'))tourRun(TOUR,'tych.tour')},1300)}
+ if(false)setTimeout(()=>{const lb=$('.licbox');if(!tourBox&&!(lb&&lb.offsetParent)&&!document.querySelector('dialog[open]'))tourRun(TOUR,'tych.tour')},1300)}
 
 document.addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
  if((e.ctrlKey||e.metaKey)&&!typing&&(e.key.toLowerCase()==='z'||e.key.toLowerCase()==='y')){e.preventDefault();if(e.key.toLowerCase()==='y'||e.shiftKey)doRedo();else doUndo()}
@@ -2935,23 +2939,47 @@ shopSave();
   let n=0;const chk=setInterval(()=>{if(st.hidden||++n>20)return clearInterval(chk);if(!empty()){close();clearInterval(chk)}},250)}
  else st.hidden=true}
 
-/* ---------- First-visit guide: pencil notes that point at each part ----------
-   Shows once (remembered in this browser); "Guide" in the top bar replays it. */
-{const H=t=>{const h=[...$$('#lPanel h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
- const STEPS=[
-  {el:()=>(!$('#lEmpty').hidden&&$('#lPickBtn'))||$('#lAdd'),t:'Start here. Pick two, three or more photos at once.'},
-  {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Change how they sit: Mix, Row, Column or Grid.'},
-  {el:()=>H('Ratio'),t:'Pick a ratio. Auto keeps every photo whole; the others crop to fit.'},
-  {el:()=>H('Border'),t:'Set the gap, the border and its colour.'},
-  {el:()=>$('#lPanel .wktop'),t:'Finish later? Save work keeps your photos and layout in this browser.'},
-  {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop.'},
-  {el:()=>$('#tabP'),t:'Choose size, frame and delivery here, then check out.'},
-  {el:()=>$('#tabB'),t:'Border puts a frame round single photos, one or a whole set.'}];
- let i=0,box=null;
+/* ---------- Guide: pencil notes that point at each part of the page you're on ----------
+   Turned on and off with the Guide switch in the top bar (on for a first visit). While it's on, each page (Layout, Border,
+   Print shop) walks you through itself once, the first time you're there with something on it. Turning it off and on again
+   replays them. */
+{const sec=(root,t)=>{const h=[...$$(root+' h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
+ const lab=sel=>{const e=$(sel);return e&&(e.closest('label')||e)};
+ const NAMES={layout:'Layout',border:'Border',shop:'Print shop'};
+ const ALL={
+  layout:[
+   {el:()=>$('#lAdd'),t:'Add more photos here, or drop them straight onto the layout.'},
+   {el:()=>$('#lCv'),t:'Drop a photo on the edge of another to put it beside, above or below it. Drop it in the middle to swap. Drag one photo onto another to switch them.'},
+   {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Rearrange them all at once: Mix, Row, Column or Grid.'},
+   {el:()=>sec('#lPanel','Ratio'),t:'Pick the shape. Auto keeps every photo whole; the others crop to fit.'},
+   {el:()=>$('#eLook')||$('#lLooks'),t:'Borders: start from a look, then fine-tune it below.'},
+   {el:()=>lab('#lPanel [data-k=gap]'),t:'Inside border: Gap is the space between the photos.'},
+   {el:()=>$('#lSides'),t:'Outside border: these add space round the whole layout, on every side or just some.'},
+   {el:()=>$('[data-colors=L]'),t:'One colour for both borders. Bright colours print a little softer on matte paper.'},
+   {el:()=>$('#lPanel .wktop'),t:'Finish later? Save work keeps your photos and layout in this browser.'},
+   {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop.'}],
+  border:[
+   {el:()=>$('#bPick2'),t:'Add one photo, a handful, or a whole folder.'},
+   {el:()=>$('#bLookT')||$('#bLooks'),t:'Start from a border look.'},
+   {el:()=>$('#bPlaceSec'),t:'Two ways to add a border. Outside goes round the photo and makes it bigger. Inside lays it over the photo’s edges, so the size stays the same.'},
+   {el:()=>$('#bSides'),t:'Set each side, or link them. % keeps the border looking the same on photos of different sizes.'},
+   {el:()=>$('[data-colors=B]'),t:'Pick the colour. Bright colours print a little softer on matte paper.'},
+   {el:()=>sec('#mB','Film edges'),t:'Extras if you want them: film edges, captions and a watermark.'},
+   {el:()=>$('#bShopOne'),t:'Send this photo, or all of them, to the Print shop.'}],
+  shop:[
+   {el:()=>$('#pStage'),t:'Your print, to scale on a shelf. Switch between Room and Close-up.'},
+   {el:()=>SHOP.length>1&&$('#pList .pimg'),t:'Tap a print to put it on the shelf.'},
+   {el:()=>lab('#pList select[data-k=size]'),t:'Pick the size. Only sizes your photos are sharp enough for are offered.'},
+   {el:()=>lab('#pList select[data-k=finish]'),t:'Print only, mounted, or framed and ready to hang.'},
+   {el:()=>$('#pList .pclose'),t:'See the real frame corner and mount up close.'},
+   {el:()=>$('#pList .pedit'),t:'Want to change it? Edit takes it back to Layout or Border, and out of the shop.'},
+   {el:()=>$('#pGo'),t:'Choose where it’s going, add a code if you have one, then check out.'}]};
+ const vis=e=>e&&e.getClientRects().length>0;
+ let i=0,box=null,page=null,STEPS=[];
  const pt=(x,y)=>`${Math.round(x)} ${Math.round(y)}`;
  function draw(){if(!box)return;const st=STEPS[i],el=st.el();if(!el){next(1);return}
   const R=el.getBoundingClientRect(),W=innerWidth,Hh=innerHeight,card=box.querySelector('.tcard');
-  card.querySelector('.tn').textContent=`${i+1} of ${STEPS.length}`;card.querySelector('p').textContent=st.t;
+  card.querySelector('.tn').textContent=`${NAMES[page]} · ${i+1} of ${STEPS.length}`;card.querySelector('p').textContent=st.t;
   card.querySelector('.tnext').textContent=i===STEPS.length-1?'Done':'Next';card.querySelector('.tback').hidden=!i;
   const cw=card.offsetWidth,ch=card.offsetHeight,pad=10;let x,y,side;
   if(R.left>cw+70){side='l';x=R.left-cw-56;y=Math.min(Math.max(16,R.top+R.height/2-ch/2),Hh-ch-16)}
@@ -2968,22 +2996,32 @@ shopSave();
   const mx=(ax+bx)/2+(side==='l'?0:30),my=(ay+by)/2-(side==='l'?36:0),ang=Math.atan2(by-my,bx-mx),hl=11;
   const head=`M${pt(bx-hl*Math.cos(ang-0.45),by-hl*Math.sin(ang-0.45))} L${pt(bx,by)} L${pt(bx-hl*Math.cos(ang+0.45),by-hl*Math.sin(ang+0.45))}`;
   box.querySelector('svg').innerHTML=`<path class="ring" d="${r1}"/><path class="ring" d="${r2}" opacity=".45"/><path class="arrow" d="M${pt(ax,ay)} Q${pt(mx,my)} ${pt(bx,by)}"/><path class="arrow" d="${head}"/>`}
- function show(){const st=STEPS[i],el=st.el();if(!el){next(1);return}
+ function show(){const st=STEPS[i],el=st&&st.el();if(!vis(el)){next(1);return}
   const sc=el.closest('.panel');if(sc){const er=el.getBoundingClientRect(),pr=sc.getBoundingClientRect();if(er.top<pr.top+20||er.bottom>pr.bottom-20)sc.scrollTop+=er.top-pr.top-pr.height/3}
   if(el.getBoundingClientRect().bottom>innerHeight||el.getBoundingClientRect().top<0)el.scrollIntoView({block:'center'});
   requestAnimationFrame(draw)}
- function next(d){i+=d;if(i>=STEPS.length||i<0)return end();show()}
- function end(){if(box){box.remove();box=null}removeEventListener('resize',draw);removeEventListener('scroll',draw,true);try{localStorage.setItem('tychweb.tour','1')}catch(e){}}
- function start(){if(mode!=='layout')setMode('layout');end();i=0;box=document.createElement('div');box.className='tour';
-  box.innerHTML='<svg aria-hidden="true"></svg><div class="tcard" role="dialog" aria-label="How it works"><span class="tn"></span><p></p><div class="tb"><button type="button" class="ghost tback">Back</button><button type="button" class="go tnext">Next</button><button type="button" class="skip">Skip</button></div></div>';
-  document.body.appendChild(box);box.querySelector('.tnext').onclick=()=>next(1);box.querySelector('.tback').onclick=()=>next(-1);box.querySelector('.skip').onclick=end;
-  box.addEventListener('keydown',e=>{if(e.key==='Escape')end()});
+ function next(d){i+=d;if(i<0)i=0;if(i>=STEPS.length)return end(true);show()}
+ /* finished or skipped: that page is done until the Guide is turned off and on again */
+ function end(done){if(box){box.remove();box=null}removeEventListener('resize',draw);removeEventListener('scroll',draw,true);if(done&&page)mark(page)}
+ const KEY='tychweb.guide',get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+ const isOn=()=>get(KEY)!=='off',doneSet=()=>{try{return JSON.parse(get(KEY+'.done')||'[]')}catch(e){return[]}},mark=p=>{const d=doneSet();if(!d.includes(p)){d.push(p);put(KEY+'.done',JSON.stringify(d))}};
+ function start(p){end();page=p;STEPS=ALL[p].filter(st=>vis(st.el()));if(!STEPS.length)return;i=0;box=document.createElement('div');box.className='tour';
+  box.innerHTML='<svg aria-hidden="true"></svg><div class="tcard" role="dialog" aria-label="Guide"><span class="tn"></span><p></p><div class="tb"><button type="button" class="ghost tback">Back</button><button type="button" class="go tnext">Next</button><button type="button" class="skip">Skip</button></div><button type="button" class="toff">Turn off Guide</button></div>';
+  document.body.appendChild(box);box.querySelector('.tnext').onclick=()=>next(1);box.querySelector('.tback').onclick=()=>next(-1);box.querySelector('.skip').onclick=()=>end(true);box.querySelector('.toff').onclick=()=>setOn(false);
+  box.addEventListener('keydown',e=>{if(e.key==='Escape')end(true)});
   addEventListener('resize',draw);addEventListener('scroll',draw,true);show();setTimeout(()=>box&&box.querySelector('.tnext').focus(),50)}
- const tb=document.createElement('button');tb.className='ghost';tb.id='tourBtn';tb.type='button';
- tb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Guide';tb.title='Show how it works';tb.onclick=start;
+ /* which page's guide fits right now: the page you're on, once it has something on it */
+ const here=()=>document.body.classList.contains('starting')||document.querySelector('dialog[open]')?null:
+  mode==='layout'?(L.root?'layout':null):mode==='border'?(typeof BF!=='undefined'&&BF.length?'border':null):mode==='shop'?(SHOP.length?'shop':null):null;
+ setInterval(()=>{const p=here();if(box&&p!==page)end(false);
+  if(!box&&isOn()&&p&&!doneSet().includes(p))setTimeout(()=>{if(!box&&here()===p&&isOn())start(p)},600)},700);
+ /* the Guide switch in the top bar */
+ const tb=document.createElement('button');tb.id='guideBtn';tb.type='button';tb.className='ghost';
+ tb.innerHTML='Guide<span class="gsw" aria-hidden="true"><i></i></span>';
+ function setOn(on){put(KEY,on?null:'off');put(KEY+'.done',null);tb.setAttribute('aria-pressed',on);tb.title=on?'Guide is on: click to turn it off':'Guide is off: click to turn it on';if(!on)end(false);else{const p=here();if(p)start(p)}}
+ tb.onclick=()=>setOn(!isOn());tb.setAttribute('aria-pressed',isOn());tb.title=isOn()?'Guide is on: click to turn it off':'Guide is off: click to turn it on';
  const undoB=$('#undo');if(undoB)undoB.parentElement.insertBefore(tb,undoB);
- let seen=false;try{seen=localStorage.getItem('tychweb.tour')==='1'}catch(e){}
- window.tourStart=start;if(!seen)setTimeout(()=>{if(document.body.classList.contains('starting'))window.TOUR_WAIT=true;else start()},700)}
+ window.tourStart=()=>{}}
 
 /* ---------- Print sizes come from the Print shop ----------
    Layout sets the shape only; the paper-size (cm) mode and cm borders are hidden so nobody thinks they set the print size. */
