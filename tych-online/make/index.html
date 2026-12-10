@@ -1308,7 +1308,7 @@ function info(){const dp=lDpi(),cm=v=>(v/dp*2.54).toFixed(1),inch=v=>(v/dp).toFi
  if(L.print&&G&&!G.bad){$('#lInfo').innerHTML=`<b style="color:var(--ink);font-weight:500">${paperName(L.paper,L.land,L.pcw,L.pch)}</b> \u00b7 ${cm(G.W)} \u00d7 ${cm(G.H)} cm<br>${G.W.toLocaleString()} \u00d7 ${G.H.toLocaleString()} px at ${dp} dpi (saved in the file)`;return}
  $('#lInfo').innerHTML=G.bad?'<span style="color:var(--acc2)">The border and gap are too big for this width.</span>':`${G.W.toLocaleString()} × ${G.H.toLocaleString()} px<br>At ${dp} dpi: ${cm(G.W)} × ${cm(G.H)} cm (${inch(G.W)} × ${inch(G.H)} in)${L.bunit!=='px'?(b=>`<br>Border: ${b.t} / ${b.r} / ${b.b} / ${b.l} px (top / right / bottom / left)`)(bpx(G.W)):''}`}
 function overlay(){const ov=$('#lOv'),auto=L.ratio==='auto';ov.className='ov '+(auto?'auto':'fixed');
- const tip=(s)=>({t:'Add a photo above this one',b:'Add a photo below this one',l:'Add a photo left of this one',r:'Add a photo right of this one'})[s];
+ const tip=(s)=>({t:'Add a photo above within this space',b:'Add a photo below within this space',l:'Add a photo on the left within this space',r:'Add a photo on the right within this space'})[s];
  ov.innerHTML=G.cells.map((c,i)=>`<div class="cell${swapFrom===c.n||selN===c.n?' sel':''}" data-i="${i}" style="left:${c.ox*sc}px;top:${c.oy*sc}px;width:${c.ow*sc}px;height:${c.oh*sc}px">`+
   (c.ow*sc>=190&&c.oh*sc>=110?`<div class="tools"><button data-a="swap" title="Swap with another photo" aria-label="Swap">${IC.swap}</button><button data-a="rep" title="Replace photo" aria-label="Replace">${IC.rep}</button><button data-a="del" title="Remove photo" aria-label="Remove">${IC.del}</button></div>`:'')+
   (c.ow*sc>=70&&c.oh*sc>=60?['t','r','b','l'].map(s=>`<button class="add ${s}" data-a="add" data-s="${s}" title="${tip(s)}" aria-label="${tip(s)}">${IC.plus}</button>`).join(''):'')+`</div>`).join('')+
@@ -2952,7 +2952,7 @@ shopSave();
    {el:()=>$('#lAdd'),t:'Add more photos here, or drop them straight onto the layout.'},
    {el:()=>$('#lCv'),t:'Drop a photo on the edge of another to put it beside, above or below it. Drop it in the middle to swap. Drag one photo onto another to switch them.'},
    {el:()=>$('#mL .oadd.t'),t:'The + bars round the outside add a photo above, below or beside the whole layout, right across it.'},
-   {el:()=>$('#lOv .cell .add.t'),show:1,t:'The + inside a photo adds a photo just above, below or beside that one photo, sharing its space.'},
+   {el:()=>$('#lOv .cell .add.t'),show:1,t:'The + inside a photo adds a photo above, below or beside it within that photo’s space, so the two share it.'},
    {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Rearrange them all at once: Mix, Row, Column or Grid.'},
    {el:()=>sec('#lPanel','Ratio'),t:'Pick the shape. Auto keeps every photo whole; the others crop to fit.'},
    {el:()=>$('#eLook')||$('#lLooks'),t:'Borders: start from a look, then fine-tune it below.'},
