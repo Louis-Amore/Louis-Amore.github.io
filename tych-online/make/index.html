@@ -3092,6 +3092,98 @@ shopSave();
  const hb=[...$$('#mB .panel h3')].find(x=>x.textContent.trim()==='Output size');if(hb)hb.closest('section').style.display='none';
  if(B.size!=='orig'||(B.rz&&B.rz!=='none')){B.size='orig';B.rz='none';try{syncB();paintB()}catch(e){}}
  if(B.unit==='cm'){const p=document.querySelector('#bUnit [data-unit="%"]');if(p)p.click()}}
+/* ---------- Pick a layout, Pick a look, and Customise (online only) ----------
+   Beginners tap a layout and a look, each shown with their own photos; every other control sits under Customise. */
+setTimeout(()=>{
+ const st=document.createElement('style');st.textContent=`
+.wpick h3{margin:0 0 4px}.wpick .hint{margin:0 0 12px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.wcard{display:grid;gap:6px;justify-items:center;align-content:end;padding:10px 6px 8px;border:1px solid var(--line);border-radius:var(--r);background:#f3f2ef;cursor:pointer;font:inherit;color:var(--ink)}
+.wcard:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+.wcard[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.wcard .wpv{display:grid;place-items:center;width:100%;height:84px}
+.wcard .wpv img{display:block;max-width:92%;max-height:84px;box-shadow:0 2px 6px rgba(20,20,20,.16)}
+.wcard .wpv span{display:block;box-shadow:0 2px 6px rgba(20,20,20,.16)}.wcard .wpv span img{height:58px;width:auto;max-width:96px;object-fit:cover;max-height:none;box-shadow:none}
+.wcard .wn{font-size:13px;line-height:1.2;text-align:center}
+details.cust{border-top:1px solid var(--line);padding-top:4px}
+details.cust>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:500;font-size:15px}
+details.cust>summary::-webkit-details-marker{display:none}
+details.cust>summary::after{content:"+";font-size:20px;line-height:1;color:var(--mute)}details.cust[open]>summary::after{content:"–"}
+details.cust>summary small{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}`;document.head.appendChild(st);
+ const WL={clean:['Clean white',[1,1,1,1],.35,'#ffffff'],gallery:['Gallery',[4,4,10,4],.5,'#ffffff'],photos:['From your photos',[3,3,3,3],.45,''],black:['Black',[3,3,3,3],.45,'#1d1d1c'],none:['No border',[0,0,0,0],.3,'#ffffff']};
+ const WB={clean:['Clean white',[1.2,1.2,1.2,1.2],'#ffffff'],gallery:['Gallery',[5,5,12,5],'#ffffff'],photos:['From your photo',[4,4,4,4],''],black:['Black',[4,4,4,4],'#1d1d1c'],polaroid:['Polaroid',[4,4,18,4],'#ffffff']};
+ const hex=v=>'#'+v.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+ function soft(list){let r=0,g=0,b=0,n=0;const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d',{willReadFrequently:true});
+  for(const[s,sx,sy,sw,sh]of list){try{x.clearRect(0,0,24,24);sw?x.drawImage(s,sx,sy,sw,sh,0,0,24,24):x.drawImage(s,0,0,24,24);const d=x.getImageData(0,0,24,24).data;
+   for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),w=mx-mn+20;r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;n+=w}}catch(e){}}
+  return n?hex([r,g,b].map(v=>v/n*.3+255*.7)):'#f3efe8'}
+ const card=(k,name,pv,on)=>`<button type="button" class="wcard" data-w="${k}" aria-pressed="${on}"><span class="wpv">${pv}</span><span class="wn">${name}</span></button>`;
+ const sec=(id,title,hint)=>{const s=document.createElement('section');s.className='wpick';s.id=id;s.innerHTML=`<h3>${title}</h3><p class="hint">${hint}</p><div class="wgrid"></div>`;return s};
+ function wrapCust(panel,names,extra){if(!panel)return null;const d=document.createElement('details');d.className='cust';d.innerHTML='<summary>Customise<small>size, spacing, colour, caption and more</small></summary>';
+  let o=false;try{o=localStorage.getItem('tychweb.cust')==='1'}catch(e){}d.open=o;d.addEventListener('toggle',()=>{try{localStorage.setItem('tychweb.cust',d.open?'1':'0')}catch(e){}});
+  const secs=[...panel.querySelectorAll(':scope>section')].filter(s=>{const h=s.querySelector(':scope>h3');return h&&names.includes(h.textContent.trim())});
+  const print=[...panel.querySelectorAll(':scope>section')].find(s=>{const h=s.querySelector(':scope>h3');return h&&/Print it|Export/.test(h.textContent)});
+  panel.insertBefore(d,print||null);(extra||[]).forEach(e=>e&&d.appendChild(e));secs.forEach(s=>d.appendChild(s));return d}
+
+ /* ----- Layout ----- */
+ const lp=$('#lPanel');const photosL=[...lp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
+ const sLay=sec('wLay','Pick a layout','Shown with your photos.'),sLook=sec('wLook','Pick a look','Border, spacing and colour in one tap.');
+ lp.insertBefore(sLay,photosL);lp.insertBefore(sLook,photosL);
+ const arrRow=($('#lPanel [data-arr]')||{}).closest?$('#lPanel [data-arr]').closest('.row'):null;
+ wrapCust(lp,['Ratio','Border','Caption','Watermark','Saved settings','Size'],[lp.querySelector(':scope>.wkrow'),arrRow]);
+ const lW=()=>L.print?lPaper()[0]:L.width;
+ const conv=(p,W)=>L.bunit==='%'?p:L.bunit==='cm'?Math.round(p*W/100/lDpi()*2.54*10)/10:Math.round(p*W/100);
+ const lv=()=>leaves(L.root).map(l=>({...mk(l.img),s:l.s,ax:l.ax,ay:l.ay}));
+ const lColour=()=>soft(leaves(L.root).map(l=>IM.get(l.img)).filter(Boolean).map(m=>[m.th]));
+ function cands(n){const big=a=>({t:'r',k:[a[0],{t:'c',k:a.slice(1)}]});
+  if(n===2)return[['side','Side by side',a=>({t:'r',k:a})],['stack','Stacked',a=>({t:'c',k:a})]];
+  if(n===3)return[['across','Three across',a=>({t:'r',k:a})],['big','One big, two small',big],['top','Big on top',a=>({t:'c',k:[a[0],{t:'r',k:a.slice(1)}]})],['stack','Stacked',a=>({t:'c',k:a})]];
+  if(n>=4)return[['grid','A grid',a=>gridTree(a)],['mix','Mixed sizes',a=>mixTree(a)],['big',n===4?'One big, three small':'One big, the rest small',big],['across','In a row',a=>({t:'r',k:a})]];
+  return[]}
+ const defArr=n=>n===2?'side':n===3?'big':'grid';
+ function setLook(k,quiet){const o=WL[k],W=lW();if(!quiet)snap(true);[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.link=o[1].every(x=>x===o[1][0]);L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();L.wlook=k;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()}
+ function setArr(k,quiet){const c=cands(leaves(L.root).length).find(x=>x[0]===k);if(!c)return;if(!quiet)snap(true);L.root=norm(c[2](lv()));L.arr=k==='grid'?'g':k==='mix'?'m':k==='across'||k==='side'?'r':k==='stack'?'c':'w';L.arrShape=shapeOf(L.root);update()}
+ const shot=w=>{if(!G)return '';const cv=renderAt(Math.min(1,w/Math.max(G.W,G.H)),id=>(IM.get(id)||{}).th);return cv.toDataURL('image/jpeg',.82)};
+ let key='',busy=false;
+ function paintRows(){if(busy)return;const n=L.root?leaves(L.root).length:0;sLay.hidden=n<2;sLook.hidden=n<1;if(!n)return;
+  const k=JSON.stringify([shapeOf(L.root),leaves(L.root).map(l=>l.img),L.bt,L.br,L.bb,L.bl,L.gap,L.color,L.ratio]);if(k===key)return;key=k;busy=true;
+  const keep={root:L.root,bt:L.bt,br:L.br,bb:L.bb,bl:L.bl,gap:L.gap,color:L.color,link:L.link};
+  try{const cur=shapeOf(L.root),a=lv();
+   const seen=new Set();sLay.querySelector('.wgrid').innerHTML=cands(n).map(([id,name,f])=>{L.root=norm(f(a));const sh=shapeOf(L.root);if(seen.has(sh)){L.root=keep.root;return ''}seen.add(sh);G=geom();const u=shot(220);L.root=keep.root;return card(id,name,u?`<img src="${u}" alt="">`:'',sh===cur)}).join('');
+   G=geom();const W=lW();
+   sLook.querySelector('.wgrid').innerHTML=Object.entries(WL).map(([id,o])=>{[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();G=geom();const u=shot(220);const on=L.wlook===id&&keep.color===L.color&&keep.bt===L.bt&&keep.bb===L.bb&&keep.gap===L.gap;
+    Object.assign(L,{bt:keep.bt,br:keep.br,bb:keep.bb,bl:keep.bl,gap:keep.gap,color:keep.color});return card(id,o[0],u?`<img src="${u}" alt="">`:'',on)}).join('')}
+  finally{Object.assign(L,keep);G=geom();busy=false}}
+ sLay.onclick=e=>{const b=e.target.closest('.wcard');if(b)setArr(b.dataset.w)};
+ sLook.onclick=e=>{const b=e.target.closest('.wcard');if(b)setLook(b.dataset.w)};
+ let lastN=L.root?leaves(L.root).length:0,tq=0;
+ const _upd=update;update=function(){const r=_upd.apply(this,arguments);if(!busy){const n=L.root?leaves(L.root).length:0;
+   if(lastN===0&&n>0){lastN=n;setTimeout(()=>{if(n>=2)setArr(defArr(n),true);setLook('photos',true);[250,900,1800].forEach(t=>setTimeout(()=>{lp.scrollTop=0},t))},0)}else lastN=n;
+   clearTimeout(tq);tq=setTimeout(paintRows,90)}return r};
+ paintRows();
+
+ /* ----- Border ----- */
+ const bp=$('#mB .panel');if(bp){const photosB=[...bp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
+  const sB=sec('wBLook','Pick a look','Border and colour in one tap.');bp.insertBefore(sB,photosB?photosB.nextSibling:bp.firstChild);
+  wrapCust(bp,['Border','Film edges','Caption','Captions','Watermark','Saved settings','Size','Output size'],[bp.querySelector(':scope>.wkrow')]);
+  const bColour=()=>{const c=$('#bCv');if(!c||!c.width)return '#f3efe8';return soft([[c,c.width*.25,c.height*.25,c.width*.5,c.height*.5]])};
+  let bSrc='',bKey='';
+  function bPaint(){if(!BF.length){sB.hidden=true;return}sB.hidden=false;const c=$('#bCv');if(!c||!c.width)return;
+   const k=[bi,BF.length,B.t,B.r,B.b,B.l,B.color].join();if(k===bKey)return;bKey=k;
+   const f=B.unit==='%'?1:0,ins=f?Math.max(B.t,B.r,B.b,B.l)/100:.06,x0=c.width*ins,y0=c.height*ins*(c.width/c.height);
+   const t=document.createElement('canvas'),w=Math.max(10,c.width-2*x0),h=Math.max(10,c.height-2*Math.min(y0,c.height*.3));t.width=200;t.height=Math.round(200*h/w);
+   t.getContext('2d').drawImage(c,x0,(c.height-h)/2,w,h,0,0,t.width,t.height);bSrc=t.toDataURL('image/jpeg',.82);
+   sB.querySelector('.wgrid').innerHTML=Object.entries(WB).map(([id,o])=>{const col=o[2]||B.wcol||bColour();const [tt,rr,bb,ll]=o[1];
+    const on=B.wlook===id&&B.unit==='%'&&B.t===tt&&B.b===bb&&B.color===(o[2]||B.wcol);
+    return card(id,o[0],`<span style="background:${col};padding:${tt*0.8}% ${rr*0.8}% ${bb*0.8}% ${ll*0.8}%"><img src="${bSrc}" alt=""></span>`,on)}).join('')}
+  function setB(k){const o=WB[k];if(!o[2]&&!B.wcol)B.wcol=bColour();B.unit='%';[B.t,B.r,B.b,B.l]=o[1];B.link=o[1].every(x=>x===o[1][0]);B.color=o[2]||B.wcol;B.wlook=k;try{syncB()}catch(e){}try{syncBc()}catch(e){}return paintB()}
+  sB.onclick=e=>{const b=e.target.closest('.wcard');if(b)setB(b.dataset.w)};
+  let lastB=BF.length,lastBi=bi;const _pb=paintB;
+  paintB=async function(){const was=lastB,wi=lastBi;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
+   if(was===0&&BF.length>0){B.wcol=bColour();await setB('photos');[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
+  bPaint()}
+},0);
+
 }
 </script>
 
