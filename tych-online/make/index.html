@@ -3140,6 +3140,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 #startScr .scard{grid-row:span 5}#startScr .scard .sb{min-height:0;align-self:end}
 .spre{--ph:92px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:420px;margin:4px 0 8px}
 .spre button{display:grid;gap:8px;justify-items:center;align-content:end;padding:14px 8px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 8px rgba(20,20,20,.06);transition:border-color .15s,box-shadow .15s,transform .15s}
+#lEmpty.wle{gap:14px}#lEmpty.wle>[hidden]{display:none}#lEmpty.wle h2.mine{margin:0;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(32px,3.4vw,44px);line-height:1.05;letter-spacing:-.01em}#lEmpty.wle h2.mine i{color:#a9cbe8}
+#lEmpty.wle .wlp{margin:0;font-size:15px;color:var(--ink);max-width:420px;text-align:center}#lEmpty.wle .wlp.small{font-size:14px;color:var(--mute);margin-top:4px}#lEmpty.wle .spre{margin:6px auto}
 .spre button:hover{border-color:var(--ink);box-shadow:0 8px 20px rgba(20,20,20,.12);transform:translateY(-1px)}
 .spre .pv{display:grid;place-items:center;height:96px;width:100%}
 .spre .g{display:grid;gap:3px;box-sizing:border-box;height:var(--ph);background:#fff;padding:2px;box-shadow:0 2px 6px rgba(20,20,20,.18)}
@@ -3163,6 +3165,13 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   put(bc,BP.map(([k,n,c,pd])=>`<button type="button" data-bp="${k}"><span class="pv"><span class="bx" style="background:${c};padding:${pd}${k==='polaroid'?';width:calc(var(--ph) - 17px)':''}">${im('lay-sunset')}</span></span><small>${n}</small></button>`).join(''),'Tap a look, then add one photo or a whole set. More looks inside.');
   {const q=lc&&lc.querySelector(':scope>p:not(.shint)');if(q)q.textContent='Put two or more photos together in one print.'}
   [[lc,'layout'],[bc,'border']].forEach(([c,w])=>{const h=c&&c.querySelector('h2');if(h){h.className='mine';h.innerHTML=`Create my own <i>${w}.</i>`}});
+  /* the empty Layout tab shows the same four layouts as the start page */
+  {const e=$('#lEmpty');if(e){e.classList.add('wle');const h=e.querySelector('h2');[...e.children].forEach(c=>{if(c!==h&&c.id!=='lPickBtn')c.hidden=true});
+   h.className='mine';h.innerHTML='Create my own <i>layout.</i>';
+   const p=document.createElement('p');p.className='wlp';p.textContent='Tap a layout and fill it with your photos.';h.after(p);
+   const d=document.createElement('div');d.className='spre';d.innerHTML=LP.map(([k,n,x])=>`<button type="button" data-lp="${k}"><span class="pv">${x}</span><small>${n}</small></button>`).join('');p.after(d);
+   const q=document.createElement('p');q.className='wlp small';q.textContent='Or just choose photos and Tych will put them together for you.';d.after(q);
+   const btn=$('#lPickBtn');if(btn)q.after(btn)}}
 }
  /* ----- Layout ----- */
  const lp=$('#lPanel');const photosL=[...lp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
