@@ -2917,7 +2917,7 @@ function roomScene(it,V){ROOM_SMALLER=false;const pc=(v,t)=>(v/t*100).toFixed(3)
  document.addEventListener('mouseover',e=>{if(!fine.matches)return;const r=e.target.closest&&e.target.closest('.room');if(r&&!r.classList.contains('mag')){at(r,e);r.classList.add('mag')}});
  document.addEventListener('mousemove',e=>{if(!fine.matches)return;const r=e.target.closest&&e.target.closest('.room.mag');if(r)at(r,e)},{passive:true});
  document.addEventListener('mouseout',e=>{const r=e.target.closest&&e.target.closest('.room');if(r&&!r.contains(e.relatedTarget))r.classList.remove('mag')});
- document.addEventListener('click',e=>{if(fine.matches)return;const r=e.target.closest&&e.target.closest('#fView .room');if(!r)return;e.stopPropagation();if(!r.classList.contains('mag'))at(r,e);r.classList.toggle('mag')},true)}
+ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest(fine.matches?'.room':'#fView .room');if(!r)return;e.stopPropagation();if(!r.classList.contains('mag'))at(r,e);r.classList.toggle('mag')},true)}
 let SEL=null;
 const selIdx=()=>{let i=SHOP.findIndex(x=>x.id===SEL);if(i<0&&SHOP.length){i=0;SEL=SHOP[0].id}return i};
 function pieceText(it){const P=pieceOf(it);const a=P_STD[Math.min(it.size,P_STD.length-1)][2],an=a?` (${a})`:'';return isFramed(it)?`${P.f.sw} × ${P.f.sh} cm${an} print, ${P.f.b?'mounted, ':''}${it.frame.toLowerCase()} ${styleOf(it).name.toLowerCase()} about ${P.f.fw} × ${P.f.fh} cm`:`${P.f.sw} × ${P.f.sh} cm${an} ${P_FINISH[it.finish].toLowerCase()==='mounted'?'mounted print':'print'}`}
@@ -3128,7 +3128,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const card=(k,name,pv,on)=>`<button type="button" class="wcard" data-w="${k}" aria-pressed="${on}"><span class="wpv">${pv}</span><span class="wn">${name}</span></button>`;
  const sec=(id,title,hint)=>{const s=document.createElement('section');s.className='wpick';s.id=id;s.innerHTML=`<h3>${title}</h3><p class="hint">${hint}</p><div class="wgrid"></div>`;return s};
  function wrapCust(panel,names,extra){if(!panel)return null;const d=document.createElement('details');d.className='cust';d.innerHTML='<summary>Customise<small>Ratio, border sizes, colours, caption and more</small></summary>';
-  let o=false;try{o=localStorage.getItem('tychweb.cust')==='1'}catch(e){}d.open=o;d.addEventListener('toggle',()=>{try{localStorage.setItem('tychweb.cust',d.open?'1':'0')}catch(e){}});
+  d.open=false;try{localStorage.removeItem('tychweb.cust')}catch(e){}
   const secs=[...panel.querySelectorAll(':scope>section')].filter(s=>{const h=s.querySelector(':scope>h3');return h&&names.includes(h.textContent.trim())});
   const print=[...panel.querySelectorAll(':scope>section')].find(s=>{const h=s.querySelector(':scope>h3');return h&&/Print it|Export/.test(h.textContent)});
   panel.insertBefore(d,print||null);(extra||[]).forEach(e=>e&&d.appendChild(e));secs.forEach(s=>d.appendChild(s));return d}
