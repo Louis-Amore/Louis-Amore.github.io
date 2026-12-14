@@ -2989,7 +2989,7 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
   <div class="pfins" role="radiogroup" aria-label="Finish">${P_FINISH.map((f,j)=>{const d=unitAt({...it,finish:j,paper:j===it.finish?it.paper:0,style:0,glaze:0},it.size)-unitAt({...it,finish:0,paper:0},it.size);return `<label class="pfin f${j}${j===it.finish?' on':''}" style="--fc:${P_FRAME[it.frame]||'#1d1d1c'}"><input type="radio" name="fin${it.id}" value="${j}" data-k="finish"${j===it.finish?' checked':''}><span class="pfa"><span class="pfp"><img src="${it.img}" alt=""></span></span><span class="pfn">${f}</span><span class="pfc">${j?'+'+gbp(d):gbp(unitAt({...it,finish:0,paper:0},it.size))}</span></label>`}).join('')}</div>
   <div class="pf"><label>Print size<select data-k="size">${P_SIZES.map((l,j)=>{if(!sizeOK(it,j)||(j>maxSize(it)&&!(isMounted(it)&&j===it.size)))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select>${(()=>{if(!(it.px||it.eff))return '';const lay=it.eff&&(!it.px||it.eff<it.px[0]),who=lay?'one of the photos is':'the photo is';if(ppiAt(it,0)<100)return `<small class="psharp warn">This will look soft even at A4: ${who} quite small. Use a larger copy if you have one.</small>`;return maxSize(it)<P_STD.length-1?`<small class="psharp">Bigger sizes are hidden: ${who} too small to print larger and stay sharp.</small>`:''})()}</label>
   <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(p.add[it.size])}</option>`:''}).join('')}</select></label>
-  ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>Mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
+  ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>Mount</option><option value="border"${it.fit==='border'?' selected':''}>Border</option></select></label>`:''}
   ${fr?`<label>Frame<select data-k="style">${P_STYLES.map((x,j)=>`<option value="${j}"${j===(it.style|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
   ${fr?`<label>Colour<select data-k="frame">${coloursOf(it).map(c=>`<option${c===it.frame?' selected':''}>${c}</option>`).join('')}</select></label>`:''}
   ${fr&&it.fit!=='border'?`<label>Mount<select data-k="mount">${P_MOUNTS.map((x,j)=>`<option value="${j}"${j===(it.mount|0)?' selected':''}>${x[0]}</option>`).join('')}</select></label>`:''}
@@ -3026,7 +3026,7 @@ function viewWall(i){const it=SHOP[i];if(!it)return;const R=P_ROOMS[ROOM_I],v=$(
  v.querySelector('.fwall').style.setProperty('--ar',(R.w/R.h).toFixed(3));
  v.querySelector('.fplace').innerHTML=roomScene(it,R);
  const fr=isFramed(it);
- v.querySelector('.fcapt').innerHTML=`<b>${esc(it.kind)}</b>${esc(pieceText(it))}${fr?`, ${it.fit==='border'?'white border':esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}`:''}, ${esc(paperOf(it).short)}. <span class="fscale">${R.fit?'Close-up, not to scale.':'Shown to scale, leaning on a shelf.'} Colours on screen are a guide.</span>`;
+ v.querySelector('.fcapt').innerHTML=`<b>${esc(it.kind)}</b>${esc(pieceText(it))}${fr?`, ${it.fit==='border'?(it.bg?'border':'white border'):esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}`:''}, ${esc(paperOf(it).short)}. <span class="fscale">${R.fit?'Close-up, not to scale.':'Shown to scale, leaning on a shelf.'} Colours on screen are a guide.</span>`;
  v.hidden=false;setTimeout(()=>v.querySelector('.fx').focus(),30)}
 $('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const it=SHOP[+b.dataset.pick];if(it){SEL=it.id;stageRender();$('#pStage').scrollIntoView({behavior:'smooth',block:'nearest'})}}});
 $('#pScene').addEventListener('click',()=>{const i=selIdx();if(i>=0)viewWall(i)});
@@ -3323,7 +3323,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 .lbsw button{width:22px;height:22px;padding:0;border-radius:4px;border:1px solid rgba(0,0,0,.25);box-shadow:0 0 0 1px rgba(255,255,255,.35);cursor:pointer}
 .lbsw button[aria-pressed=true]{outline:2px solid var(--lbo,#1b1b1a);outline-offset:2px}
 .stage.lbdark{--ink:#ecebe8;--mute:#b9b8b4;--line:rgba(255,255,255,.28);--lbo:#ecebe8;color:#ecebe8}
-.stage.lbdark .tb,.stage.lbdark .bpp,.stage.lbdark .bl button{--ink:#1b1b1a;--mute:#6b6b6b}`;document.head.appendChild(st);
+.stage.lbdark .tb,.stage.lbdark .bpp,.stage.lbdark .bl button,.stage.lbdark .ghost,.stage.lbdark kbd,.stage.lbdark .mk,.stage.lbdark .spre button{--ink:#1b1b1a;--mute:#6b6b6b;color:#1b1b1a}
+.stage.lbdark .go{background:#ecebe8;color:#1b1b1a}`;document.head.appendChild(st);
   let cur='cream';try{cur=localStorage.getItem('tychweb.lb')||'cream'}catch(e){}
   const stages=['#lStage','#bStage'].map(s=>$(s)).filter(Boolean);
   const apply=k=>{const o=LB.find(x=>x[0]===k)||LB[0];cur=o[0];stages.forEach(sg=>{sg.style.setProperty('--lb',o[2]);sg.classList.toggle('lbdark',!!o[3]);sg.querySelectorAll('.lbsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===cur))});try{localStorage.setItem('tychweb.lb',cur)}catch(e){}};
