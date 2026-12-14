@@ -3121,30 +3121,31 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   const print=[...panel.querySelectorAll(':scope>section')].find(s=>{const h=s.querySelector(':scope>h3');return h&&/Print it|Export/.test(h.textContent)});
   panel.insertBefore(d,print||null);(extra||[]).forEach(e=>e&&d.appendChild(e));secs.forEach(s=>d.appendChild(s));return d}
 
- const WPREF={lay:null,blook:null};
+ const WPREF={lay:null,blook:null};let TPLSET=false;
  /* ----- Start page: presets on the two cards ----- */
  {const ss=document.createElement('style');ss.textContent=`
 #startScr .scard>svg,#startScr .scard .sx,#startScr .scard .st{display:none}
-.spre{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;width:100%;max-width:380px;margin:4px 0 6px}
-.spre button{display:grid;gap:5px;justify-items:center;align-content:end;padding:8px 4px 6px;border:1px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer;font:inherit;color:var(--ink)}
-.spre button:hover{border-color:var(--ink)}
-.spre .pv{display:grid;place-items:center;height:58px;width:100%}
-.spre .g{display:grid;gap:2px;box-sizing:border-box;max-height:52px;background:#fff;padding:2px;box-shadow:0 2px 6px rgba(20,20,20,.18)}
+.spre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:420px;margin:4px 0 8px}
+.spre.b5{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spre button{display:grid;gap:8px;justify-items:center;align-content:end;padding:14px 8px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 8px rgba(20,20,20,.06);transition:border-color .15s,box-shadow .15s,transform .15s}
+.spre button:hover{border-color:var(--ink);box-shadow:0 8px 20px rgba(20,20,20,.12);transform:translateY(-1px)}
+.spre .pv{display:grid;place-items:center;height:96px;width:100%}
+.spre .g{display:grid;gap:3px;box-sizing:border-box;max-height:92px;background:#fff;padding:2px;box-shadow:0 2px 6px rgba(20,20,20,.18)}
 .spre .g img{width:100%;height:100%;object-fit:cover;display:block;min-height:0;min-width:0}
-.spre .bx{box-sizing:border-box;width:82%}.spre .bx img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
-.spre small{font-size:11.5px;line-height:1.15;text-align:center;color:var(--ink)}
+.spre .bx{box-sizing:border-box;width:78%}.spre .bx img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.spre small{font-size:14px;font-weight:500;line-height:1.2;text-align:center;color:var(--ink)}
 .shint{margin:0;font-size:13px;color:var(--mute)}`;document.head.appendChild(ss);
   const I=n=>`../img/${n}.webp`,im=n=>`<img src="${I(n)}" alt="">`,F=['set-family-beach-run','set-family-shore','set-family-heart'],BI=['set-birds-beeeaters','set-birds-robin','set-birds-roller','set-birds-warbler'];
-  const g=(ar,cols,rows,cells)=>`<span class="g" style="aspect-ratio:${ar};width:min(100%,${Math.round(52*ar)}px);grid-template-columns:${cols};grid-template-rows:${rows}">${cells}</span>`;
-  const LP=[['side','Side by side',g('1.5','1fr 1fr','1fr',im(F[0])+im(F[2]))],['across','Three across',g('2.2','1fr 1fr 1fr','1fr',F.map(im).join(''))],
-   ['big','One big, two small',g('1.5','2fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im(F[0])}</span>`+im(F[1])+im(F[2]))],['grid','A grid',g('1.2','1fr 1fr','1fr 1fr',BI.map(im).join(''))]];
+  const g=(ar,cols,rows,cells)=>`<span class="g" style="aspect-ratio:${ar};width:min(100%,${Math.round(92*ar)}px);grid-template-columns:${cols};grid-template-rows:${rows}">${cells}</span>`;
+  const LP=[['side','Side by side',g('2','1fr 1fr','1fr',im(F[0])+im(F[2]))],['across','Three across',g('2','1fr 1fr 1fr','1fr',F.map(im).join(''))],
+   ['big','One big, two small',g('1.5','2fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im(F[0])}</span>`+im(F[1])+im(F[2]))],['grid','A grid of four',g('1.5','1fr 1fr','1fr 1fr',BI.map(im).join(''))]];
   const BP=[['clean','Clean white','#fff','1.5px'],['gallery','Gallery','#fff','4px 4px 10px'],['photos','From your photo','#efe5d9','4px'],['black','Black','#1d1d1c','4px'],['polaroid','Polaroid','#fff','3px 3px 12px']];
   const lc=$('#startScr .scard[data-s=layout]'),bc=$('#startScr .scard[data-s=border]');
-  const put=(c,html,hint)=>{if(!c)return;const h=c.querySelector('h2');const d=document.createElement('div');d.className='spre';d.innerHTML=html;d.style.setProperty('--n',d.children.length);c.insertBefore(d,h);
+  const put=(c,html,hint,cls)=>{if(!c)return;const h=c.querySelector('h2');const d=document.createElement('div');d.className='spre '+(cls||'');d.innerHTML=html;d.style.setProperty('--n',d.children.length);c.insertBefore(d,h);
    const p=c.querySelector(':scope>p');if(p){const q=document.createElement('p');q.className='shint';q.textContent=hint;p.after(q)}};
-  put(lc,LP.map(([k,n,h])=>`<button type="button" data-lp="${k}"><span class="pv">${h}</span><small>${n}</small></button>`).join(''),'Tap a layout to start, or choose your photos and try them all.');
-  put(bc,BP.map(([k,n,c,pd])=>`<button type="button" data-bp="${k}"><span class="pv"><span class="bx" style="display:block;background:${c};padding:${pd};box-shadow:0 2px 6px rgba(20,20,20,.18)">${im('set-family-shore')}</span></span><small>${n}</small></button>`).join(''),'Tap a look to start. One photo or a whole set.');
-  document.addEventListener('click',e=>{const a=e.target.closest('[data-lp]');if(a)WPREF.lay=a.dataset.lp;const b=e.target.closest('[data-bp]');if(b)WPREF.blook=b.dataset.bp},true)}
+  put(lc,LP.map(([k,n,h])=>`<button type="button" data-lp="${k}"><span class="pv">${h}</span><small>${n}</small></button>`).join(''),'Tap a layout to start, then fill it with your photos.');
+  put(bc,BP.map(([k,n,c,pd])=>`<button type="button" data-bp="${k}"><span class="pv"><span class="bx" style="display:block;background:${c};padding:${pd};box-shadow:0 2px 6px rgba(20,20,20,.18)">${im('set-family-shore')}</span></span><small>${n}</small></button>`).join(''),'Tap a look, then choose one photo or a whole set.','b5');
+}
  /* ----- Layout ----- */
  const lp=$('#lPanel');const photosL=[...lp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
  const sLay=sec('wLay','Pick a layout','Shown with your photos.'),sLook=sec('wLook','Pick a look','Border, spacing and colour in one tap.');
@@ -3178,10 +3179,94 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  sLook.onclick=e=>{const b=e.target.closest('.wcard');if(b)setLook(b.dataset.w)};
  let lastN=L.root?leaves(L.root).length:0,tq=0;
  const _upd=update;update=function(){const r=_upd.apply(this,arguments);if(!busy){const n=L.root?leaves(L.root).length:0;
-   if(lastN===0&&n>0){lastN=n;setTimeout(()=>{let w=WPREF.lay;if(w==='across'&&n===2)w='side';if(w==='side'&&n>2)w='across';if(n>=2)setArr(w&&cands(n).some(c=>c[0]===w)?w:defArr(n),true);clearTimeout(WPREF.lt);WPREF.lt=setTimeout(()=>{WPREF.lay=null},4000);setLook('photos',true);[250,900,1800].forEach(t=>setTimeout(()=>{lp.scrollTop=0},t))},0)}else lastN=n;
-   clearTimeout(tq);tq=setTimeout(paintRows,90)}return r};
+   if(lastN===0&&n>0){lastN=n;const tpl=TPLSET;setTimeout(()=>{let w=tpl?null:WPREF.lay;if(w==='across'&&n===2)w='side';if(w==='side'&&n>2)w='across';if(n>=2&&!tpl)setArr(w&&cands(n).some(c=>c[0]===w)?w:defArr(n),true);clearTimeout(WPREF.lt);WPREF.lt=setTimeout(()=>{WPREF.lay=null},4000);setLook('photos',true);[250,900,1800].forEach(t=>setTimeout(()=>{lp.scrollTop=0},t))},0)}else lastN=n;
+   clearTimeout(tq);tq=setTimeout(()=>{paintRows();try{cropCheck()}catch(e){}},90)}return r};
  paintRows();
 
+ /* ----- Templates: tap a layout on the start page and its empty frame appears; tap a box to add a photo ----- */
+ const TPL={side:{n:'Side by side',ratio:'2:1',k:2,cols:'1fr 1fr',rows:'1fr',ar:2},
+  across:{n:'Three across',ratio:'2:1',k:3,cols:'1fr 1fr 1fr',rows:'1fr',ar:2},
+  big:{n:'One big, two small',ratio:'3:2',k:3,cols:'2fr 1fr',rows:'1fr 1fr',ar:1.5,span:true},
+  grid:{n:'A grid of four',ratio:'3:2',k:4,cols:'1fr 1fr',rows:'1fr 1fr',ar:1.5}};
+ const PLUS='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="3"/><path d="M24 15v18M15 24h18"/></svg>';
+ {const ts=document.createElement('style');ts.textContent=`
+#wTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;background:var(--easel)}
+#wTpl[hidden]{display:none}
+#wTpl .tt{margin:0;font:500 30px/1.15 Caveat,"Segoe Print",cursive;color:var(--ink);text-align:center}
+#wTpl .tc{margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center}
+#wTpl .tp{display:grid;gap:8px;padding:clamp(10px,2vw,22px);background:#fff;box-shadow:0 14px 34px rgba(20,20,20,.16);width:min(760px,88%);max-height:58vh}
+#wTpl .tb{position:relative;display:grid;place-items:center;min-height:0;min-width:0;border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);background:#f6f5f2;cursor:pointer;overflow:hidden;padding:0;font:inherit;color:var(--ink)}
+#wTpl .tb:hover{border-color:var(--ink);background:#efeee9}
+#wTpl .tb.next{border-color:var(--acc);animation:wPulse 1.6s ease-in-out infinite}#wTpl .tb.next svg{opacity:1;color:var(--acc)}
+@keyframes wPulse{50%{box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){#wTpl .tb.next{animation:none}}
+#wTpl .tb svg{width:clamp(34px,5vw,52px);height:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.7}
+#wTpl .tb span{position:absolute;bottom:8px;left:0;right:0;font-size:13px;color:var(--mute)}
+#wTpl .tb.full{border:0;background:#ddd}#wTpl .tb.full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#wTpl .tb.full svg,#wTpl .tb.full span{display:none}
+#wTpl .tl{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+#wTpl .tl button{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px}
+.wcrop{margin:12px auto 0;max-width:620px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--r);font-size:14px;line-height:1.45;text-align:center}
+.wcrop[hidden]{display:none}.wcrop button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;cursor:pointer}`;document.head.appendChild(ts)}
+ const lEmpty=$('#lEmpty'),stage=lEmpty.parentElement;if(getComputedStyle(stage).position==='static')stage.style.position='relative';
+ const tv=document.createElement('div');tv.id='wTpl';tv.hidden=true;stage.appendChild(tv);
+ let TK=null,SLOTS=[],URLS=[];
+ function tplDraw(){const t=TPL[TK],n=SLOTS.filter(Boolean).length;
+  tv.innerHTML=`<p class="tt">${n?'Lovely. Fill the rest of the boxes.':'Tap a box to add a photo'}</p><p class="tc">${t.n} · ${n} of ${t.k} photos added</p>
+   <div class="tp" style="aspect-ratio:${t.ar};grid-template-columns:${t.cols};grid-template-rows:${t.rows}">${Array.from({length:t.k},(_,i)=>`<button type="button" class="tb${SLOTS[i]?' full':(i===SLOTS.findIndex(x=>x==null)?' next':'')}" data-slot="${i}"${t.span&&i===0?' style="grid-row:span 2"':''} aria-label="Add a photo to box ${i+1}">${SLOTS[i]?`<img src="${URLS[i]}" alt="">`:''}${PLUS}<span>Add a photo</span></button>`).join('')}</div>
+   <div class="tl"><button type="button" data-tx="other">Pick a different layout</button><button type="button" data-tx="free">Or choose photos and let Tych lay them out</button></div>`}
+ function tplOpen(k){TK=k;SLOTS=Array(TPL[k].k).fill(null);URLS.forEach(u=>u&&URL.revokeObjectURL(u));URLS=[];try{startScr.close()}catch(e){}setMode('layout');lEmpty.hidden=true;tv.hidden=false;tplDraw()}
+ function tplClose(){tv.hidden=true;TK=null;if(!L.root)lEmpty.hidden=false}
+ async function tplFill(i,files){files=nsort(files.filter(isImg));for(const f of files){let j=SLOTS[i]==null?i:SLOTS.findIndex(x=>x==null);if(j<0)break;SLOTS[j]=f;URLS[j]=URL.createObjectURL(f);i=j}
+  tplDraw();if(SLOTS.every(Boolean))await tplBuild()}
+ async function tplBuild(){const t=TPL[TK],k=TK;tv.innerHTML='<p class="tc">Putting your print together…</p>';
+  const ids=[];for(const f of SLOTS){try{ids.push(await loadImg(f))}catch(e){}}
+  if(ids.length<t.k){toast('One of those photos couldn’t be opened. Please try another.');SLOTS=SLOTS.map((f,i)=>i<ids.length?f:null);tplDraw();return}
+  const g=L.gap,lf=ids.map(id=>mk(id)),A=n=>meas(n,g).A;let root;
+  if(k==='side'||k==='across')root={t:'r',k:lf,f:lf.map(l=>1/A(l))};
+  else if(k==='big'){const col={t:'c',k:[lf[1],lf[2]],f:[A(lf[1]),A(lf[2])]};root={t:'r',k:[lf[0],col],f:[2/A(lf[0]),1/A(col)]}}
+  else{const r1={t:'r',k:[lf[0],lf[1]],f:[1/A(lf[0]),1/A(lf[1])]},r2={t:'r',k:[lf[2],lf[3]],f:[1/A(lf[2]),1/A(lf[3])]};root={t:'c',k:[r1,r2],f:[A(r1),A(r2)]}}
+  TPLSET=true;L.ratio=t.ratio;L.root=root;L.arr='w';L.arrShape=shapeOf(root);tv.hidden=true;TK=null;try{syncL()}catch(e){}update();
+  setTimeout(()=>{TPLSET=false},4000)}
+ tv.addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(b){const i=+b.dataset.slot;pick(false,f=>tplFill(i,f));return}
+  const x=e.target.closest('[data-tx]');if(!x)return;if(x.dataset.tx==='free'){tplClose();pick(false,f=>addFiles(null,'r',f))}else{tplClose();try{startScr.open()}catch(e){}}});
+ tv.addEventListener('dragover',e=>e.preventDefault());
+ tv.addEventListener('drop',async e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('[data-slot]');const f=await filesFromDrop(e.dataTransfer);if(f.length)tplFill(b?+b.dataset.slot:Math.max(0,SLOTS.findIndex(s=>s==null)),f)},true);
+ /* start page: a layout card opens its empty frame; a border card opens the photo picker with that look */
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-lp]');if(a){e.stopPropagation();e.preventDefault();tplOpen(a.dataset.lp);return}
+  const b=e.target.closest('[data-bp]');if(b){e.stopPropagation();e.preventDefault();btOpen(b.dataset.bp)}},true);
+ /* ----- Border template: tap a look on the start page and a blank print with that border appears ----- */
+ {const bs=document.createElement('style');bs.textContent=`
+#wBTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;background:var(--easel)}
+#wBTpl[hidden]{display:none}
+#wBTpl .bpp{box-sizing:border-box;width:min(560px,80%);aspect-ratio:3/2;box-shadow:0 14px 34px rgba(20,20,20,.16);display:grid;transition:padding .25s,background .25s}
+#wBTpl .tb{display:grid;place-items:center;min-height:0;border:2px dashed var(--acc);background:#f6f5f2;cursor:pointer;font:inherit;color:var(--acc);position:relative;animation:wPulse 1.6s ease-in-out infinite}
+#wBTpl .tb svg{width:clamp(38px,6vw,58px);height:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#wBTpl .tb span{position:absolute;bottom:10px;left:0;right:0;font-size:13px;color:var(--mute)}
+#wBTpl .bl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#wBTpl .bl button{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+#wBTpl .bl button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media (prefers-reduced-motion:reduce){#wBTpl .tb{animation:none}}`;document.head.appendChild(bs)}
+ const bStage=$('#bStage');if(getComputedStyle(bStage).position==='static')bStage.style.position='relative';
+ const bt=document.createElement('div');bt.id='wBTpl';bt.hidden=true;bStage.appendChild(bt);let BK='photos';
+ function btDraw(){const w=WB[BK],p=w[1],col=w[2]||'#e9dccb';
+  bt.innerHTML=`<p class="tt" style="margin:0;font:500 30px/1.15 Caveat,'Segoe Print',cursive;text-align:center">Tap the box to add a photo</p>
+   <p class="tc" style="margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center">${w[0]} border${BK==='photos'?', coloured from your photo':''} · one photo or a whole set</p>
+   <div class="bpp" style="background:${col};padding:${p[0]*2/3}% ${p[1]}% ${p[2]*2/3}% ${p[3]}%"><button type="button" class="tb" data-badd aria-label="Add photos">${PLUS}<span>Add photos</span></button></div>
+   <div class="bl" role="group" aria-label="Border look">${Object.keys(WB).map(k=>`<button type="button" data-bk="${k}" aria-pressed="${k===BK}">${WB[k][0]}</button>`).join('')}</div>
+   <div class="tl" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center"><button type="button" data-btx="free" style="background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px">Or choose a whole folder</button></div>`}
+ function btOpen(k){BK=WB[k]?k:'photos';try{startScr.close()}catch(e){}setMode('border');$('#bEmpty').hidden=true;bt.hidden=false;btDraw()}
+ bt.addEventListener('click',e=>{const k=e.target.closest('[data-bk]');if(k){BK=k.dataset.bk;btDraw();return}
+  if(e.target.closest('[data-badd]')){pick(false,f=>{if(!f.length)return;WPREF.blook=BK;bt.hidden=true;sendTo.border(f)});return}
+  if(e.target.closest('[data-btx]')){WPREF.blook=BK;bt.hidden=true;$('#bEmpty').hidden=false;$('#bDirBtn').click()}});
+ bt.addEventListener('dragover',e=>e.preventDefault());
+ bt.addEventListener('drop',async e=>{e.preventDefault();e.stopPropagation();const f=await filesFromDrop(e.dataTransfer);if(f.length){WPREF.blook=BK;bt.hidden=true;sendTo.border(f)}},true);
+
+ /* a photo cropped a lot in its box: say so, and offer to show the photos whole */
+ const crop=document.createElement('p');crop.className='wcrop';crop.hidden=true;$('#lBoard').after(crop);
+ crop.addEventListener('click',e=>{if(!e.target.closest('button'))return;snap(true);L.ratio='auto';try{syncL()}catch(e){}update()});
+ function cropCheck(){if(!L.root||L.ratio==='auto'||!G||!G.cells){crop.hidden=true;return}let worst=0,up=false;
+  G.cells.forEach(c=>{const m=IM.get(c.n.img);if(!m)return;const ia=m.w/m.h,ca=c.w/c.h,loss=1-Math.min(ia/ca,ca/ia);if(loss>worst){worst=loss;up=ia<ca}});
+  crop.hidden=worst<.45;if(!crop.hidden)crop.innerHTML=`A${up?'n upright':' wide'} photo is cropped a lot to fit its box. Drag it to choose the part you want, or <button type="button">show your photos whole</button>.`}
  /* ----- Border ----- */
  const bp=$('#mB .panel');if(bp){const photosB=[...bp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
   const sB=sec('wBLook','Pick a look','Border and colour in one tap.');bp.insertBefore(sB,photosB?photosB.nextSibling:bp.firstChild);
