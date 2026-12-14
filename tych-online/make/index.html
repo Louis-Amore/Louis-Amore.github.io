@@ -3217,8 +3217,9 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   grid:{n:'A grid of four',ratio:'4:5',k:4,cols:'1fr 1fr',rows:'1fr 1fr',ar:.8}};
  const PLUS='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="3"/><path d="M24 15v18M15 24h18"/></svg>';
  {const ts=document.createElement('style');ts.textContent=`
-#wTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;background:var(--easel)}
+#wTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:safe center;overflow:auto;gap:16px;padding:24px;background:var(--easel)}
 #wTpl[hidden]{display:none}
+@media (max-width:600px){#wTpl div.tp{--tw:min(88vw,calc(44vh * var(--ar)))}#wTpl .tt{font-size:26px!important}}
 #wTpl .tt{margin:0;font:500 30px/1.15 Caveat,"Segoe Print",cursive;color:var(--ink);text-align:center}
 #wTpl .tc{margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center}
 #wTpl .tp{display:grid;box-sizing:border-box;gap:calc(var(--tw) * .0045);padding:3%;background:#ebe7e0;box-shadow:0 14px 34px rgba(20,20,20,.16);--tw:min(760px,88vw,calc(56vh * var(--ar)));width:var(--tw)}
@@ -3240,7 +3241,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const tv=document.createElement('div');tv.id='wTpl';tv.hidden=true;stage.appendChild(tv);
  let TK=null,SLOTS=[],URLS=[];
  function tplDraw(){const t=TPL[TK],n=SLOTS.filter(Boolean).length;
-  tv.innerHTML=`<p class="tt">${n?'Lovely. Fill the rest of the boxes.':'Tap a box to add a photo'}</p><p class="tc">${t.n} · ${n} of ${t.k} photos added</p>
+  tv.innerHTML=`<p class="tt">${n?'Lovely. Fill the rest of the boxes.':`Tap a box to select a photo or ${['','one','two','three','four'][t.k]}`}</p><p class="tc">${t.n} · ${n} of ${t.k} photos added</p>
    <div class="tp" style="--ar:${t.ar};aspect-ratio:${t.ar};grid-template-columns:${t.cols};grid-template-rows:${t.rows}">${Array.from({length:t.k},(_,i)=>`<button type="button" class="tb${SLOTS[i]?' full':(i===SLOTS.findIndex(x=>x==null)?' next':'')}" data-slot="${i}"${t.span&&i===0?' style="grid-row:span 2"':''} aria-label="Add a photo to box ${i+1}">${SLOTS[i]?`<img src="${URLS[i]}" alt="">`:''}${PLUS}<span>Add a photo</span></button>`).join('')}</div>
    <div class="tl"><button type="button" data-tx="other">Pick a different layout</button><button type="button" data-tx="free">Or choose photos and let Tych lay them out</button></div>`}
  function tplOpen(k){TK=k;SLOTS=Array(TPL[k].k).fill(null);URLS.forEach(u=>u&&URL.revokeObjectURL(u));URLS=[];try{startScr.close()}catch(e){}setMode('layout');lEmpty.hidden=true;tv.hidden=false;tplDraw()}
