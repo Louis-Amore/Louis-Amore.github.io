@@ -427,7 +427,9 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .shopstage{overflow-y:auto;place-items:start center;padding:48px 32px}
 .shopwrap{width:min(860px,100%)}
 #lOrder,#bShopOne{background:var(--acc);color:var(--acc-ink);font-weight:600}#lOrder:not(:disabled):hover,#bShopOne:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 85%,#000)}
-.pclose{margin:14px 0 2px}.pclose>div{display:flex;gap:12px;flex-wrap:wrap}.pclose figure{margin:0;width:112px}.pclose img{display:block;width:112px;height:112px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r);background:#fff}.pclose figcaption{margin-top:5px;font-size:12px;color:var(--mute);line-height:1.3}
+.pclose{margin:14px 0 2px}.pclose>div{display:flex;gap:12px;flex-wrap:wrap}.pclose figure{margin:0;width:112px}.pclose img{display:block;width:112px;height:112px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r);background:#fff}.mcorner{position:relative;width:112px;height:112px;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--mb);box-shadow:inset 0 0 0 1px rgba(0,0,0,.03)}
+.mcorner span{position:absolute;left:38px;top:38px;right:-8px;bottom:-8px;background:#ddd 0 0/260px auto no-repeat;box-shadow:-3px -3px 0 0 var(--mc),-4px -4px 0 0 rgba(0,0,0,.10),inset 2px 2px 4px rgba(0,0,0,.28)}
+.pclose figcaption{margin-top:5px;font-size:12px;color:var(--mute);line-height:1.3}
 #startScr .scard[data-s=carousel],#startScr .scard[data-s=contact]{display:none}
 #startScr .sc{grid-template-columns:repeat(2,minmax(0,410px))!important;justify-content:center}
 @media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)!important}}
@@ -436,7 +438,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .pitem{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start;padding:28px 0;border-top:1px solid var(--ink)}
 .pitem+.pitem{border-top-color:var(--line)}
 .pimg{background:#fff;padding:14px;box-shadow:0 14px 30px rgba(20,20,20,.16),0 2px 6px rgba(20,20,20,.08)}
-.pimg.framed{background:none;padding:0;box-shadow:none;cursor:zoom-in}
+.pimg.framed{background:none;padding:0;box-shadow:none;cursor:pointer}
 /* frames drawn to look real: wood or painted face, light on the top-left edges, a bevel-cut mount, glass sheen, shadow on the wall */
 .fa{position:relative;width:100%;box-sizing:border-box;background:var(--fc);box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.05),0 2px 3px rgba(20,20,20,.18),0 14px 28px rgba(20,20,20,.22)}
 .fa.wood{background-image:repeating-linear-gradient(90deg,rgba(60,30,10,.07) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 13px),linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.08))}
@@ -452,6 +454,8 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .room{position:relative;width:100%;overflow:hidden;border-radius:var(--r);background:#e9e7e3 center/cover no-repeat;cursor:zoom-in;box-shadow:0 10px 30px rgba(20,20,20,.12)}
 .room-bg{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}
 .room-in{position:absolute;inset:0;transform-origin:0 0}
+.rmag{position:absolute;inset:0;transition:transform .18s ease-out}.room.mag .rmag{transform:scale(var(--mz,2.4))}.room.mag{cursor:zoom-out}
+@media (prefers-reduced-motion:reduce){.rmag{transition:none}}
 .room-fr{position:absolute}
 /* a print leaning on the shelf: light from the window on the left throws its shadow to the right, and it touches the shelf */
 .room-fr.lean .fa,.room-fr.lean .pa{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.4),1px 2px 2px rgba(20,20,20,.35),16px 4px 18px rgba(20,20,20,.22),6px 0 6px rgba(20,20,20,.12)}
@@ -2850,7 +2854,7 @@ const slug=t=>String(t).toLowerCase().replace(/\s+/g,'-');
 function closeUp(it){const fr=isFramed(it),mt=fr?it.fit!=='border':P_FINISH[it.finish]==='Mounted';if(!fr&&!mt)return '';
  const st=styleOf(it),m=(P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0];let h='';
  if(fr)h+=`<figure><img src="frame-${st.id}-${slug(it.frame)}.webp" alt="Corner of a ${esc(it.frame.toLowerCase())} ${esc(st.name.toLowerCase())}" loading="lazy"><figcaption>${esc(it.frame)} ${esc(st.name.toLowerCase())}</figcaption></figure>`;
- if(mt)h+=`<figure><img src="mount-${slug(m)}.webp" alt="${esc(m)} mount board" loading="lazy"><figcaption>${esc(m)} mount</figcaption></figure>`;
+ if(mt){const M=P_MOUNTS[it.mount|0]||P_MOUNTS[0],dark=(it.mount|0)===2;h+=`<figure><div class="mcorner" role="img" aria-label="${esc(m)} mount around your print, up close" style="--mb:${M[1]};--mc:${dark?'#f4f1ea':'#fffdf8'}"><span style="background-image:url(${it.img})"></span></div><figcaption>${esc(m)} mount, bevelled edge</figcaption></figure>`}
  return `<div class="pclose"><p class="kick">Up close</p><div>${h}</div></div>`}
 function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,sw=land?lo:sh,shh=land?sh:lo,fin=P_FINISH[it.finish],
  mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),b=mt?mountCm(lo):0,e=fin==='Print only'?1:mt?0:2,aw=sw-2*e,ah=shh-2*e,pw=Math.min(aw,ah*it.ratio);
@@ -2905,7 +2909,15 @@ function roomScene(it,V){ROOM_SMALLER=false;const pc=(v,t)=>(v/t*100).toFixed(3)
  const w=P.ow*px,h=P.oh*px,u=ROOM_URL[R.id]||R.src;
  let z=1,vl=0,vt=0;if(R.zoom){z=Math.max(1,Math.min(R.zoom.max,R.zoom.fw*R.w/w,R.zoom.fh*R.h/h));
   vl=Math.max(0,Math.min(R.w-R.w/z,x+w/2-R.w/z/2));vt=Math.max(0,Math.min(R.h-R.h/z,y+h-.8*R.h/z))}
- return `<div class="room" data-room="${R.id}" data-z="${z.toFixed(2)}" style="--ar:${(R.w/R.h).toFixed(3)};aspect-ratio:${R.w}/${R.h};background-image:url(${R.ph})"><div class="room-in" style="transform:scale(${z.toFixed(4)}) translate(${(-vl/R.w*100).toFixed(3)}%,${(-vt/R.h*100).toFixed(3)}%)"><img class="room-bg" src="${u}" alt="" draggable="false"><div class="room-fr${R.lean?' lean':''}" style="left:${pc(x,R.w)};top:${pc(y,R.h)};width:${pc(w,R.w)}">${P.html}<div class="room-lt" style="background-image:url(${u});background-size:${(R.w/w*100).toFixed(2)}% auto;background-position:${pc(x,R.w-w)} ${pc(y,R.h-h)}"></div></div></div></div>`}
+ return `<div class="room" data-room="${R.id}" data-z="${z.toFixed(2)}" style="--ar:${(R.w/R.h).toFixed(3)};aspect-ratio:${R.w}/${R.h};background-image:url(${R.ph})"><div class="rmag"><div class="room-in" style="transform:scale(${z.toFixed(4)}) translate(${(-vl/R.w*100).toFixed(3)}%,${(-vt/R.h*100).toFixed(3)}%)"><img class="room-bg" src="${u}" alt="" draggable="false"><div class="room-fr${R.lean?' lean':''}" style="left:${pc(x,R.w)};top:${pc(y,R.h)};width:${pc(w,R.w)}">${P.html}<div class="room-lt" style="background-image:url(${u});background-size:${(R.w/w*100).toFixed(2)}% auto;background-position:${pc(x,R.w-w)} ${pc(y,R.h-h)}"></div></div></div></div></div>`}
+
+/* Room and Close-up: hover to magnify where the pointer is (tap on phones) */
+{const fine=matchMedia('(hover:hover) and (pointer:fine)');
+ const at=(r,e)=>{const b=r.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*100,y=(e.clientY-b.top)/b.height*100;r.querySelector('.rmag').style.transformOrigin=`${x}% ${y}%`};
+ document.addEventListener('mouseover',e=>{if(!fine.matches)return;const r=e.target.closest&&e.target.closest('.room');if(r&&!r.classList.contains('mag')){at(r,e);r.classList.add('mag')}});
+ document.addEventListener('mousemove',e=>{if(!fine.matches)return;const r=e.target.closest&&e.target.closest('.room.mag');if(r)at(r,e)},{passive:true});
+ document.addEventListener('mouseout',e=>{const r=e.target.closest&&e.target.closest('.room');if(r&&!r.contains(e.relatedTarget))r.classList.remove('mag')});
+ document.addEventListener('click',e=>{if(fine.matches)return;const r=e.target.closest&&e.target.closest('#fView .room');if(!r)return;e.stopPropagation();if(!r.classList.contains('mag'))at(r,e);r.classList.toggle('mag')},true)}
 let SEL=null;
 const selIdx=()=>{let i=SHOP.findIndex(x=>x.id===SEL);if(i<0&&SHOP.length){i=0;SEL=SHOP[0].id}return i};
 function pieceText(it){const P=pieceOf(it);const a=P_STD[Math.min(it.size,P_STD.length-1)][2],an=a?` (${a})`:'';return isFramed(it)?`${P.f.sw} × ${P.f.sh} cm${an} print, ${P.f.b?'mounted, ':''}${it.frame.toLowerCase()} ${styleOf(it).name.toLowerCase()} about ${P.f.fw} × ${P.f.fh} cm`:`${P.f.sw} × ${P.f.sh} cm${an} ${P_FINISH[it.finish].toLowerCase()==='mounted'?'mounted print':'print'}`}
@@ -3106,8 +3118,8 @@ details.cust>summary::-webkit-details-marker{display:none}
 details.cust>summary::after{content:"+";grid-row:1/3;grid-column:2;font-size:24px;font-weight:400;line-height:1}details.cust[open]>summary::after{content:"–"}
 details.cust>summary small{grid-column:1;font-weight:400;font-size:13px;opacity:.8}
 details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
- const WL={clean:['Clean white',[1,1,1,1],.35,'#ffffff'],gallery:['Gallery',[4,4,10,4],.5,'#ffffff'],photos:['From your photos',[3,3,3,3],.45,''],black:['Black',[3,3,3,3],.45,'#1d1d1c'],none:['No border',[0,0,0,0],.3,'#ffffff']};
- const WB={clean:['Clean white',[1.2,1.2,1.2,1.2],'#ffffff'],gallery:['Gallery',[5,5,12,5],'#ffffff'],photos:['From your photo',[4,4,4,4],''],black:['Black',[4,4,4,4],'#1d1d1c'],polaroid:['Polaroid',[4,4,18,4],'#ffffff']};
+ const WL={clean:['Clean white',[1,1,1,1],.35,'#ffffff'],gallery:['Gallery',[4,4,10,4],.5,'#ffffff'],photos:['From your photos',[3,3,3,3],.45,''],black:['Black',[3,3,3,3],.45,'#000000'],none:['No border',[0,0,0,0],.3,'#ffffff']};
+ const WB={clean:['Clean white',[1.2,1.2,1.2,1.2],'#ffffff'],gallery:['Gallery',[5,5,12,5],'#ffffff'],photos:['From your photo',[4,4,4,4],''],black:['Black',[4,4,4,4],'#000000'],polaroid:['Polaroid',[4,4,18,4],'#ffffff']};
  const hex=v=>'#'+v.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
  function soft(list){let r=0,g=0,b=0,n=0;const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d',{willReadFrequently:true});
   for(const[s,sx,sy,sw,sh]of list){try{x.clearRect(0,0,24,24);sw?x.drawImage(s,sx,sy,sw,sh,0,0,24,24):x.drawImage(s,0,0,24,24);const d=x.getImageData(0,0,24,24).data;
@@ -3143,7 +3155,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
    ['across','Three across',g('1.5','1fr 1fr 1fr','1fr',['set-line-corridor','set-line-steps','set-line-stripes'].map(im).join(''))],
    ['big','One big, two small',g('1.5','2fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im('set-yellow-lemons')}</span>`+im('set-yellow-door')+im('pop-yellow-1'))],
    ['grid','A grid of four',g('0.8','1fr 1fr','1fr 1fr',BI.map(im).join(''))]];
-  const BP=[['photos','From your photo','#caa08f','5px'],['gallery','Gallery','#fff','6px 6px 15px'],['black','Black','#1d1d1c','5px'],['polaroid','Polaroid','#fff','5px 5px 22px']];
+  const BP=[['photos','From your photo','#caa08f','5px'],['gallery','Gallery','#fff','6px 6px 15px'],['black','Black','#000','5px'],['polaroid','Polaroid','#fff','5px 5px 22px']];
   const lc=$('#startScr .scard[data-s=layout]'),bc=$('#startScr .scard[data-s=border]');
   const put=(c,html,hint,cls)=>{if(!c)return;const h=c.querySelector('h2');const d=document.createElement('div');d.className='spre '+(cls||'');d.innerHTML=html;d.style.setProperty('--n',d.children.length);c.insertBefore(d,h);
    const p=c.querySelector(':scope>p');if(p){const q=document.createElement('p');q.className='shint';q.textContent=hint;p.after(q)}};
@@ -3211,8 +3223,10 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 #wTpl .tb.full{border:0;background:#ddd}#wTpl .tb.full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#wTpl .tb.full svg,#wTpl .tb.full span{display:none}
 #wTpl .tl{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 #wTpl .tl button{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px}
-.wcrop{margin:12px auto 0;max-width:620px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--r);font-size:14px;line-height:1.45;text-align:center}
-.wcrop[hidden]{display:none}.wcrop button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;cursor:pointer}`;document.head.appendChild(ts)}
+.wwhole{margin:12px 0 0}.wwhole[hidden]{display:none}
+.wwhole button{display:block;width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:var(--r);background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.wwhole button:hover{filter:brightness(.96)}.wwhole button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.wwhole p{margin:8px 2px 0;font-size:13px;line-height:1.45;color:var(--mute)}.wwhole p b{color:var(--ink);font-weight:600}`;document.head.appendChild(ts)}
  const lEmpty=$('#lEmpty'),stage=lEmpty.parentElement;if(getComputedStyle(stage).position==='static')stage.style.position='relative';
  const tv=document.createElement('div');tv.id='wTpl';tv.hidden=true;stage.appendChild(tv);
  let TK=null,SLOTS=[],URLS=[];
@@ -3267,12 +3281,14 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  bt.addEventListener('dragover',e=>e.preventDefault());
  bt.addEventListener('drop',async e=>{e.preventDefault();e.stopPropagation();const f=await filesFromDrop(e.dataTransfer);if(f.length){WPREF.blook=BK;bt.hidden=true;sendTo.border(f)}},true);
 
- /* a photo cropped a lot in its box: say so, and offer to show the photos whole */
- const crop=document.createElement('p');crop.className='wcrop';crop.hidden=true;$('#lBoard').after(crop);
- crop.addEventListener('click',e=>{if(!e.target.closest('button'))return;snap(true);L.ratio='auto';try{syncL()}catch(e){}update()});
- function cropCheck(){if(!L.root||L.ratio==='auto'||!G||!G.cells){crop.hidden=true;return}let worst=0,up=false;
-  G.cells.forEach(c=>{const m=IM.get(c.n.img);if(!m)return;const ia=m.w/m.h,ca=c.w/c.h,loss=1-Math.min(ia/ca,ca/ia);if(loss>worst){worst=loss;up=ia<ca}});
-  crop.hidden=worst<.45;if(!crop.hidden)crop.innerHTML=`A${up?'n upright':' wide'} photo is cropped a lot to fit its box. Drag it to choose the part you want, or <button type="button">show your photos whole</button>.`}
+ /* under Pick a layout: show the photos whole, or fill the boxes again; a note when a photo is cropped a lot */
+ const crop=document.createElement('div');crop.className='wwhole';crop.hidden=true;sLay.appendChild(crop);let WPREV=null;
+ crop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snap(true);
+  if(L.ratio==='auto'){L.ratio=WPREV||'3:2';WPREV=null}else{WPREV=L.ratio;L.ratio='auto'}try{syncL()}catch(e){}update()});
+ function cropCheck(){if(!L.root||!G||!G.cells){crop.hidden=true;return}
+  if(L.ratio==='auto'){crop.hidden=!WPREV;crop.innerHTML='<button type="button" class="ghost">Fill the boxes again</button><p>Your photos are shown whole. Fill the boxes to crop them to the layout’s shape.</p>';return}
+  let worst=0,up=false;G.cells.forEach(c=>{const m=IM.get(c.n.img);if(!m)return;const ia=m.w/m.h,ca=c.w/c.h,loss=1-Math.min(ia/ca,ca/ia);if(loss>worst){worst=loss;up=ia<ca}});
+  crop.hidden=false;crop.innerHTML='<button type="button">Show my photos whole</button>'+(worst>=.45?`<p><b>A${up?'n upright':' wide'} photo is cropped a lot.</b> Drag it on the print to choose the part you want, or show your photos whole.</p>`:'<p>Photos fill their boxes. Drag one on the print to choose the part you want.</p>')}
  /* ----- Border ----- */
  const bp=$('#mB .panel');if(bp){const photosB=[...bp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
   const sB=sec('wBLook','Pick a look','Border and colour in one tap.');bp.insertBefore(sB,photosB?photosB.nextSibling:bp.firstChild);
