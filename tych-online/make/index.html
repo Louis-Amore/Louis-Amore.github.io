@@ -3162,7 +3162,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
    ['across','Three across',g('1.5','1fr 1fr 1fr','1fr',['set-line-corridor','set-line-steps','set-line-stripes'].map(im).join(''))],
    ['big','One big, two small',g('1.5','2fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im('set-yellow-lemons')}</span>`+im('set-yellow-door')+im('pop-yellow-1'))],
    ['grid','A grid of four',g('0.8','1fr 1fr','1fr 1fr',BI.map(im).join(''))]];
-  const BP=[['photos','From your photo','#caa08f','5px'],['gallery','Gallery','#fff','6px 6px 15px'],['black','Black','#000','5px'],['polaroid','Polaroid','#fff','5px 5px 22px']];
+  const BP=[['clean','Clean white','#fff','3px'],['gallery','Gallery','#fff','6px 6px 15px'],['black','Black','#000','5px'],['polaroid','Polaroid','#fff','5px 5px 22px']];
   const lc=$('#startScr .scard[data-s=layout]'),bc=$('#startScr .scard[data-s=border]');
   const put=(c,html,hint,cls)=>{if(!c)return;const h=c.querySelector('h2');const d=document.createElement('div');d.className='spre '+(cls||'');d.innerHTML=html;d.style.setProperty('--n',d.children.length);c.insertBefore(d,h);
    const p=c.querySelector(':scope>p');if(p){const q=document.createElement('p');q.className='shint';q.textContent=hint;p.after(q)}};
@@ -3211,7 +3211,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  sLook.onclick=e=>{const b=e.target.closest('.wcard');if(b)setLook(b.dataset.w)};
  let lastN=L.root?leaves(L.root).length:0,tq=0;
  const _upd=update;update=function(){const r=_upd.apply(this,arguments);if(!busy){const n=L.root?leaves(L.root).length:0;
-   if(lastN===0&&n>0){lastN=n;const tpl=TPLSET;setTimeout(()=>{let w=tpl?null:WPREF.lay;if(w==='across'&&n===2)w='side';if(w==='side'&&n>2)w='across';if(n>=2&&!tpl)setArr(w&&cands(n).some(c=>c[0]===w)?w:defArr(n),true);clearTimeout(WPREF.lt);WPREF.lt=setTimeout(()=>{WPREF.lay=null},4000);setLook('photos',true);[250,900,1800].forEach(t=>setTimeout(()=>{lp.scrollTop=0},t))},0)}else lastN=n;
+   if(lastN===0&&n>0){lastN=n;const tpl=TPLSET;setTimeout(()=>{let w=tpl?null:WPREF.lay;if(w==='across'&&n===2)w='side';if(w==='side'&&n>2)w='across';if(n>=2&&!tpl)setArr(w&&cands(n).some(c=>c[0]===w)?w:defArr(n),true);clearTimeout(WPREF.lt);WPREF.lt=setTimeout(()=>{WPREF.lay=null},4000);setLook('clean',true);[250,900,1800].forEach(t=>setTimeout(()=>{lp.scrollTop=0},t))},0)}else lastN=n;
    clearTimeout(tq);tq=setTimeout(()=>{paintRows();try{cropCheck()}catch(e){}},90)}return r};
  paintRows();
 
