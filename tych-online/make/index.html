@@ -3235,7 +3235,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 .wwhole{margin:12px 0 0}.wwhole[hidden]{display:none}
 .wwhole button{display:block;width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:var(--r);background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
 .wwhole button:hover{filter:brightness(.96)}.wwhole button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.wwhole p{margin:8px 2px 0;font-size:13px;line-height:1.45;color:var(--mute)}.wwhole p b{color:var(--ink);font-weight:600}`;document.head.appendChild(ts)}
+.wwhole p{margin:8px 2px 0;font-size:13px;line-height:1.45;color:var(--mute)}.wwhole p b{color:var(--ink);font-weight:600}.wwhole p.wsub{margin-top:6px;text-align:center}`;document.head.appendChild(ts)}
  const lEmpty=$('#lEmpty'),stage=lEmpty.parentElement;if(getComputedStyle(stage).position==='static')stage.style.position='relative';
  const tv=document.createElement('div');tv.id='wTpl';tv.hidden=true;stage.appendChild(tv);
  let TK=null,SLOTS=[],URLS=[];
@@ -3295,9 +3295,9 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  crop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snap(true);
   if(L.ratio==='auto'){L.ratio=WPREV||'3:2';WPREV=null}else{WPREV=L.ratio;L.ratio='auto'}try{syncL()}catch(e){}update()});
  function cropCheck(){if(!L.root||!G||!G.cells){crop.hidden=true;return}
-  if(L.ratio==='auto'){crop.hidden=!WPREV;crop.innerHTML='<button type="button" class="ghost">Fill the boxes again</button><p>Your photos are shown whole. Fill the boxes to crop them to the layout’s shape.</p>';return}
+  if(L.ratio==='auto'){crop.hidden=!WPREV;crop.innerHTML='<button type="button" class="ghost">Crop to fill the boxes</button><p>Your photos aren’t cropped, so the boxes fit each photo’s shape.</p>';return}
   let worst=0,up=false;G.cells.forEach(c=>{const m=IM.get(c.n.img);if(!m)return;const ia=m.w/m.h,ca=c.w/c.h,loss=1-Math.min(ia/ca,ca/ia);if(loss>worst){worst=loss;up=ia<ca}});
-  crop.hidden=false;crop.innerHTML='<button type="button">Show my photos whole</button>'+(worst>=.45?`<p><b>A${up?'n upright':' wide'} photo is cropped a lot.</b> Drag it on the print to choose the part you want, or show your photos whole.</p>`:'<p>Photos fill their boxes. Drag one on the print to choose the part you want.</p>')}
+  crop.hidden=false;crop.innerHTML='<button type="button">Don’t crop my photos</button><p class="wsub">The boxes change shape to fit each photo.</p>'+(worst>=.45?`<p><b>A${up?'n upright':' wide'} photo is cropped a lot.</b> Drag it on the print to choose the part you want.</p>`:'<p>Photos fill their boxes. Drag one on the print to choose the part you want.</p>')}
  /* ----- Border ----- */
  const bp=$('#mB .panel');if(bp){const photosB=[...bp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
   const sB=sec('wBLook','Pick a look','Border and colour in one tap.');bp.insertBefore(sB,photosB?photosB.nextSibling:bp.firstChild);
