@@ -2943,7 +2943,7 @@ const FULL=new Map();
    The print file sent to the lab must be built the same way: sheet filled with bg, picture centred. */
 function edgeColour(src){try{let c=null;if(src&&src.type==='B'){if(B.t||B.r||B.b||B.l)c=B.color}else{const G=geom();if(G){const d=bpx(G.W);if(d.t||d.r||d.b||d.l)c=L.color}}
  return c&&!/^#?f{3}(f{3})?$/i.test(c)?c:null}catch(e){return null}}
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,bg:edgeColour(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;if(SHOP.length>=50)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,bg:edgeColour(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
 /* the print file's pixel size, so the Print shop only offers sizes the photos are sharp enough for */
 async function measure(id,full){try{const b=await createImageBitmap(full.blob||full),it=SHOP.find(x=>x.id===id);if(it){it.px=[b.width,b.height];shopSave();if(document.body.dataset.mode==='shop'||$('#pList'))shopRender()}b.close&&b.close()}catch(e){}}
 /* MIN_PPI: below this many pixels per inch of picture a print starts to look soft. Bigger sizes are simply not offered (A4 always is). */
@@ -3299,6 +3299,14 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   if(L.ratio==='auto'){crop.hidden=!WPREV;crop.innerHTML='<button type="button" class="ghost">Crop to fill the boxes</button><p>Your photos aren’t cropped, so the boxes fit each photo’s shape.</p>';return}
   let worst=0,up=false;G.cells.forEach(c=>{const m=IM.get(c.n.img);if(!m)return;const ia=m.w/m.h,ca=c.w/c.h,loss=1-Math.min(ia/ca,ca/ia);if(loss>worst){worst=loss;up=ia<ca}});
   crop.hidden=false;crop.innerHTML='<button type="button">Don’t crop my photos</button><p class="wsub">The boxes change shape to fit each photo.</p>'+(worst>=.45?`<p><b>A${up?'n upright':' wide'} photo is cropped a lot.</b> Drag it on the print to choose the part you want.</p>`:'<p>Photos fill their boxes. Drag one on the print to choose the part you want.</p>')}
+
+ /* ----- Limits (silent), so a huge drop can't freeze the page: 200 photos in all, 20 in one layout, 100 in Border ----- */
+ {const TOTAL=200,LMAX=20,BMAX=100,used=()=>IM.size+BF.length,inL=()=>L.root?leaves(L.root).length:0;
+  const _lm=loadMany;loadMany=async function(files){let f=nsort((files||[]).filter(isImg));const room=Math.max(0,Math.min(TOTAL-used(),mode==='layout'&&f.length>1?LMAX-inL():Infinity));
+   if(f.length>room){if(!room)return [];f=f.slice(0,room)}return _lm.call(this,f)};
+  const _in=insert;insert=function(t,side,ids){const room=Math.max(0,LMAX-inL());if(ids&&ids.length>room)ids=ids.slice(0,room);return _in.call(this,t,side,ids||[])};
+  const _ab=addB;addB=async function(files){let f=nsort((files||[]).filter(isImg));const room=Math.max(0,Math.min(BMAX-BF.length,TOTAL-used()));
+   if(f.length&&f.length>room){if(!room)return;f=f.slice(0,room)}return _ab.call(this,f.length?f:files)}}
  /* ----- Border ----- */
  const bp=$('#mB .panel');if(bp){const photosB=[...bp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
   const sB=sec('wBLook','Pick a look','Border and colour in one tap.');bp.insertBefore(sB,photosB?photosB.nextSibling:bp.firstChild);
