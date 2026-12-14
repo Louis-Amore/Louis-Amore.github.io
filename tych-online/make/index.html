@@ -426,6 +426,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .pcount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--ink);color:#fff;font-size:12px;font-weight:500;vertical-align:1px}
 .shopstage{overflow-y:auto;place-items:start center;padding:48px 32px}
 .shopwrap{width:min(860px,100%)}
+.psharp{display:block;margin-top:5px;font-size:12px;line-height:1.35;color:var(--mute);font-weight:400}.psharp.warn{color:#9a3b22;font-weight:500}
 #lOrder,#bShopOne{background:#2f6a9c;color:#fff;font-weight:600}#lOrder:not(:disabled):hover,#bShopOne:not(:disabled):hover{background:#245781}#lOrder:disabled,#bShopOne:disabled{background:color-mix(in srgb,#2f6a9c 35%,#fff);color:#fff}
 .pclose{margin:14px 0 2px}.pclose>div{display:flex;gap:12px;flex-wrap:wrap}.pclose figure{margin:0;width:112px}.pclose img{display:block;width:112px;height:112px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r);background:#fff}.mcorner{position:relative;width:112px;height:112px;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--mb);box-shadow:inset 0 0 0 1px rgba(0,0,0,.03)}
 .mcorner span{position:absolute;left:38px;top:38px;right:-8px;bottom:-8px;background:#ddd 0 0/260px auto no-repeat;box-shadow:-3px -3px 0 0 var(--mc),-4px -4px 0 0 rgba(0,0,0,.10),inset 2px 2px 4px rgba(0,0,0,.28)}
@@ -2943,13 +2944,16 @@ const FULL=new Map();
    The print file sent to the lab must be built the same way: sheet filled with bg, picture centred. */
 function edgeColour(src){try{let c=null;if(src&&src.type==='B'){if(B.t||B.r||B.b||B.l)c=B.color}else{const G=geom();if(G){const d=bpx(G.W);if(d.t||d.r||d.b||d.l)c=L.color}}
  return c&&!/^#?f{3}(f{3})?$/i.test(c)?c:null}catch(e){return null}}
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;if(SHOP.length>=50)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,bg:edgeColour(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;if(SHOP.length>=50)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,bg:edgeColour(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?effW():0});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
 /* the print file's pixel size, so the Print shop only offers sizes the photos are sharp enough for */
 async function measure(id,full){try{const b=await createImageBitmap(full.blob||full),it=SHOP.find(x=>x.id===id);if(it){it.px=[b.width,b.height];shopSave();if(document.body.dataset.mode==='shop'||$('#pList'))shopRender()}b.close&&b.close()}catch(e){}}
 /* MIN_PPI: below this many pixels per inch of picture a print starts to look soft. Bigger sizes are simply not offered (A4 always is). */
 const MIN_PPI=150;
-const ppiAt=(it,j)=>{const f=frameFit(it,j);return it.px[0]/(f.pw/2.54)};
-function maxSize(it){if(!it.px)return P_STD.length-1;let m=0;for(let j=0;j<P_STD.length;j++)if(ppiAt(it,j)>=MIN_PPI)m=j;return m}
+/* in a layout, the smallest photo sets the sharpness: how wide the whole print could be before any photo is stretched */
+function effW(){try{if(!G||!G.cells||!G.cells.length)return 0;let w=Infinity;for(const c of G.cells){const m=IM.get(c.n.img);if(!m||!m.w)continue;
+ const sc=(L.ratio==='auto'?c.w/m.w:Math.max(c.w/m.w,c.h/m.h))*(c.n.z||1);if(sc>0)w=Math.min(w,G.W/sc)}return isFinite(w)?Math.round(w):0}catch(e){return 0}}
+const ppiAt=(it,j)=>{const f=frameFit(it,j);return Math.min(it.px?it.px[0]:Infinity,it.eff||Infinity)/(f.pw/2.54)};
+function maxSize(it){if(!it.px&&!it.eff)return P_STD.length-1;let m=0;for(let j=0;j<P_STD.length;j++)if(ppiAt(it,j)>=MIN_PPI)m=j;return m}
 /* Edit takes a print out of the shop and back to Layout or Border; sending it again puts it back in the same place with the same options */
 let EDIT=null;
 /* each print keeps its own copy of the photos it was made from, so it can be edited even after they are removed from Layout or Border (until the tab is closed) */
@@ -2983,7 +2987,7 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
   return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<p class="ponwall">On the wall</p>${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${edl}</button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}</div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
   <div class="pfins" role="radiogroup" aria-label="Finish">${P_FINISH.map((f,j)=>{const d=unitAt({...it,finish:j,paper:j===it.finish?it.paper:0,style:0,glaze:0},it.size)-unitAt({...it,finish:0,paper:0},it.size);return `<label class="pfin f${j}${j===it.finish?' on':''}" style="--fc:${P_FRAME[it.frame]||'#1d1d1c'}"><input type="radio" name="fin${it.id}" value="${j}" data-k="finish"${j===it.finish?' checked':''}><span class="pfa"><span class="pfp"><img src="${it.img}" alt=""></span></span><span class="pfn">${f}</span><span class="pfc">${j?'+'+gbp(d):gbp(unitAt({...it,finish:0,paper:0},it.size))}</span></label>`}).join('')}</div>
-  <div class="pf"><label>Print size<select data-k="size">${P_SIZES.map((l,j)=>{if(!sizeOK(it,j)||(j>maxSize(it)&&!(isMounted(it)&&j===it.size)))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select></label>
+  <div class="pf"><label>Print size<select data-k="size">${P_SIZES.map((l,j)=>{if(!sizeOK(it,j)||(j>maxSize(it)&&!(isMounted(it)&&j===it.size)))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select>${(()=>{if(!(it.px||it.eff))return '';const lay=it.eff&&(!it.px||it.eff<it.px[0]),who=lay?'one of the photos is':'the photo is';if(ppiAt(it,0)<100)return `<small class="psharp warn">This will look soft even at A4: ${who} quite small. Use a larger copy if you have one.</small>`;return maxSize(it)<P_STD.length-1?`<small class="psharp">Bigger sizes are hidden: ${who} too small to print larger and stay sharp.</small>`:''})()}</label>
   <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(p.add[it.size])}</option>`:''}).join('')}</select></label>
   ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>Mount</option><option value="border"${it.fit==='border'?' selected':''}>White border</option></select></label>`:''}
   ${fr?`<label>Frame<select data-k="style">${P_STYLES.map((x,j)=>`<option value="${j}"${j===(it.style|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
