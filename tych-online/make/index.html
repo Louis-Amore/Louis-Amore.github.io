@@ -426,7 +426,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .pcount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--ink);color:#fff;font-size:12px;font-weight:500;vertical-align:1px}
 .shopstage{overflow-y:auto;place-items:start center;padding:48px 32px}
 .shopwrap{width:min(860px,100%)}
-#lOrder,#bShopOne{background:var(--acc);color:var(--acc-ink);font-weight:600}#lOrder:not(:disabled):hover,#bShopOne:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 85%,#000)}
+#lOrder,#bShopOne{background:#2f6a9c;color:#fff;font-weight:600}#lOrder:not(:disabled):hover,#bShopOne:not(:disabled):hover{background:#245781}#lOrder:disabled,#bShopOne:disabled{background:color-mix(in srgb,#2f6a9c 35%,#fff);color:#fff}
 .pclose{margin:14px 0 2px}.pclose>div{display:flex;gap:12px;flex-wrap:wrap}.pclose figure{margin:0;width:112px}.pclose img{display:block;width:112px;height:112px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r);background:#fff}.mcorner{position:relative;width:112px;height:112px;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--mb);box-shadow:inset 0 0 0 1px rgba(0,0,0,.03)}
 .mcorner span{position:absolute;left:38px;top:38px;right:-8px;bottom:-8px;background:#ddd 0 0/260px auto no-repeat;box-shadow:-3px -3px 0 0 var(--mc),-4px -4px 0 0 rgba(0,0,0,.10),inset 2px 2px 4px rgba(0,0,0,.28)}
 .pclose figcaption{margin-top:5px;font-size:12px;color:var(--mute);line-height:1.3}
@@ -3231,6 +3231,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 @media (prefers-reduced-motion:reduce){#wTpl .tb.next{animation:none}}
 #wTpl .tb svg{width:clamp(34px,5vw,52px);height:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.7}
 #wTpl .tb span{position:absolute;bottom:8px;left:0;right:0;font-size:13px;color:var(--mute)}
+#wTpl .tgo{position:absolute;top:12%;left:0;right:0;font:500 24px/1 Caveat,"Segoe Print",cursive;font-style:normal;color:var(--ink)}
 #wTpl .tb.full{border:0;background:#ddd}#wTpl .tb.full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#wTpl .tb.full svg,#wTpl .tb.full span{display:none}
 #wTpl .tl{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 #wTpl .tl button{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px}
@@ -3243,8 +3244,9 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  let TK=null,SLOTS=[],URLS=[];
  function tplDraw(){const t=TPL[TK],n=SLOTS.filter(Boolean).length;
   tv.innerHTML=`<p class="tt">${n?'Lovely. Fill the rest of the boxes.':`Tap a box to select a photo or ${['','one','two','three','four'][t.k]}`}</p><p class="tc">${t.n} · ${n} of ${t.k} photos added</p>
-   <div class="tp" style="--ar:${t.ar};aspect-ratio:${t.ar};grid-template-columns:${t.cols};grid-template-rows:${t.rows}">${Array.from({length:t.k},(_,i)=>`<button type="button" class="tb${SLOTS[i]?' full':(i===SLOTS.findIndex(x=>x==null)?' next':'')}" data-slot="${i}"${t.span&&i===0?' style="grid-row:span 2"':''} aria-label="Add a photo to box ${i+1}">${SLOTS[i]?`<img src="${URLS[i]}" alt="">`:''}${PLUS}<span>Add a photo</span></button>`).join('')}</div>
+   <div class="tp" style="--ar:${t.ar};aspect-ratio:${t.ar};grid-template-columns:${t.cols};grid-template-rows:${t.rows}">${Array.from({length:t.k},(_,i)=>`<button type="button" class="tb${SLOTS[i]?' full':(i===SLOTS.findIndex(x=>x==null)?' next':'')}" data-slot="${i}"${t.span&&i===0?' style="grid-row:span 2"':''} aria-label="Add a photo to box ${i+1}">${SLOTS[i]?`<img src="${URLS[i]}" alt="">`:''}${!SLOTS[i]&&i===SLOTS.findIndex(x=>x==null)&&tGuide()?'<em class="tgo">Start here</em>':''}${PLUS}<span>Add a photo</span></button>`).join('')}</div>
    <div class="tl"><button type="button" data-tx="other">Pick a different layout</button><button type="button" data-tx="free">Or choose photos and let Tych lay them out</button></div>`}
+ const tGuide=()=>{try{return localStorage.getItem('tych.guide')!=='off'}catch(e){return true}};
  function tplOpen(k){TK=k;SLOTS=Array(TPL[k].k).fill(null);URLS.forEach(u=>u&&URL.revokeObjectURL(u));URLS=[];try{startScr.close()}catch(e){}setMode('layout');lEmpty.hidden=true;tv.hidden=false;tplDraw()}
  function tplClose(){tv.hidden=true;TK=null;if(!L.root)lEmpty.hidden=false}
  async function tplFill(i,files){files=nsort(files.filter(isImg));for(const f of files){let j=SLOTS[i]==null?i:SLOTS.findIndex(x=>x==null);if(j<0)break;SLOTS[j]=f;URLS[j]=URL.createObjectURL(f);i=j}
