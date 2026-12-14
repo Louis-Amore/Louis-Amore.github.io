@@ -23,7 +23,7 @@ a{color:var(--ink)}a:hover{color:var(--accent)}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:#000;border-color:#000;color:#fff}
 .btn:not(.pri):hover{border-color:var(--accent)}
 .mount{background:#fff;box-shadow:0 18px 40px rgba(20,20,20,.16),0 2px 6px rgba(20,20,20,.08)}
-.pair{display:flex;gap:clamp(8px,1.4vw,16px);padding:clamp(14px,3vw,40px)}
+.pair{display:flex;gap:6px;padding:clamp(14px,3vw,40px)}
 .pair img{flex:1;width:50%;object-fit:cover;aspect-ratio:3/2}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -53,7 +53,7 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 .band{background:var(--easel);padding:clamp(36px,6vw,72px) 24px}
 .band figure{margin:0 auto;max-width:960px}
 .band figcaption{margin-top:20px;text-align:center;font-size:15px;color:var(--caption)}
-.trio{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:clamp(3px,.6vw,7px);padding:clamp(14px,3vw,40px);aspect-ratio:16/9.6}
+.trio{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:clamp(14px,3vw,40px);aspect-ratio:16/9.6}
 .trio img{width:100%;height:100%;min-height:0;object-fit:cover}.trio img:first-child{grid-row:span 2}
 </style>
 <main>
@@ -78,7 +78,7 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 .evbig .fr{padding:7px;box-shadow:0 26px 50px rgba(20,20,20,.18),0 3px 8px rgba(20,20,20,.08)}
 .fr.oak{--f:linear-gradient(135deg,#d9bf96,#c9a878 45%,#dcc39d 60%,#c19f70)}.fr.wht{--f:#fbfaf7;box-shadow:0 14px 28px rgba(20,20,20,.12),inset 0 0 0 1px rgba(0,0,0,.06)}
 .mt{--b:#fff;background:var(--b);padding:7%}.evbig .mt{padding:5% 6%}
-.pr{display:grid;gap:clamp(3px,.7vw,6px);background:var(--b)}.ev .pr{gap:3px}.pr img{width:100%;height:100%;object-fit:cover;display:block}
+.pr{display:grid;gap:6px;background:var(--b)}.ev .pr{gap:6px}.pr img{width:100%;height:100%;object-fit:cover;display:block}
 .pr.big2{grid-template-columns:1fr 1fr;aspect-ratio:4/3}.pr.two{grid-template-columns:1fr 1fr;aspect-ratio:3/2}
 .pr.three{grid-template-columns:1fr 1fr 1fr;aspect-ratio:9/4}.pr.trio3{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);aspect-ratio:16/10}.pr.trio3 img:first-child{grid-row:span 2}.pr.trio3r{grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);aspect-ratio:16/10}.pr.trio3r img:first-child{grid-column:2;grid-row:1/3}.pr.mid{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);aspect-ratio:16/8}.pr.topbig{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);aspect-ratio:16/10}.pr.topbig img:first-child{grid-column:1/3}.pr.five{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);aspect-ratio:16/10}.pr.five img:first-child{grid-row:span 2}.pr.four{grid-template-columns:1fr 1fr;aspect-ratio:1}
 .ev h3,.evbig h3{margin:14px 0 4px;font-size:20px;line-height:1.15}.ev p,.evbig p{margin:0;font-size:15px;line-height:1.5;color:var(--caption)}
@@ -112,7 +112,7 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 <style>
 .lays{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:28px 24px;margin-top:32px}
 .lay .stage{background:var(--easel);aspect-ratio:1;display:grid;place-items:center;padding:18px}
-.lay .m{background:#fff;padding:8px;display:grid;gap:5px;box-shadow:0 10px 22px rgba(20,20,20,.14);width:100%}
+.lay .m{background:#fff;padding:8px;display:grid;gap:6px;box-shadow:0 10px 22px rgba(20,20,20,.14);width:100%}
 .lay .m img{width:100%;height:100%;object-fit:cover}
 .lay h3{margin:14px 0 4px;font-size:24px;line-height:1.1}
 .lay p{margin:0;font-size:15px;line-height:1.5;color:var(--caption)}
@@ -146,8 +146,8 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
  <div class="colours">
   <img src="../tych/img/caps-main.jpg" width="900" height="431" alt="Driftwood diptych on an ivory border with a title underneath" loading="lazy">
   <img src="../tych/img/caps-blush.jpg" width="900" height="431" alt="Beach diptych on a blush pink border with a title" loading="lazy">
-  <img src="../tych/img/caps-navy.jpg" width="900" height="431" alt="Street diptych on a navy border with a title" loading="lazy">
-  <img src="../tych/img/caps-sage.jpg" width="900" height="431" alt="Diptych on a sage green border with the title on the right" loading="lazy">
+  <img src="img/caps-navy.jpg" width="900" height="431" alt="Three night photos: rain on glass, a pink umbrella under neon, a neon street, on a navy border with the title Street" loading="lazy">
+  <img src="img/caps-sage.jpg" width="900" height="431" alt="Five bird photos in a row on a sage green border with the title Birdsong on the right" loading="lazy">
  </div>
 </div></section>
 
@@ -183,9 +183,9 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 .gallery{background:var(--easel);margin-top:32px;padding:clamp(24px,5vw,64px) 24px;display:grid;gap:clamp(28px,5vw,56px)}
 .gallery .mount{max-width:960px;margin:0 auto;width:100%}
 .gallery p{max-width:960px;margin:-16px auto 0;width:100%;font-size:15px;color:var(--caption)}
-.gallery .three{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.2vw,14px);padding:clamp(14px,3vw,40px)}
+.gallery .three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:clamp(14px,3vw,40px)}
 .gallery .three img{width:100%;aspect-ratio:2/3;object-fit:cover}
-.gallery .four{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vw,14px);padding:clamp(14px,3vw,40px)}
+.gallery .four{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:clamp(14px,3vw,40px)}
 .gallery .four img{width:100%;aspect-ratio:3/2;object-fit:cover}
 
 </style>
