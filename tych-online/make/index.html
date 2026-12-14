@@ -2628,25 +2628,17 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
  const NAMES={layout:'Layout',border:'Border',carousel:'Carousel',contact:'Contact sheet',shop:'Print shop'};
  const ALL={
   layout:[
-   {el:()=>$('#lAdd'),t:'Add more photos here, or drop them straight onto the layout.'},
-   {el:()=>$('#lCv'),t:'Drop a photo on the edge of another to put it beside, above or below it, or in the middle to replace it. Drag one photo onto another to swap them.'},
-   {el:()=>$('#lBoard .oadd.t'),t:'The + bars round the outside add a photo above, below or beside the whole layout, right across it.'},
-   {el:()=>{const c=$('#lOv .cell');return c&&c.querySelector('.add')?c:null},t:'The + inside a photo adds a photo above, below or beside it within that photo\u2019s space, so the two share it.',show:()=>{const c=$('#lOv .cell');if(c)c.classList.add('gshow')}},
-   {el:()=>$('#lPanel [data-arr]')&&$('#lPanel [data-arr]').parentElement,t:'Rearrange them all at once: Mix, Row, Column or Grid.'},
-   {el:()=>$('#eShape')||sec('#lPanel','Ratio'),t:'Pick the ratio. Auto keeps every photo whole; the others crop to fit.'},
-   {el:()=>$('#eLook')||$('#lLooks'),t:'Borders: start from a look, then fine-tune it below.'},
-   {el:()=>lab('#lPanel [data-k=gap]'),t:'Inside border: Gap is the space between the photos.'},
-   {el:()=>$('#lSides'),t:'Outside border: these add space round the whole layout, on every side or just some.'},
-   {el:()=>$('[data-colors=L]'),t:'Pick the border colour.'},
-   {el:()=>$('#lPanel .wktop'),t:'Finish later? Save work keeps your photos and layout.'},
-   {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop.'}],
+   {el:()=>$('#lBoard'),t:'Welcome to Tych Online! Here’s your print: we’ve laid out your photos and picked a border colour from them.'},
+   {el:()=>$('#wLay'),t:'Try another layout. Each one is shown with your own photos.'},
+   {el:()=>$('#wLook'),t:'Pick a look: border, spacing and colour in one tap.'},
+   {el:()=>$('#lCv'),t:'Drag one photo onto another to swap them. Drop new photos on an edge to add them.'},
+   {el:()=>$('#lPanel details.cust>summary'),t:'Want more control? Everything else is under Customise.'},
+   {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop to choose the size and the frame.'}],
   border:[
-   {el:()=>$('#bPick2'),t:'Add one photo, a handful, or a whole folder.'},
-   {el:()=>$('#bLookT')||$('#bLooks'),t:'Start from a border look.'},
-   {el:()=>$('#bPlaceSec'),t:'Two ways to add a border. Outside goes round the photo and makes it bigger. Inside lays it over the photo\u2019s edges, so the size stays the same.'},
-   {el:()=>$('#bSides'),t:'Set each side, or link them. % keeps the border looking the same on photos of different sizes.'},
-   {el:()=>$('[data-colors=B]'),t:'Pick the colour.'},
-   {el:()=>sec('#mB','Film edges'),t:'Extras if you want them: film edges, captions and a watermark.'},
+   {el:()=>$('#bCv'),t:'Welcome! Here’s your photo, with a border coloured from it.'},
+   {el:()=>$('#wBLook'),t:'Pick a look in one tap.'},
+   {el:()=>$('#bPick2'),t:'Add more photos to give them all the same border.'},
+   {el:()=>$('#mB details.cust>summary'),t:'Fine-tune the sizes, colour and captions under Customise.'},
    {el:()=>$('#bShopOne'),t:'Send this photo, or all of them, to the Print shop.'}],
   carousel:[
    {el:()=>$('#cAdd'),t:'Add one wide photo, or several to run side by side.'},
@@ -3106,10 +3098,14 @@ setTimeout(()=>{
 .wcard .wpv span{display:block;box-shadow:0 2px 6px rgba(20,20,20,.16)}.wcard .wpv span img{height:58px;width:auto;max-width:96px;object-fit:cover;max-height:none;box-shadow:none}
 .wcard .wn{font-size:13px;line-height:1.2;text-align:center}
 details.cust{border-top:1px solid var(--line);padding-top:4px}
-details.cust>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:500;font-size:15px}
+details.cust{border-top:0;padding-top:8px}
+details.cust>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;margin:0 0 4px;padding:14px 18px;min-height:56px;border-radius:var(--r);background:var(--acc);color:var(--acc-ink);font-weight:600;font-size:16px}
+details.cust>summary:hover{background:color-mix(in srgb,var(--acc) 85%,#000)}
+details.cust>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 details.cust>summary::-webkit-details-marker{display:none}
-details.cust>summary::after{content:"+";font-size:20px;line-height:1;color:var(--mute)}details.cust[open]>summary::after{content:"–"}
-details.cust>summary small{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}`;document.head.appendChild(st);
+details.cust>summary::after{content:"+";grid-row:1/3;grid-column:2;font-size:24px;font-weight:400;line-height:1}details.cust[open]>summary::after{content:"–"}
+details.cust>summary small{grid-column:1;font-weight:400;font-size:13px;opacity:.8}
+details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const WL={clean:['Clean white',[1,1,1,1],.35,'#ffffff'],gallery:['Gallery',[4,4,10,4],.5,'#ffffff'],photos:['From your photos',[3,3,3,3],.45,''],black:['Black',[3,3,3,3],.45,'#1d1d1c'],none:['No border',[0,0,0,0],.3,'#ffffff']};
  const WB={clean:['Clean white',[1.2,1.2,1.2,1.2],'#ffffff'],gallery:['Gallery',[5,5,12,5],'#ffffff'],photos:['From your photo',[4,4,4,4],''],black:['Black',[4,4,4,4],'#1d1d1c'],polaroid:['Polaroid',[4,4,18,4],'#ffffff']};
  const hex=v=>'#'+v.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
@@ -3119,12 +3115,36 @@ details.cust>summary small{font-weight:400;color:var(--mute);font-size:13px;marg
   return n?hex([r,g,b].map(v=>v/n*.3+255*.7)):'#f3efe8'}
  const card=(k,name,pv,on)=>`<button type="button" class="wcard" data-w="${k}" aria-pressed="${on}"><span class="wpv">${pv}</span><span class="wn">${name}</span></button>`;
  const sec=(id,title,hint)=>{const s=document.createElement('section');s.className='wpick';s.id=id;s.innerHTML=`<h3>${title}</h3><p class="hint">${hint}</p><div class="wgrid"></div>`;return s};
- function wrapCust(panel,names,extra){if(!panel)return null;const d=document.createElement('details');d.className='cust';d.innerHTML='<summary>Customise<small>size, spacing, colour, caption and more</small></summary>';
+ function wrapCust(panel,names,extra){if(!panel)return null;const d=document.createElement('details');d.className='cust';d.innerHTML='<summary>Customise<small>Ratio, border sizes, colours, caption and more</small></summary>';
   let o=false;try{o=localStorage.getItem('tychweb.cust')==='1'}catch(e){}d.open=o;d.addEventListener('toggle',()=>{try{localStorage.setItem('tychweb.cust',d.open?'1':'0')}catch(e){}});
   const secs=[...panel.querySelectorAll(':scope>section')].filter(s=>{const h=s.querySelector(':scope>h3');return h&&names.includes(h.textContent.trim())});
   const print=[...panel.querySelectorAll(':scope>section')].find(s=>{const h=s.querySelector(':scope>h3');return h&&/Print it|Export/.test(h.textContent)});
   panel.insertBefore(d,print||null);(extra||[]).forEach(e=>e&&d.appendChild(e));secs.forEach(s=>d.appendChild(s));return d}
 
+ const WPREF={lay:null,blook:null};
+ /* ----- Start page: presets on the two cards ----- */
+ {const ss=document.createElement('style');ss.textContent=`
+#startScr .scard>svg,#startScr .scard .sx,#startScr .scard .st{display:none}
+.spre{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;width:100%;max-width:380px;margin:4px 0 6px}
+.spre button{display:grid;gap:5px;justify-items:center;align-content:end;padding:8px 4px 6px;border:1px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer;font:inherit;color:var(--ink)}
+.spre button:hover{border-color:var(--ink)}
+.spre .pv{display:grid;place-items:center;height:58px;width:100%}
+.spre .g{display:grid;gap:2px;box-sizing:border-box;max-height:52px;background:#fff;padding:2px;box-shadow:0 2px 6px rgba(20,20,20,.18)}
+.spre .g img{width:100%;height:100%;object-fit:cover;display:block;min-height:0;min-width:0}
+.spre .bx{box-sizing:border-box;width:82%}.spre .bx img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.spre small{font-size:11.5px;line-height:1.15;text-align:center;color:var(--ink)}
+.shint{margin:0;font-size:13px;color:var(--mute)}`;document.head.appendChild(ss);
+  const I=n=>`../img/${n}.webp`,im=n=>`<img src="${I(n)}" alt="">`,F=['set-family-beach-run','set-family-shore','set-family-heart'],BI=['set-birds-beeeaters','set-birds-robin','set-birds-roller','set-birds-warbler'];
+  const g=(ar,cols,rows,cells)=>`<span class="g" style="aspect-ratio:${ar};width:min(100%,${Math.round(52*ar)}px);grid-template-columns:${cols};grid-template-rows:${rows}">${cells}</span>`;
+  const LP=[['side','Side by side',g('1.5','1fr 1fr','1fr',im(F[0])+im(F[2]))],['across','Three across',g('2.2','1fr 1fr 1fr','1fr',F.map(im).join(''))],
+   ['big','One big, two small',g('1.5','2fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im(F[0])}</span>`+im(F[1])+im(F[2]))],['grid','A grid',g('1.2','1fr 1fr','1fr 1fr',BI.map(im).join(''))]];
+  const BP=[['clean','Clean white','#fff','1.5px'],['gallery','Gallery','#fff','4px 4px 10px'],['photos','From your photo','#efe5d9','4px'],['black','Black','#1d1d1c','4px'],['polaroid','Polaroid','#fff','3px 3px 12px']];
+  const lc=$('#startScr .scard[data-s=layout]'),bc=$('#startScr .scard[data-s=border]');
+  const put=(c,html,hint)=>{if(!c)return;const h=c.querySelector('h2');const d=document.createElement('div');d.className='spre';d.innerHTML=html;d.style.setProperty('--n',d.children.length);c.insertBefore(d,h);
+   const p=c.querySelector(':scope>p');if(p){const q=document.createElement('p');q.className='shint';q.textContent=hint;p.after(q)}};
+  put(lc,LP.map(([k,n,h])=>`<button type="button" data-lp="${k}"><span class="pv">${h}</span><small>${n}</small></button>`).join(''),'Tap a layout to start, or choose your photos and try them all.');
+  put(bc,BP.map(([k,n,c,pd])=>`<button type="button" data-bp="${k}"><span class="pv"><span class="bx" style="display:block;background:${c};padding:${pd};box-shadow:0 2px 6px rgba(20,20,20,.18)">${im('set-family-shore')}</span></span><small>${n}</small></button>`).join(''),'Tap a look to start. One photo or a whole set.');
+  document.addEventListener('click',e=>{const a=e.target.closest('[data-lp]');if(a)WPREF.lay=a.dataset.lp;const b=e.target.closest('[data-bp]');if(b)WPREF.blook=b.dataset.bp},true)}
  /* ----- Layout ----- */
  const lp=$('#lPanel');const photosL=[...lp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
  const sLay=sec('wLay','Pick a layout','Shown with your photos.'),sLook=sec('wLook','Pick a look','Border, spacing and colour in one tap.');
@@ -3158,7 +3178,7 @@ details.cust>summary small{font-weight:400;color:var(--mute);font-size:13px;marg
  sLook.onclick=e=>{const b=e.target.closest('.wcard');if(b)setLook(b.dataset.w)};
  let lastN=L.root?leaves(L.root).length:0,tq=0;
  const _upd=update;update=function(){const r=_upd.apply(this,arguments);if(!busy){const n=L.root?leaves(L.root).length:0;
-   if(lastN===0&&n>0){lastN=n;setTimeout(()=>{if(n>=2)setArr(defArr(n),true);setLook('photos',true);[250,900,1800].forEach(t=>setTimeout(()=>{lp.scrollTop=0},t))},0)}else lastN=n;
+   if(lastN===0&&n>0){lastN=n;setTimeout(()=>{let w=WPREF.lay;if(w==='across'&&n===2)w='side';if(w==='side'&&n>2)w='across';if(n>=2)setArr(w&&cands(n).some(c=>c[0]===w)?w:defArr(n),true);clearTimeout(WPREF.lt);WPREF.lt=setTimeout(()=>{WPREF.lay=null},4000);setLook('photos',true);[250,900,1800].forEach(t=>setTimeout(()=>{lp.scrollTop=0},t))},0)}else lastN=n;
    clearTimeout(tq);tq=setTimeout(paintRows,90)}return r};
  paintRows();
 
@@ -3180,7 +3200,7 @@ details.cust>summary small{font-weight:400;color:var(--mute);font-size:13px;marg
   sB.onclick=e=>{const b=e.target.closest('.wcard');if(b)setB(b.dataset.w)};
   let lastB=BF.length,lastBi=bi;const _pb=paintB;
   paintB=async function(){const was=lastB,wi=lastBi;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
-   if(was===0&&BF.length>0){B.wcol=bColour();await setB('photos');[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
+   if(was===0&&BF.length>0){B.wcol=bColour();await setB(WPREF.blook||'photos');clearTimeout(WPREF.bt);WPREF.bt=setTimeout(()=>{WPREF.blook=null},4000);[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
   bPaint()}
 },0);
 
