@@ -1690,7 +1690,7 @@ $('#lExport').onclick=async()=>{if(!G||G.bad)return toast('Fix the size first: t
 const B=S.B,thumbs=new Map();
 function sides(w,h){const f=B.unit==='%'?Math.max(w,h)/100:B.unit==='cm'?B.dpi/2.54:1;return{t:Math.round(B.t*f),r:Math.round(B.r*f),b:Math.round(B.b*f),l:Math.round(B.l*f)}}
 const SIZES=[['orig','Original size',0,0],['ig-square','Instagram square',1080,1080],['ig-portrait','Instagram 4:5',1080,1350],['ig-tall','Instagram 3:4',1080,1440],['ig-landscape','Instagram landscape',1080,566],['story','Stories, Reels, TikTok 9:16',1080,1920],['pinterest','Pinterest 2:3',1000,1500],['linkedin','LinkedIn landscape',1200,628],['x','X 16:9',1600,900],['print','Print size',0,0]];
-const target=(w,h)=>{if(B.size==='custom'){B.size='orig';B.rz='exact';B.rv=B.cw||1080;B.rv2=B.ch||1350}
+const target=(w,h)=>{if(B.sq&&B.unit==='%'&&B.size!=='print'&&w&&h){const s=Math.min(w,h),H=s/(1-(B.t+B.b)/100);return[Math.round(s+(B.l+B.r)/100*H),Math.round(H)]}if(B.size==='custom'){B.size='orig';B.rz='exact';B.rv=B.cw||1080;B.rv2=B.ch||1350}
  if(B.size==='orig')return B.rz==='exact'&&B.rv>0?[clamp(Math.round(B.rv),16,20000),clamp(Math.round(B.rv2||B.rv),16,20000)]:null;if(B.size==='print'){const land=B.porient==='l'||(B.porient==='match'&&(w||3)>(h||2));return paperPx(B.paper,land,B.dpi,20,30)}if(B.size==='custom')return[clamp(Math.round(B.cw),100,16000),clamp(Math.round(B.ch),100,16000)];const z=SIZES.find(x=>x[0]===B.size);return z?[z[2],z[3]]:null};
 /* plan: output size and where the photo goes, for a photo of w x h */
 /* ---- camera details in the border ---- */
@@ -1780,7 +1780,7 @@ function planCore(w,h,x,paint){const T=target(w,h),put=(ctx,src,a,b,c,d)=>paint?
    else{ctx.drawImage(src,0,0,w*k,h*k);ctx.fillRect(0,0,w*k,sd.t*k);ctx.fillRect(0,(h-sd.b)*k,w*k,sd.b*k);ctx.fillRect(0,0,sd.l*k,h*k);ctx.fillRect((w-sd.r)*k,0,sd.r*k,h*k)}
    if(out)drawCap(ctx,x,Math.max(w,h),sd.l,sd.l+w,sd.t+h,H,k);else drawCap(ctx,x,Math.max(w,h),sd.l,w-sd.r,h-sd.b,h,k)}}}
  const [W,H]=T,f=B.unit==='%'?Math.max(W,H)/100:B.unit==='cm'?B.dpi/2.54:1,m={t:B.t*f,r:B.r*f,b:Math.max(B.b*f,capBand(Math.max(W,H))),l:B.l*f};
- const iw=Math.max(1,W-m.l-m.r),ih=Math.max(1,H-m.t-m.b),z=B.fit==='fill'?Math.max(iw/w,ih/h):Math.min(iw/w,ih/h),dw=w*z,dh=h*z,dx=m.l+(iw-dw)/2,dy=m.t+(ih-dh)/2;
+ const iw=Math.max(1,W-m.l-m.r),ih=Math.max(1,H-m.t-m.b),z=(B.fit==='fill'||B.sq)?Math.max(iw/w,ih/h):Math.min(iw/w,ih/h),dw=w*z,dh=h*z,dx=m.l+(iw-dw)/2,dy=m.t+(ih-dh)/2;
  return{W,H,dw,dh,draw(ctx,src,k){ctx.fillStyle=B.color;ctx.fillRect(0,0,W*k,H*k);ctx.save();ctx.beginPath();ctx.rect(m.l*k,m.t*k,iw*k,ih*k);ctx.clip();put(ctx,src,dx*k,dy*k,dw*k,dh*k);ctx.restore();
   const px0=Math.max(m.l,dx),px1=Math.min(m.l+iw,dx+dw),pb=Math.min(m.t+ih,dy+dh),bd=capBand(Math.max(W,H));drawCap(ctx,x,Math.max(W,H),px0,px1,pb,Math.min(H,pb+bd),k)}}}
 /* halve a big image step by step before the final resize, for a sharper result */
@@ -3125,26 +3125,32 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* ----- Start page: presets on the two cards ----- */
  {const ss=document.createElement('style');ss.textContent=`
 #startScr .scard>svg,#startScr .scard .sx,#startScr .scard .st{display:none}
-.spre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:420px;margin:4px 0 8px}
-.spre.b5{grid-template-columns:repeat(3,minmax(0,1fr))}
+#startScr .scard{grid-row:span 5}#startScr .scard .sb{min-height:0;align-self:end}
+.spre{--ph:92px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:420px;margin:4px 0 8px}
 .spre button{display:grid;gap:8px;justify-items:center;align-content:end;padding:14px 8px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 8px rgba(20,20,20,.06);transition:border-color .15s,box-shadow .15s,transform .15s}
 .spre button:hover{border-color:var(--ink);box-shadow:0 8px 20px rgba(20,20,20,.12);transform:translateY(-1px)}
 .spre .pv{display:grid;place-items:center;height:96px;width:100%}
-.spre .g{display:grid;gap:3px;box-sizing:border-box;max-height:92px;background:#fff;padding:2px;box-shadow:0 2px 6px rgba(20,20,20,.18)}
+.spre .g{display:grid;gap:3px;box-sizing:border-box;height:var(--ph);background:#fff;padding:2px;box-shadow:0 2px 6px rgba(20,20,20,.18)}
 .spre .g img{width:100%;height:100%;object-fit:cover;display:block;min-height:0;min-width:0}
-.spre .bx{box-sizing:border-box;width:78%}.spre .bx img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.spre .bx{box-sizing:border-box;display:flex;width:calc(var(--ph) * 1.5);height:var(--ph);box-shadow:0 2px 6px rgba(20,20,20,.18)}.spre .bx img{display:block;flex:1;min-width:0;min-height:0;width:100%;object-fit:cover}
+.scard h2.mine{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(30px,3.2vw,40px);line-height:1.05;letter-spacing:-.01em}.scard h2.mine i{color:#a9cbe8}
 .spre small{font-size:14px;font-weight:500;line-height:1.2;text-align:center;color:var(--ink)}
-.shint{margin:0;font-size:13px;color:var(--mute)}`;document.head.appendChild(ss);
+.shint{margin:0;font-size:13px;color:var(--mute)}
+@media (max-width:520px){.spre{--ph:72px}.spre .pv{height:76px}}`;document.head.appendChild(ss);
   const I=n=>`../img/${n}.webp`,im=n=>`<img src="${I(n)}" alt="">`,F=['set-family-beach-run','set-family-shore','set-family-heart'],BI=['set-birds-beeeaters','set-birds-robin','set-birds-roller','set-birds-warbler'];
-  const g=(ar,cols,rows,cells)=>`<span class="g" style="aspect-ratio:${ar};width:min(100%,${Math.round(92*ar)}px);grid-template-columns:${cols};grid-template-rows:${rows}">${cells}</span>`;
-  const LP=[['side','Side by side',g('2','1fr 1fr','1fr',im(F[0])+im(F[2]))],['across','Three across',g('2','1fr 1fr 1fr','1fr',F.map(im).join(''))],
-   ['big','One big, two small',g('1.5','2fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im(F[0])}</span>`+im(F[1])+im(F[2]))],['grid','A grid of four',g('1.5','1fr 1fr','1fr 1fr',BI.map(im).join(''))]];
-  const BP=[['clean','Clean white','#fff','1.5px'],['gallery','Gallery','#fff','4px 4px 10px'],['photos','From your photo','#efe5d9','4px'],['black','Black','#1d1d1c','4px'],['polaroid','Polaroid','#fff','3px 3px 12px']];
+  const g=(ar,cols,rows,cells)=>`<span class="g" style="aspect-ratio:${ar};width:calc(var(--ph) * ${ar});grid-template-columns:${cols};grid-template-rows:${rows}">${cells}</span>`;
+  const LP=[['side','Side by side',g('1.5','1fr 1fr','1fr',im('set-pink-doors')+im('set-pink-stairs'))],
+   ['across','Three across',g('1.5','1fr 1fr 1fr','1fr',['set-line-corridor','set-line-steps','set-line-stripes'].map(im).join(''))],
+   ['big','One big, two small',g('1.5','2fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im('set-yellow-lemons')}</span>`+im('set-yellow-door')+im('pop-yellow-1'))],
+   ['grid','A grid of four',g('0.8','1fr 1fr','1fr 1fr',BI.map(im).join(''))]];
+  const BP=[['photos','From your photo','#caa08f','5px'],['gallery','Gallery','#fff','6px 6px 15px'],['black','Black','#1d1d1c','5px'],['polaroid','Polaroid','#fff','5px 5px 22px']];
   const lc=$('#startScr .scard[data-s=layout]'),bc=$('#startScr .scard[data-s=border]');
   const put=(c,html,hint,cls)=>{if(!c)return;const h=c.querySelector('h2');const d=document.createElement('div');d.className='spre '+(cls||'');d.innerHTML=html;d.style.setProperty('--n',d.children.length);c.insertBefore(d,h);
    const p=c.querySelector(':scope>p');if(p){const q=document.createElement('p');q.className='shint';q.textContent=hint;p.after(q)}};
-  put(lc,LP.map(([k,n,h])=>`<button type="button" data-lp="${k}"><span class="pv">${h}</span><small>${n}</small></button>`).join(''),'Tap a layout to start, then fill it with your photos.');
-  put(bc,BP.map(([k,n,c,pd])=>`<button type="button" data-bp="${k}"><span class="pv"><span class="bx" style="display:block;background:${c};padding:${pd};box-shadow:0 2px 6px rgba(20,20,20,.18)">${im('set-family-shore')}</span></span><small>${n}</small></button>`).join(''),'Tap a look, then choose one photo or a whole set.','b5');
+  put(lc,LP.map(([k,n,h])=>`<button type="button" data-lp="${k}"><span class="pv">${h}</span><small>${n}</small></button>`).join(''),'Tap a layout and fill it with your photos. Or just choose photos and Tych will put them together for you.');
+  put(bc,BP.map(([k,n,c,pd])=>`<button type="button" data-bp="${k}"><span class="pv"><span class="bx" style="background:${c};padding:${pd}${k==='polaroid'?';width:calc(var(--ph) - 17px)':''}">${im('lay-sunset')}</span></span><small>${n}</small></button>`).join(''),'Tap a look, then add one photo or a whole set. More looks inside.');
+  {const q=lc&&lc.querySelector(':scope>p:not(.shint)');if(q)q.textContent='Put two or more photos together in one print.'}
+  [[lc,'layout'],[bc,'border']].forEach(([c,w])=>{const h=c&&c.querySelector('h2');if(h){h.className='mine';h.innerHTML=`Create my own <i>${w}.</i>`}});
 }
  /* ----- Layout ----- */
  const lp=$('#lPanel');const photosL=[...lp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
@@ -3187,7 +3193,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const TPL={side:{n:'Side by side',ratio:'2:1',k:2,cols:'1fr 1fr',rows:'1fr',ar:2},
   across:{n:'Three across',ratio:'2:1',k:3,cols:'1fr 1fr 1fr',rows:'1fr',ar:2},
   big:{n:'One big, two small',ratio:'3:2',k:3,cols:'2fr 1fr',rows:'1fr 1fr',ar:1.5,span:true},
-  grid:{n:'A grid of four',ratio:'3:2',k:4,cols:'1fr 1fr',rows:'1fr 1fr',ar:1.5}};
+  grid:{n:'A grid of four',ratio:'4:5',k:4,cols:'1fr 1fr',rows:'1fr 1fr',ar:.8}};
  const PLUS='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="3"/><path d="M24 15v18M15 24h18"/></svg>';
  {const ts=document.createElement('style');ts.textContent=`
 #wTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;background:var(--easel)}
@@ -3250,8 +3256,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const bt=document.createElement('div');bt.id='wBTpl';bt.hidden=true;bStage.appendChild(bt);let BK='photos';
  function btDraw(){const w=WB[BK],p=w[1],col=w[2]||'#e9dccb';
   bt.innerHTML=`<p class="tt" style="margin:0;font:500 30px/1.15 Caveat,'Segoe Print',cursive;text-align:center">Tap the box to add a photo</p>
-   <p class="tc" style="margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center">${w[0]} border${BK==='photos'?', coloured from your photo':''} · one photo or a whole set</p>
-   <div class="bpp" style="background:${col};padding:${p[0]*2/3}% ${p[1]}% ${p[2]*2/3}% ${p[3]}%"><button type="button" class="tb" data-badd aria-label="Add photos">${PLUS}<span>Add photos</span></button></div>
+   <p class="tc" style="margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center">${w[0]} border${BK==='photos'?', coloured from your photo':BK==='polaroid'?', photo cropped square':''} · one photo or a whole set</p>
+   <div class="bpp" style="background:${col};${BK==='polaroid'?(()=>{const H=1/(1-(p[0]+p[2])/100),W=1+(p[1]+p[3])/100*H,q=v=>(v*H/W).toFixed(2)+'%';return `aspect-ratio:${(W/H).toFixed(3)};width:min(80%,calc(min(46vh,420px) * ${(W/H).toFixed(3)}));padding:${q(p[0])} ${q(p[1])} ${q(p[2])} ${q(p[3])}`})():`padding:${p[0]*2/3}% ${p[1]}% ${p[2]*2/3}% ${p[3]}%`}"><button type="button" class="tb" data-badd aria-label="Add photos">${PLUS}<span>Add photos</span></button></div>
    <div class="bl" role="group" aria-label="Border look">${Object.keys(WB).map(k=>`<button type="button" data-bk="${k}" aria-pressed="${k===BK}">${WB[k][0]}</button>`).join('')}</div>
    <div class="tl" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center"><button type="button" data-btx="free" style="background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px">Or choose a whole folder</button></div>`}
  function btOpen(k){BK=WB[k]?k:'photos';try{startScr.close()}catch(e){}setMode('border');$('#bEmpty').hidden=true;bt.hidden=false;btDraw()}
@@ -3280,8 +3286,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
    t.getContext('2d').drawImage(c,x0,(c.height-h)/2,w,h,0,0,t.width,t.height);bSrc=t.toDataURL('image/jpeg',.82);
    sB.querySelector('.wgrid').innerHTML=Object.entries(WB).map(([id,o])=>{const col=o[2]||B.wcol||bColour();const [tt,rr,bb,ll]=o[1];
     const on=B.wlook===id&&B.unit==='%'&&B.t===tt&&B.b===bb&&B.color===(o[2]||B.wcol);
-    return card(id,o[0],`<span style="background:${col};padding:${tt*0.8}% ${rr*0.8}% ${bb*0.8}% ${ll*0.8}%"><img src="${bSrc}" alt=""></span>`,on)}).join('')}
-  function setB(k){const o=WB[k];if(!o[2]&&!B.wcol)B.wcol=bColour();B.unit='%';[B.t,B.r,B.b,B.l]=o[1];B.link=o[1].every(x=>x===o[1][0]);B.color=o[2]||B.wcol;B.wlook=k;try{syncB()}catch(e){}try{syncBc()}catch(e){}return paintB()}
+    return card(id,o[0],id==='polaroid'?`<span style="background:${col};padding:4% 4% 18% 4%;width:52%;margin:0 auto;display:block"><img src="${bSrc}" alt="" style="aspect-ratio:1/1;object-fit:cover;width:100%;height:auto;display:block"></span>`:`<span style="background:${col};padding:${tt*0.8}% ${rr*0.8}% ${bb*0.8}% ${ll*0.8}%"><img src="${bSrc}" alt=""></span>`,on)}).join('')}
+  function setB(k){const o=WB[k];if(!o[2]&&!B.wcol)B.wcol=bColour();B.unit='%';[B.t,B.r,B.b,B.l]=o[1];B.link=o[1].every(x=>x===o[1][0]);B.color=o[2]||B.wcol;B.wlook=k;B.sq=k==='polaroid';try{syncB()}catch(e){}try{syncBc()}catch(e){}return paintB()}
   sB.onclick=e=>{const b=e.target.closest('.wcard');if(b)setB(b.dataset.w)};
   let lastB=BF.length,lastBi=bi;const _pb=paintB;
   paintB=async function(){const was=lastB,wi=lastBi;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
