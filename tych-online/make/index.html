@@ -3314,6 +3314,23 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   const _in=insert;insert=function(t,side,ids){const room=Math.max(0,LMAX-inL());if(ids&&ids.length>room)ids=ids.slice(0,room);return _in.call(this,t,side,ids||[])};
   const _ab=addB;addB=async function(files){let f=nsort((files||[]).filter(isImg));const room=Math.max(0,Math.min(BMAX-BF.length,TOTAL-used()));
    if(f.length&&f.length>room){if(!room)return;f=f.slice(0,room)}return _ab.call(this,f.length?f:files)}}
+
+ /* ----- Lightbox colour: three little squares on the work area (cream, dark grey, black), remembered on this device ----- */
+ {const LB=[['cream','Cream','#e8e3d8',0],['grey','Dark grey','#3b3b3a',1],['black','Black','#0e0e0e',1]];
+  const st=document.createElement('style');st.textContent=`
+#lStage,#bStage{background:var(--lb,var(--easel))}#wTpl,#wBTpl{background:var(--lb,var(--easel))!important}
+.lbsw{position:absolute;top:14px;right:14px;z-index:8;display:flex;gap:8px}
+.lbsw button{width:22px;height:22px;padding:0;border-radius:4px;border:1px solid rgba(0,0,0,.25);box-shadow:0 0 0 1px rgba(255,255,255,.35);cursor:pointer}
+.lbsw button[aria-pressed=true]{outline:2px solid var(--lbo,#1b1b1a);outline-offset:2px}
+.stage.lbdark{--ink:#ecebe8;--mute:#b9b8b4;--line:rgba(255,255,255,.28);--lbo:#ecebe8;color:#ecebe8}
+.stage.lbdark .tb,.stage.lbdark .bpp,.stage.lbdark .bl button{--ink:#1b1b1a;--mute:#6b6b6b}`;document.head.appendChild(st);
+  let cur='cream';try{cur=localStorage.getItem('tychweb.lb')||'cream'}catch(e){}
+  const stages=['#lStage','#bStage'].map(s=>$(s)).filter(Boolean);
+  const apply=k=>{const o=LB.find(x=>x[0]===k)||LB[0];cur=o[0];stages.forEach(sg=>{sg.style.setProperty('--lb',o[2]);sg.classList.toggle('lbdark',!!o[3]);sg.querySelectorAll('.lbsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===cur))});try{localStorage.setItem('tychweb.lb',cur)}catch(e){}};
+  stages.forEach(sg=>{const d=document.createElement('div');d.className='lbsw';d.setAttribute('role','group');d.setAttribute('aria-label','Background colour');
+   d.innerHTML=LB.map(([k,n,c])=>`<button type="button" data-lb="${k}" title="${n} background" aria-label="${n} background" style="background:${c}"></button>`).join('');
+   d.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b){e.stopPropagation();apply(b.dataset.lb)}});sg.appendChild(d)});
+  apply(cur)}
  /* ----- Border ----- */
  const bp=$('#mB .panel');if(bp){const photosB=[...bp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
   const sB=sec('wBLook','Pick a look','Border and colour in one tap.');bp.insertBefore(sB,photosB?photosB.nextSibling:bp.firstChild);
