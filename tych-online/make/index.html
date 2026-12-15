@@ -2832,7 +2832,10 @@ const P_GLAZE=[{name:'Standard (acrylic)',short:'acrylic',add:[0,0,0,0,0,0,0,0,0
 /* Starting prices in £ including VAT, by finish then size (long edge 40, 50, 60, 80, 100, 120 cm). Set from UK lab prices, Dec 2026: change once the print partner's trade prices are in. */
 const P_PRICE=[[22,30,32,40,45,55,72,95,130],[38,48,50,62,68,82,110,145,195],[49,65,69,85,92,119,175,239,329]];
 /* Delivery per order: [prints and mounted, any framed print]. Starting guesses: replace with the print partner's rates. */
-const P_ZONES=[['uk','United Kingdom',4.95,9.95],['eu','Europe',9.95,24.95],['na','USA and Canada',14.95,39.95],['row','Rest of the world',19.95,49.95]];
+/* delivery: prints, then orders with a frame. Set close to Prodigi's Standard tracked delivery (checked 15 Dec 2026, January 2027 prices):
+   UK print 6.05, framed 7.25-14.50; Europe (from NL) print 6.48, framed 7.11-20.07; USA (made in the US) print 10.12, framed 17.12-46.70.
+   Rest of the world not checked yet. */
+const P_ZONES=[['uk','United Kingdom',4.95,9.95],['eu','Europe',7.95,12.95],['na','USA and Canada',11.95,24.95],['row','Rest of the world',19.95,49.95]];
 /* Discount codes: percent off the prints (not delivery). WELCOME10 is an example: change or remove before launch.
    At checkout the code must be checked again by the server, as anything in the page can be read. */
 const P_CODES={WELCOME10:{pct:10,label:'10% off your prints'}};
@@ -2842,11 +2845,12 @@ const P_CODES={WELCOME10:{pct:10,label:'10% off your prints'}};
    all three papers are global unframed (made in Prodigi's UK, EU, US and Australian labs). Check Lustre framing with Prodigi. */
 const P_PAPERS=[
  {id:'ema',name:'Enhanced Matte Art',short:'matte art paper',about:'Smooth matte paper, 200 gsm. Our standard paper.',add:[0,0,0,0,0,0,0,0,0],framed:'all'},
- {id:'hpr',name:'Hahnemühle Photo Rag',short:'Hahnemühle Photo Rag',about:'Fine art paper made of 100% cotton, 308 gsm, with a soft texture and deep blacks.',add:[12,16,18,22,26,32,48,70,95],framed:['GB']},
+ {id:'hpr',name:'Hahnemühle Photo Rag',short:'Hahnemühle Photo Rag',about:'Fine art paper made of 100% cotton, 308 gsm, with a soft texture and deep blacks.',add:[12,16,18,22,26,32,48,70,95],framed:[]},
  {id:'lpp',name:'Lustre photo paper',short:'lustre photo paper',about:'Photo paper with a soft sheen, 240 gsm.',add:[3,4,4,5,6,7,10,14,19],framed:[]},
  /* Basic: Prodigi's Wall Art Poster paper (BLP), global. Cheaper than the standard paper, so its amounts take money off. Not offered framed. */
- /* Hahnemühle German Etching (HGE): Prodigi's cost is about £1 to £37 more than the standard paper; framed on it is UK-only and much dearer, so prints only for now */
- {id:'hge',name:'Hahnemühle German Etching',short:'Hahnemühle German Etching',about:'Fine art paper with a soft, velvety etching texture, 310 gsm.',add:[8,14,14,18,20,28,42,32,80],framed:[]},
+ /* Hahnemühle papers (Photo Rag, German Etching): Prodigi charges the same for both, £1 to £37 more than the standard paper.
+    Framed, Prodigi makes them as a much dearer UK-only product, so for now both are for prints without a frame. */
+ {id:'hge',name:'Hahnemühle German Etching',short:'Hahnemühle German Etching',about:'Fine art paper with a soft, velvety etching texture, 310 gsm.',add:[12,16,18,22,26,32,48,70,95],framed:[]},
  {id:'blp',name:'Basic poster paper',short:'basic poster paper',about:'Lighter matte paper, 170 gsm. Good value for everyday prints.',add:[-6,-8,-8,-9,-10,-12,-16,-22,-30],framed:[]}];
 /* the order papers appear in the menu: cheapest first */
 const P_ORDER=[4,0,2,3,1];
