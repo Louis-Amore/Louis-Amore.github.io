@@ -517,7 +517,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pitem .prm{background:none;border:0;padding:8px 0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 .pitem .prm:hover{color:var(--ink)}
-.pleft{display:grid;gap:18px;justify-items:center}.pedit{width:100%;justify-content:center;min-height:50px;font-weight:600;font-size:15px}.pleft .pedit.ghost{background:var(--acc);border-color:var(--acc);color:#1b1b1a}.pleft .pedit.ghost:hover{filter:brightness(.95)}.pleft{row-gap:12px}.pleft .pedit{justify-content:flex-start;padding-left:22px;gap:12px;font-size:15px;font-weight:600;letter-spacing:0}.pleft .pedit svg{flex:0 0 18px}.pitem .pleft .pedit{grid-column:1/-1;width:100%;white-space:nowrap}.pleft .ponwall{margin-bottom:6px}.pedit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.pnoed{margin:0;font-size:13px;line-height:1.45;color:var(--mute);text-align:center}
+.pleft{display:grid;gap:18px;justify-items:center}.pedit{width:100%;justify-content:center;min-height:50px;font-weight:600;font-size:15px}.pleft .pedit.ghost{background:var(--acc);border-color:var(--acc);color:#1b1b1a}.pleft .pedit.ghost:hover{filter:brightness(.95)}.pleft{row-gap:12px}.pleft .pedit{justify-content:center;padding:0 16px;gap:12px;font-size:15px;font-weight:600;letter-spacing:0}.pleft .pedit svg{flex:0 0 18px}.pleft .pedit .plbl{display:inline-block;text-align:left}.pitem .pleft .pedit{grid-column:1/-1;width:100%;white-space:nowrap}.pleft .ponwall{margin-bottom:6px}.pedit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.pnoed{margin:0;font-size:13px;line-height:1.45;color:var(--mute);text-align:center}
 .pempty{text-align:center;padding:48px 24px;border-top:1px solid var(--ink)}
 .pempty p{margin:0 0 18px;font-size:17px;color:var(--ink)}
 .psum{font-size:15px;margin-bottom:18px;border-top:1px solid var(--ink)}
@@ -3155,9 +3155,9 @@ setMode=function(m){const shop=m==='shop';$('#mP').hidden=!shop;$('#tabP').setAt
  ['#mL','#mB','#mC','#mK'].forEach(x=>$(x).hidden=true);['#tabL','#tabB','#tabC','#tabK'].forEach(x=>$(x).setAttribute('aria-selected',false));
  mode='shop';try{undoUI()}catch(e){}shopRender()};
 const viewShop=()=>setMode('shop');
-/* the two big buttons under each print: their words are spread to the same width */
-{const eq=()=>$$('#pList .pleft').forEach(pl=>{const ls=[...pl.querySelectorAll('.plbl')];if(ls.length<2)return;ls.forEach(l=>l.style.letterSpacing='');
-  const w=ls.map(l=>l.getBoundingClientRect().width),mx=Math.max(...w);ls.forEach((l,k)=>{const n=l.textContent.length;if(n>0&&mx-w[k]>.5)l.style.letterSpacing=((mx-w[k])/n).toFixed(2)+'px'})});
+/* the two big buttons under each print: their words start in the same place (the shorter one just ends sooner) */
+{const eq=()=>$$('#pList .pleft').forEach(pl=>{const ls=[...pl.querySelectorAll('.plbl')];if(ls.length<2)return;ls.forEach(l=>{l.style.letterSpacing='';l.style.minWidth=''});
+  const mx=Math.max(...ls.map(l=>l.getBoundingClientRect().width));ls.forEach(l=>{l.style.minWidth=Math.ceil(mx)+'px'})});
  new MutationObserver(()=>requestAnimationFrame(eq)).observe($('#pList'),{childList:true,subtree:true});addEventListener('resize',()=>requestAnimationFrame(eq))}
 /* Back and Forward in the browser move between Layout, Border and the Print shop instead of leaving the page.
    Sending the same layout again replaces its print in the Print shop, so going back and forth never makes a second copy. */
