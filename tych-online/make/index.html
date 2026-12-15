@@ -1017,7 +1017,7 @@ body.paid .pdl{display:none!important}
    <button type="button" class="dlCode pdl" id="pDlCode">Ordered already? Download your files</button>
    <p id="pPaid">Downloads are open: use the buttons under each print.</p>
    <p class="err pmsg" id="pMsg" role="status"></p>
-   <p class="hint">We print your photos exactly as they are. Printed on fine art paper and checked by hand. No VAT is added: the price you see is the price you pay. Every print comes with its file to download, free, as soon as you’ve paid.</p>
+   <p class="hint">We print your photos exactly as they are. Printed on fine art paper and checked by hand. No VAT is added: the price you see is the price you pay. Every print comes with its file to download, free, as soon as you’ve paid. <a href="../terms/" target="_blank" rel="noopener">Terms of sale</a> · <a href="mailto:hello.tychonline@gmail.com">hello.tychonline@gmail.com</a></p>
   </section>
  </aside>
 </section>
@@ -3271,7 +3271,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 .spre button{display:grid;gap:8px;justify-items:center;align-content:end;padding:14px 8px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 8px rgba(20,20,20,.06);transition:border-color .15s,box-shadow .15s,transform .15s}
 #lEmpty.wle,#bEmpty.wle{gap:14px}#lEmpty.wle>[hidden],#bEmpty.wle>[hidden]{display:none}#lEmpty.wle h2.mine,#bEmpty.wle h2.mine{margin:0;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(32px,3.4vw,44px);line-height:1.05;letter-spacing:-.01em}#lEmpty.wle h2.mine i,#bEmpty.wle h2.mine i{color:#a9cbe8}
 #lEmpty.wle .wlp,#bEmpty.wle .wlp{margin:0;font-size:15px;color:var(--ink);max-width:420px;text-align:center}#lEmpty.wle .wlp.small,#bEmpty.wle .wlp.small{font-size:14px;color:var(--mute);margin-top:4px}#lEmpty.wle .spre,#bEmpty.wle .spre{margin:6px auto}
-.panel h3:not(details.cust h3){display:flex;justify-content:center;align-items:center;box-sizing:border-box;width:140px;padding:8px;border:0;border-radius:var(--r);line-height:1;background:var(--acc);color:#1b1b1a!important;font-weight:600}
+.panel h3{display:flex;justify-content:center;align-items:center;box-sizing:border-box;width:140px;padding:8px;border:0;border-radius:var(--r);line-height:1;background:var(--acc);color:#1b1b1a!important;font-weight:600}.panel h3.hx{margin:18px 0 10px}
 .spre button:hover{border-color:var(--ink);box-shadow:0 8px 20px rgba(20,20,20,.12);transform:translateY(-1px)}
 .spre .pv{display:grid;place-items:center;height:96px;width:100%}
 .spre .g{display:grid;gap:3px;box-sizing:border-box;height:var(--ph);background:#fff;padding:2px;box-shadow:0 2px 6px rgba(20,20,20,.18)}
@@ -3470,6 +3470,11 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   paintB=async function(){const was=lastB,wi=lastBi;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
    if(was===0&&BF.length>0){B.wcol=bColour();await setB(WPREF.blook||'clean');clearTimeout(WPREF.bt);WPREF.bt=setTimeout(()=>{WPREF.blook=null},4000);[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
   bPaint()}
+ /* Gap, Outer border and Colour get the same heading box as Pick a look (Louis, 15 Dec 2026) */
+ document.querySelectorAll('.panel label.f, .panel p.hint').forEach(el=>{const tn=el.firstChild,txt=(el.tagName==='P'?el.textContent:tn&&tn.nodeType===3?tn.textContent:'').trim();
+  if(!['Gap','Outer border','Colour'].includes(txt)||el.dataset.hx)return;el.dataset.hx=1;const h=document.createElement('h3');h.className='hx';h.textContent=txt;
+  if(el.tagName==='P'){el.replaceWith(h);return}
+  el.querySelectorAll('input').forEach(i=>i.setAttribute('aria-label',txt));tn.textContent='';el.before(h)});
 },0);
 
 }
