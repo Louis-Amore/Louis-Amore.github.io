@@ -3227,8 +3227,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  paintRows();
 
  /* ----- Templates: tap a layout on the start page and its empty frame appears; tap a box to add a photo ----- */
- const TPL={side:{n:'Side by side',ratio:'2:1',k:2,cols:'1fr 1fr',rows:'1fr',ar:2},
-  across:{n:'Three across',ratio:'2:1',k:3,cols:'1fr 1fr 1fr',rows:'1fr',ar:2},
+ const TPL={side:{n:'Side by side',ratio:'3:2',k:2,cols:'1fr 1fr',rows:'1fr',ar:1.5},
+  across:{n:'Three across',ratio:'3:2',k:3,cols:'1fr 1fr 1fr',rows:'1fr',ar:1.5},
   big:{n:'One big, two small',ratio:'3:2',k:3,cols:'2fr 1fr',rows:'1fr 1fr',ar:1.5,span:true},
   grid:{n:'A grid of four',ratio:'4:5',k:4,cols:'1fr 1fr',rows:'1fr 1fr',ar:.8}};
  const PLUS='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="3"/><path d="M24 15v18M15 24h18"/></svg>';
