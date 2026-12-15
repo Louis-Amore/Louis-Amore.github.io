@@ -2800,7 +2800,7 @@ const P_WOOD=['Natural','Brown'];
 /* Frame styles from Prodigi. face: frame width in cm seen from the front. add: extra £ by size. Starting guesses: set from Prodigi's prices.
    colours: the colours each style comes in; ukOnly: colours made in the UK only (box frame brown). */
 const P_STYLES=[
- {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0,0,0,0,0,0],colours:['Black','White','Natural','Brown','Light grey','Dark grey','Gold','Silver'],ukOnly:[]},
+ {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0,0,0,0,0,0],no:[7],colours:['Black','White','Natural','Brown','Light grey','Dark grey','Gold','Silver'],ukOnly:[]},
  {id:'box',name:'Box frame',about:'Deeper solid wood frame that stands 33 mm off the wall, for a gallery look. Ready to hang.',face:2,add:[10,13,14,16,18,22,28,38,50],colours:['Black','White','Natural'],ukOnly:[]}];
 /* Glazing (Prodigi, Dec 2026): acrylic as standard, float glass or moth-eye as options. Moth-eye is an anti-reflective coating that looks almost like no glass at all. */
 const P_GLAZE=[{name:'Standard (acrylic)',short:'acrylic',add:[0,0,0,0,0,0,0,0,0]},{name:'Float glass',short:'float glass',add:[8,10,11,13,14,17,22,32,45]},{name:'Anti-glare (moth-eye)',short:'anti-glare glass',add:[16,20,22,26,28,34,45,65,90]}];
@@ -2820,9 +2820,11 @@ const P_PAPERS=[
  {id:'hpr',name:'Hahnemühle Photo Rag',short:'Hahnemühle Photo Rag',about:'Fine art paper made of 100% cotton, 308 gsm, with a soft texture and deep blacks.',add:[12,16,18,22,26,32,48,70,95],framed:['GB']},
  {id:'lpp',name:'Lustre photo paper',short:'lustre photo paper',about:'Photo paper with a soft sheen, 240 gsm.',add:[3,4,4,5,6,7,10,14,19],framed:[]},
  /* Basic: Prodigi's Wall Art Poster paper (BLP), global. Cheaper than the standard paper, so its amounts take money off. Not offered framed. */
+ /* Hahnemühle German Etching (HGE): Prodigi's cost is about £1 to £37 more than the standard paper; framed on it is UK-only and much dearer, so prints only for now */
+ {id:'hge',name:'Hahnemühle German Etching',short:'Hahnemühle German Etching',about:'Fine art paper with a soft, velvety etching texture, 310 gsm.',add:[8,14,14,18,20,28,42,32,80],framed:[]},
  {id:'blp',name:'Basic poster paper',short:'basic poster paper',about:'Lighter matte paper, 170 gsm. Good value for everyday prints.',add:[-6,-8,-8,-9,-10,-12,-16,-22,-30],framed:[]}];
 /* the order papers appear in the menu: cheapest first */
-const P_ORDER=[3,0,2,1];
+const P_ORDER=[4,0,2,3,1];
 const addText=v=>v>0?` · +${gbp(v)}`:v<0?` · −${gbp(-v)}`:'';
 /* Countries: [code, name, delivery zone, Prodigi lab in that country]. No lab means the print is posted from abroad:
    outside the UK and EU it ships DAP, so the buyer may pay import duty or tax on delivery, and the shop says so. */
@@ -2864,7 +2866,8 @@ function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],l
 /* Prodigi's unframed mounted print (GLOBAL-MOUNTED-MINI): Enhanced Matte Art only, one snow white window mount, sizes 16x20 in
    everywhere it ships from (UK, EU, US) and A3 from the UK only (11x14 and 30x30 also exist but aren't in our size list). */
 const isMounted=it=>P_FINISH[it.finish]==='Mounted';
-const sizeOK=(it,j)=>!isMounted(it)||j===3||(j===2&&PSET.country==='GB');
+/* only sizes Prodigi makes: mounted prints come in 40 x 50 (and A3 in the UK); the Classic frame is not made at 70 x 100 */
+const sizeOK=(it,j)=>(!isMounted(it)||j===3||(j===2&&PSET.country==='GB'))&&!(isFramed(it)&&((P_STYLES[it.style|0]||P_STYLES[0]).no||[]).includes(j));
 const paperOK=(p,it)=>isMounted(it)?p.id==='ema':(!isFramed(it)||p.framed==='all'||p.framed.includes(PSET.country));
 /* after the country or finish changes, a paper that can't be made any more goes back to the standard paper */
 const coloursOf=it=>styleOf(it).colours.filter(c=>PSET.country==='GB'||!styleOf(it).ukOnly.includes(c));
@@ -2982,7 +2985,7 @@ async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
-function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.size=mx;if(!sizeOK(it,it.size))it.size=3;if(isMounted(it)){it.mount=0;if(!paperOK(P_PAPERS[it.paper|0],it))it.paper=P_PAPERS.findIndex(p=>p.id==='ema')}if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black'});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
+function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.size=mx;if(!sizeOK(it,it.size)){let j=it.size;while(j>0&&!sizeOK(it,j))j--;if(!sizeOK(it,j))j=3;if(isFramed(it)&&!isMounted(it))setTimeout(()=>toast(`The ${(P_STYLES[it.style|0]||P_STYLES[0]).name.toLowerCase()} isn’t made at that size, so we’ve set your print to ${sizeText(it,j).replace(/ print$/,"")}. The box frame comes in the larger size.`),200);it.size=j}if(isMounted(it)){it.mount=0;if(!paperOK(P_PAPERS[it.paper|0],it))it.paper=P_PAPERS.findIndex(p=>p.id==='ema')}if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black'});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=frameFit(it,it.size);
   const pic=fr?`<div class="pimg framed" data-pick="${i}" title="Put it on the wall">${frameArt(it,f,'')}</div>`:`<div class="pimg" data-pick="${i}" title="Put it on the wall"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   const edl=it.src&&it.src.type==='B'?'Edit this border':'Edit this layout',canEd=editable(it);
