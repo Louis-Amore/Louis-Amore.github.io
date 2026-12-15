@@ -3335,7 +3335,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 .lbsw button[aria-pressed=true]{outline:2px solid var(--lbo,#1b1b1a);outline-offset:2px}
 .stage.lbdark{--ink:#ecebe8;--mute:#b9b8b4;--line:rgba(255,255,255,.28);--lbo:#ecebe8;color:#ecebe8}
 .stage.lbdark .tb,.stage.lbdark .bpp,.stage.lbdark .bl button,.stage.lbdark .ghost,.stage.lbdark kbd,.stage.lbdark .mk,.stage.lbdark .spre button{--ink:#1b1b1a;--mute:#6b6b6b;color:#1b1b1a}
-.stage.lbdark .go{background:#ecebe8;color:#1b1b1a}`;document.head.appendChild(st);
+.stage.lbdark .go{background:#ecebe8;color:#1b1b1a}.stage.lbdark .lrm{color:#dcdbd7}.stage.lbdark .lrm:hover{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}`;document.head.appendChild(st);
   let cur='cream';try{cur=localStorage.getItem('tychweb.lb')||'cream'}catch(e){}
   const stages=['#lStage','#bStage'].map(s=>$(s)).filter(Boolean);
   const apply=k=>{const o=LB.find(x=>x[0]===k)||LB[0];cur=o[0];stages.forEach(sg=>{sg.style.setProperty('--lb',o[2]);sg.classList.toggle('lbdark',!!o[3]);sg.querySelectorAll('.lbsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===cur))});try{localStorage.setItem('tychweb.lb',cur)}catch(e){}};
