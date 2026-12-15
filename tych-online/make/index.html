@@ -60,7 +60,15 @@ button{cursor:pointer}
 main{height:calc(100% - 56px)}
 .mode{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:100%}
 .mode[hidden]{display:none}
-.stage{position:relative;background:var(--easel);overflow:hidden;display:grid;place-items:center}
+.stage{position:relative;background:var(--lb,var(--easel));overflow:hidden;display:grid;place-items:center}
+/* background squares: cream, dark grey or black behind the work (screen only, never the export) */
+.lbsw{position:absolute;top:14px;right:14px;z-index:8;display:flex;gap:8px}
+.lbsw button{width:22px;height:22px;min-height:0;padding:0;border-radius:4px;border:1px solid rgba(0,0,0,.25);box-shadow:0 0 0 1px rgba(255,255,255,.35);cursor:pointer}
+.lbsw button[aria-pressed=true]{outline:2px solid var(--lbo,#1b1b1a);outline-offset:2px}
+.stage.lbdark{--ink:#ecebe8;--mute:#b9b8b4;--line:rgba(255,255,255,.28);--lbo:#ecebe8;color:#ecebe8}
+.stage.lbdark .ghost,.stage.lbdark kbd,.stage.lbdark .placebar,.stage.lbdark .tile,.stage.lbdark .tools,.stage.lbdark .pbox,.stage.lbdark .seg{--ink:#1b1b1a;--mute:#6b6b6b;--line:#dcdbd6;color:#1b1b1a}
+.stage.lbdark .go{background:#ecebe8;color:#1b1b1a}
+.stage.lbdark .lrm{color:#dcdbd7;background:none;border-color:transparent}.stage.lbdark .lrm:hover{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
 .panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:6px 18px 28px}
 .panel section{padding:20px 0 22px;border-bottom:1px solid var(--line)}
 .panel section:last-child{border:0}
@@ -1695,7 +1703,10 @@ $('#lExport').onclick=async()=>{if(!G||G.bad)return toast('Fix the size first: t
 const B=S.B,thumbs=new Map();
 function sides(w,h){const f=B.unit==='%'?Math.max(w,h)/100:B.unit==='cm'?B.dpi/2.54:1;return{t:Math.round(B.t*f),r:Math.round(B.r*f),b:Math.round(B.b*f),l:Math.round(B.l*f)}}
 const SIZES=[['orig','Original size',0,0],['ig-square','Instagram square',1080,1080],['ig-portrait','Instagram 4:5',1080,1350],['ig-tall','Instagram 3:4',1080,1440],['ig-landscape','Instagram landscape',1080,566],['story','Stories, Reels, TikTok 9:16',1080,1920],['pinterest','Pinterest 2:3',1000,1500],['linkedin','LinkedIn landscape',1200,628],['x','X 16:9',1600,900],['print','Print size',0,0]];
-const target=(w,h)=>{if(B.sq&&B.unit==='%'&&B.size!=='print'&&w&&h){const s=Math.min(w,h),H=s/(1-(B.t+B.b)/100);return[Math.round(s+(B.l+B.r)/100*H),Math.round(H)]}if(B.size==='custom'){B.size='orig';B.rz='exact';B.rv=B.cw||1080;B.rv2=B.ch||1350}
+/* Polaroid look: the photo is cropped to a centred square, like a real Polaroid (only at the photo's own size) */
+const bSq=()=>B.sq&&B.unit==='%'&&typeof LOOKS!=='undefined'&&[B.t,B.r,B.b,B.l].join()===LOOKS.polaroid.join()&&B.size==='orig'&&!(B.rz==='exact'&&B.rv>0);
+const target=(w,h)=>{if(B.size==='custom'){B.size='orig';B.rz='exact';B.rv=B.cw||1080;B.rv2=B.ch||1350}
+ if(bSq()&&w&&h){const s=Math.min(w,h),H=s/(1-(B.t+B.b)/100);return[Math.round(s+(B.l+B.r)/100*H),Math.round(H)]}
  if(B.size==='orig')return B.rz==='exact'&&B.rv>0?[clamp(Math.round(B.rv),16,20000),clamp(Math.round(B.rv2||B.rv),16,20000)]:null;if(B.size==='print'){const land=B.porient==='l'||(B.porient==='match'&&(w||3)>(h||2));return paperPx(B.paper,land,B.dpi,20,30)}if(B.size==='custom')return[clamp(Math.round(B.cw),100,16000),clamp(Math.round(B.ch),100,16000)];const z=SIZES.find(x=>x[0]===B.size);return z?[z[2],z[3]]:null};
 /* plan: output size and where the photo goes, for a photo of w x h */
 /* ---- camera details in the border ---- */
@@ -1785,7 +1796,7 @@ function planCore(w,h,x,paint){const T=target(w,h),put=(ctx,src,a,b,c,d)=>paint?
    else{ctx.drawImage(src,0,0,w*k,h*k);ctx.fillRect(0,0,w*k,sd.t*k);ctx.fillRect(0,(h-sd.b)*k,w*k,sd.b*k);ctx.fillRect(0,0,sd.l*k,h*k);ctx.fillRect((w-sd.r)*k,0,sd.r*k,h*k)}
    if(out)drawCap(ctx,x,Math.max(w,h),sd.l,sd.l+w,sd.t+h,H,k);else drawCap(ctx,x,Math.max(w,h),sd.l,w-sd.r,h-sd.b,h,k)}}}
  const [W,H]=T,f=B.unit==='%'?Math.max(W,H)/100:B.unit==='cm'?B.dpi/2.54:1,m={t:B.t*f,r:B.r*f,b:Math.max(B.b*f,capBand(Math.max(W,H))),l:B.l*f};
- const iw=Math.max(1,W-m.l-m.r),ih=Math.max(1,H-m.t-m.b),z=(B.fit==='fill'||B.sq)?Math.max(iw/w,ih/h):Math.min(iw/w,ih/h),dw=w*z,dh=h*z,dx=m.l+(iw-dw)/2,dy=m.t+(ih-dh)/2;
+ const iw=Math.max(1,W-m.l-m.r),ih=Math.max(1,H-m.t-m.b),z=(B.fit==='fill'||bSq())?Math.max(iw/w,ih/h):Math.min(iw/w,ih/h),dw=w*z,dh=h*z,dx=m.l+(iw-dw)/2,dy=m.t+(ih-dh)/2;
  return{W,H,dw,dh,draw(ctx,src,k){ctx.fillStyle=B.color;ctx.fillRect(0,0,W*k,H*k);ctx.save();ctx.beginPath();ctx.rect(m.l*k,m.t*k,iw*k,ih*k);ctx.clip();put(ctx,src,dx*k,dy*k,dw*k,dh*k);ctx.restore();
   const px0=Math.max(m.l,dx),px1=Math.min(m.l+iw,dx+dw),pb=Math.min(m.t+ih,dy+dh),bd=capBand(Math.max(W,H));drawCap(ctx,x,Math.max(W,H),px0,px1,pb,Math.min(H,pb+bd),k)}}}
 /* halve a big image step by step before the final resize, for a sharper result */
@@ -1883,7 +1894,7 @@ $('[data-link=B]').onclick=()=>{B.link=!B.link;if(B.link)B.r=B.b=B.l=B.t;syncB()
 $('#bAll').addEventListener('input',e=>{allApply(e.target,B,['t','r','b','l'],B.unit);syncB();paintB()});
 $('#bZero').onclick=()=>{B.t=B.r=B.b=B.l=0;B.link=true;syncB();paintB()};
 const LOOKS={thin:[1.2,1.2,1.2,1.2],even:[4,4,4,4],wide:[8,8,8,8],gallery:[5,5,12,5],polaroid:[4,4,18,4]};
-$('#bLooks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=LOOKS[b.dataset.look];B.unit='%';[B.t,B.r,B.b,B.l]=v;B.link=v.every(x=>x===v[0]);syncB();paintB()};
+$('#bLooks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=LOOKS[b.dataset.look];B.unit='%';[B.t,B.r,B.b,B.l]=v;B.sq=b.dataset.look==='polaroid';B.link=v.every(x=>x===v[0]);syncB();paintB()};
 $$('[data-bk]').forEach(i=>i.addEventListener('input',()=>{B.q=clamp(num(i.value,95),60,100);syncB();persist()}));
 $('#bFmt').onchange=e=>{B.fmt=e.target.value;syncB();persist()};
 $('#bSuffix').addEventListener('input',e=>{B.suffix=e.target.value.replace(/[\\/:*?"<>|]/g,'');bNameSync();persist()});
@@ -2582,6 +2593,20 @@ function pageTip(m){if(APP_GUIDE)return;const t=TIPS[m];if(!t||tourBox||!seenGet
 /* the old ? tour button and first-run tour are replaced by the Guide switch below */
 
 
+
+/* ---------- Background squares: cream, dark grey or black behind the work area ----------
+   On every page's work area (#lStage, #bStage, #cStage, #kStage), top right: .lbsw with buttons [data-lb=cream|grey|black].
+   Screen only, nothing changes on the export. Dark ones add .lbdark to the stage. Remembered as tych.lb. */
+{const LB=[['cream','Cream','#e8e3d8',0],['grey','Dark grey','#3b3b3a',1],['black','Black','#0e0e0e',1]];
+ let cur='cream';try{cur=localStorage.getItem('tych.lb')||'cream'}catch(e){}
+ const stages=['#lStage','#bStage','#cStage','#kStage'].map(x=>$(x)).filter(Boolean);
+ const apply=k=>{const o=LB.find(x=>x[0]===k)||LB[0];cur=o[0];stages.forEach(sg=>{sg.style.setProperty('--lb',o[2]);sg.classList.toggle('lbdark',!!o[3]);sg.querySelectorAll('.lbsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===cur))});try{localStorage.setItem('tych.lb',cur)}catch(e){}};
+ stages.forEach(sg=>{const d=document.createElement('div');d.className='lbsw';d.setAttribute('role','group');d.setAttribute('aria-label','Background colour');
+  d.innerHTML=LB.map(([k,n,c])=>`<button type="button" data-lb="${k}" title="${n} background" aria-label="${n} background" style="background:${c}"></button>`).join('');
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b){e.stopPropagation();apply(b.dataset.lb)}});
+  d.addEventListener('pointerdown',e=>e.stopPropagation());sg.appendChild(d)});
+ apply(cur)}
+
 /* ---------- Start screen: "Let's get creative." ----------
    Shown while every page is empty: one card per page, each with its own how-to and keyboard tips (taken from
    that page's own empty screen), and a Choose photos button. Photos can be dropped straight onto a card.
@@ -2800,7 +2825,7 @@ const P_WOOD=['Natural','Brown'];
 /* Frame styles from Prodigi. face: frame width in cm seen from the front. add: extra £ by size. Starting guesses: set from Prodigi's prices.
    colours: the colours each style comes in; ukOnly: colours made in the UK only (box frame brown). */
 const P_STYLES=[
- {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0,0,0,0,0,0],no:[7],colours:['Black','White','Natural','Brown','Light grey','Dark grey','Gold','Silver'],ukOnly:[]},
+ {id:'classic',name:'Classic frame',about:'Slim wooden frame with a satin finish, 20 mm wide. Ready to hang.',face:2,add:[0,0,0,0,0,0,0,0,0],no:[],colours:['Black','White','Natural','Brown','Light grey','Dark grey','Gold','Silver'],ukOnly:[]},
  {id:'box',name:'Box frame',about:'Deeper solid wood frame that stands 33 mm off the wall, for a gallery look. Ready to hang.',face:2,add:[10,13,14,16,18,22,28,38,50],colours:['Black','White','Natural'],ukOnly:[]}];
 /* Glazing (Prodigi, Dec 2026): acrylic as standard, float glass or moth-eye as options. Moth-eye is an anti-reflective coating that looks almost like no glass at all. */
 const P_GLAZE=[{name:'Standard (acrylic)',short:'acrylic',add:[0,0,0,0,0,0,0,0,0]},{name:'Float glass',short:'float glass',add:[8,10,11,13,14,17,22,32,45]},{name:'Anti-glare (moth-eye)',short:'anti-glare glass',add:[16,20,22,26,28,34,45,65,90]}];
@@ -3341,23 +3366,10 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   const _ab=addB;addB=async function(files){let f=nsort((files||[]).filter(isImg));const room=Math.max(0,Math.min(BMAX-BF.length,TOTAL-used()));
    if(f.length&&f.length>room){if(!room)return;f=f.slice(0,room)}return _ab.call(this,f.length?f:files)}}
 
- /* ----- Lightbox colour: three little squares on the work area (cream, dark grey, black), remembered on this device ----- */
- {const LB=[['cream','Cream','#e8e3d8',0],['grey','Dark grey','#3b3b3a',1],['black','Black','#0e0e0e',1]];
-  const st=document.createElement('style');st.textContent=`
-#lStage,#bStage{background:var(--lb,var(--easel))}#wTpl,#wBTpl{background:var(--lb,var(--easel))!important}
-.lbsw{position:absolute;top:14px;right:14px;z-index:8;display:flex;gap:8px}
-.lbsw button{width:22px;height:22px;padding:0;border-radius:4px;border:1px solid rgba(0,0,0,.25);box-shadow:0 0 0 1px rgba(255,255,255,.35);cursor:pointer}
-.lbsw button[aria-pressed=true]{outline:2px solid var(--lbo,#1b1b1a);outline-offset:2px}
-.stage.lbdark{--ink:#ecebe8;--mute:#b9b8b4;--line:rgba(255,255,255,.28);--lbo:#ecebe8;color:#ecebe8}
-.stage.lbdark .tb,.stage.lbdark .bpp,.stage.lbdark .bl button,.stage.lbdark .ghost,.stage.lbdark kbd,.stage.lbdark .mk,.stage.lbdark .spre button{--ink:#1b1b1a;--mute:#6b6b6b;color:#1b1b1a}
-.stage.lbdark .go{background:#ecebe8;color:#1b1b1a}.stage.lbdark .lrm{color:#dcdbd7}.stage.lbdark .lrm:hover{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}`;document.head.appendChild(st);
-  let cur='cream';try{cur=localStorage.getItem('tychweb.lb')||'cream'}catch(e){}
-  const stages=['#lStage','#bStage'].map(s=>$(s)).filter(Boolean);
-  const apply=k=>{const o=LB.find(x=>x[0]===k)||LB[0];cur=o[0];stages.forEach(sg=>{sg.style.setProperty('--lb',o[2]);sg.classList.toggle('lbdark',!!o[3]);sg.querySelectorAll('.lbsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===cur))});try{localStorage.setItem('tychweb.lb',cur)}catch(e){}};
-  stages.forEach(sg=>{const d=document.createElement('div');d.className='lbsw';d.setAttribute('role','group');d.setAttribute('aria-label','Background colour');
-   d.innerHTML=LB.map(([k,n,c])=>`<button type="button" data-lb="${k}" title="${n} background" aria-label="${n} background" style="background:${c}"></button>`).join('');
-   d.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b){e.stopPropagation();apply(b.dataset.lb)}});sg.appendChild(d)});
-  apply(cur)}
+ /* ----- Background squares now come from the app (tych.lb); these keep the web's own screens in step ----- */
+ {const st=document.createElement('style');st.textContent=`
+#wTpl,#wBTpl{background:var(--lb,var(--easel))!important}
+.stage.lbdark .tb,.stage.lbdark .bpp,.stage.lbdark .bl button,.stage.lbdark .mk,.stage.lbdark .spre button{--ink:#1b1b1a;--mute:#6b6b6b;color:#1b1b1a}`;document.head.appendChild(st)}
  /* ----- Border ----- */
  const bp=$('#mB .panel');if(bp){const photosB=[...bp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
   const sB=sec('wBLook','Pick a look','Border and colour in one tap.');bp.insertBefore(sB,photosB?photosB.nextSibling:bp.firstChild);
