@@ -3227,7 +3227,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 @media (max-width:600px){#wTpl div.tp{--tw:min(88vw,calc(44vh * var(--ar)))}#wTpl .tt{font-size:26px!important}}
 #wTpl .tt{margin:0;font:500 30px/1.15 Caveat,"Segoe Print",cursive;color:var(--ink);text-align:center}
 #wTpl .tc{margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center}
-#wTpl .tp{display:grid;box-sizing:border-box;gap:calc(var(--tw) * .0045);padding:3%;background:#ebe7e0;box-shadow:0 14px 34px rgba(20,20,20,.16);--tw:min(760px,88vw,calc(56vh * var(--ar)));width:var(--tw)}
+#wTpl .tp{display:grid;box-sizing:border-box;gap:calc(var(--tw) * .0035);padding:calc(var(--tw) * .01);background:#fff;box-shadow:0 14px 34px rgba(20,20,20,.16);--tw:min(760px,88vw,calc(56vh * var(--ar)));width:var(--tw)}
 #wTpl .tb{position:relative;display:grid;place-items:center;min-height:0;min-width:0;border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);background:#f6f5f2;cursor:pointer;overflow:hidden;padding:0;font:inherit;color:var(--ink)}
 #wTpl .tb:hover{border-color:var(--ink);background:#efeee9}
 #wTpl .tb.next{border-color:var(--acc);animation:wPulse 1.6s ease-in-out infinite}#wTpl .tb.next svg{opacity:1;color:var(--acc)}
@@ -3275,7 +3275,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  {const bs=document.createElement('style');bs.textContent=`
 #wBTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;background:var(--easel)}
 #wBTpl[hidden]{display:none}
-#wBTpl .bpp{box-sizing:border-box;width:min(560px,80%);aspect-ratio:3/2;box-shadow:0 14px 34px rgba(20,20,20,.16);display:grid;transition:padding .25s,background .25s}
+#wBTpl .bpp{box-sizing:border-box;--bw:min(560px,80%);width:var(--bw);aspect-ratio:3/2;box-shadow:0 14px 34px rgba(20,20,20,.16);display:grid;transition:padding .25s,background .25s}
 #wBTpl .tb{display:grid;place-items:center;min-height:0;border:2px dashed var(--acc);background:#f6f5f2;cursor:pointer;font:inherit;color:var(--acc);position:relative;animation:wPulse 1.6s ease-in-out infinite}
 #wBTpl .tb svg{width:clamp(38px,6vw,58px);height:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #wBTpl .tb span{position:absolute;bottom:10px;left:0;right:0;font-size:13px;color:var(--mute)}
@@ -3288,7 +3288,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  function btDraw(){const w=WB[BK],p=w[1],col=w[2]||'#e9dccb';
   bt.innerHTML=`<p class="tt" style="margin:0;font:500 30px/1.15 Caveat,'Segoe Print',cursive;text-align:center">Tap the box to add a photo</p>
    <p class="tc" style="margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center">${w[0]} border${BK==='photos'?', coloured from your photo':BK==='polaroid'?', photo cropped square':''} · one photo or a whole set</p>
-   <div class="bpp" style="background:${col};${BK==='polaroid'?(()=>{const H=1/(1-(p[0]+p[2])/100),W=1+(p[1]+p[3])/100*H,q=v=>(v*H/W).toFixed(2)+'%';return `aspect-ratio:${(W/H).toFixed(3)};width:min(80%,calc(min(46vh,420px) * ${(W/H).toFixed(3)}));padding:${q(p[0])} ${q(p[1])} ${q(p[2])} ${q(p[3])}`})():`padding:${p[0]*2/3}% ${p[1]}% ${p[2]*2/3}% ${p[3]}%`}"><button type="button" class="tb" data-badd aria-label="Add photos">${PLUS}<span>Add photos</span></button></div>
+   <div class="bpp" style="background:${col};${BK==='polaroid'?(()=>{const H=1/(1-(p[0]+p[2])/100),W=1+(p[1]+p[3])/100*H,q=v=>`calc(var(--bw) * ${(v*H/W/100).toFixed(4)})`;return `aspect-ratio:${(W/H).toFixed(3)};--bw:min(80%,calc(min(46vh,420px) * ${(W/H).toFixed(3)}));padding:${q(p[0])} ${q(p[1])} ${q(p[2])} ${q(p[3])}`})():`padding:${p.map(v=>`calc(var(--bw) * ${v/100})`).join(' ')}`}"><button type="button" class="tb" data-badd aria-label="Add photos">${PLUS}<span>Add photos</span></button></div>
    <div class="bl" role="group" aria-label="Border look">${Object.keys(WB).map(k=>`<button type="button" data-bk="${k}" aria-pressed="${k===BK}">${WB[k][0]}</button>`).join('')}</div>
    <div class="tl" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center"><button type="button" data-btx="free" style="background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px">Or choose a whole folder</button></div>`}
  function btOpen(k){BK=WB[k]?k:'photos';try{startScr.close()}catch(e){}setMode('border');$('#bEmpty').hidden=true;bt.hidden=false;btDraw()}
