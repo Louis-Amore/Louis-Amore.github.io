@@ -31,17 +31,28 @@ a{color:var(--ink)}a:hover{color:var(--accent)}
 header .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding-top:24px;padding-bottom:24px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
 .logo span{font-family:"Bebas Neue",sans-serif;font-size:24px;letter-spacing:.12em;line-height:1}
-.logo small{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:29px;letter-spacing:0;line-height:1;color:var(--acc);position:relative;top:-3px}.logo svg{position:relative;top:-1px}
+.logo small{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:29px;letter-spacing:0;line-height:1;color:var(--acc);position:relative;top:-3px}.logo svg{position:relative;top:-1.33px}
 /* smaller headings and labels in the app's type; the serif stays for the big headlines */
 h3.serif{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;letter-spacing:-.01em}
 .lay h3.serif{font-size:18px}.cards h3.serif{font-size:20px}
 nav{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;font-size:15px}
 nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+
+/* the logo opens like the app's: the two frames start open like a V, hinged where their bottom inner corners meet, then clap shut */
+.logo svg{overflow:visible}.logo rect{transform-box:fill-box}.logo .h1{transform-origin:100% 100%}.logo .h2{transform-origin:0% 100%}
+@media (prefers-reduced-motion:no-preference){
+.hinge .h1{animation:hg1 .2s .55s cubic-bezier(.7,0,.9,.4) both,hb1 .2s .75s ease-out}
+.hinge .h2{animation:hg2 .2s .55s cubic-bezier(.7,0,.9,.4) both,hb2 .2s .75s ease-out}
+.hinge .bw{animation:hw .35s .85s both}}
+@keyframes hg1{from{transform:translateX(1.5px) rotate(-30deg)}to{transform:none}}
+@keyframes hg2{from{transform:translateX(-1.5px) rotate(30deg)}to{transform:none}}
+@keyframes hb1{40%{transform:rotate(3deg)}}@keyframes hb2{40%{transform:rotate(-3deg)}}
+@keyframes hw{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <a class="logo" href="./" aria-label="Tych Online home"><svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="#a9cbe8" stroke-width="2.4" aria-hidden="true"><rect x="2.5" y="5" width="10" height="18" rx="1.5"/><rect x="15.5" y="5" width="10" height="18" rx="1.5"/></svg><span>TYCH</span><small>Online</small></a>
+ <a class="logo hinge" href="./" aria-label="Tych Online home"><svg width="23.5" height="23.5" viewBox="0 0 28 28" fill="none" stroke="#a9cbe8" stroke-width="2.4" aria-hidden="true"><rect class="h1" x="2.5" y="5" width="10" height="18" rx="1.5"/><rect class="h2" x="15.5" y="5" width="10" height="18" rx="1.5"/></svg><span class="bw">TYCH</span><small class="bw">Online</small></a>
  <nav aria-label="Main"><a href="#how">How it works</a><a href="#prints">Prints and frames</a><a class="btn pri" href="make/">Start your print</a></nav>
 </div></header>
 
@@ -250,7 +261,7 @@ footer .wrap{padding-top:64px;padding-bottom:48px}
 
 <footer><div class="wrap"><div class="foot">
  <span>Made by a photographer.</span>
- <span><a href="terms/">Terms of sale</a> · <a href="mailto:hello.tychonline@gmail.com">hello.tychonline@gmail.com</a> · © 2026 Tych</span>
+ <span><a href="terms/">Terms of sale</a> · <a href="privacy/">Privacy</a> · <a href="mailto:hello.tychonline@gmail.com">hello.tychonline@gmail.com</a> · © 2026 Tych</span>
 </div></div></footer>
 </body>
 </html>
