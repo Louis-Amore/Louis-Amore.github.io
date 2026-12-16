@@ -1361,7 +1361,7 @@ function paint(){if(!G)return;const cv=$('#lCv'),dpr=Math.min(2,window.devicePix
  cv.style.width=G.W*sc+'px';cv.style.height=G.H*sc+'px';cv.width=Math.round(G.W*sc*dpr);cv.height=Math.round(G.H*sc*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';drawL(ctx,G,sc,id=>IM.get(id).th)}
 
-function fitScale(){const st=$('#lStage'),pad=38*2+24;return Math.min((st.clientWidth-pad)/G.W,(st.clientHeight-pad-70)/G.H)}
+function fitScale(){const st=$('#lStage'),ph=window.tychPhone&&tychPhone(),pad=ph?28:38*2+24;return Math.min((st.clientWidth-pad)/G.W,(st.clientHeight-pad-(ph?0:70))/G.H)}
 function update(){persist();const has=!!L.root;if(typeof pressSync==='function')try{pressSync()}catch(e){}$('#lIbar').hidden=!has;$('#lEmpty').hidden=has;$('#lBoard').hidden=!has;$('#lExport').disabled=!has;
  G=has?geom():null;
  if(!G){$('#lInfo').textContent='';return}
@@ -1826,7 +1826,7 @@ async function paintB(){persist();try{pressSync()}catch(e){}const has=BF.length>
  if(tok!==bTok)return;
  const ex=capOn()?{...(await readExif(BF[bi])||{}),fname:BF[bi].name}:null;if(capOn()||(B.film&&B.film!=='none'))await capFonts();if(tok!==bTok)return;
  const P=plan(t.w,t.h,ex,bi),W=P.W,H=P.H;
- const st=$('#bStage'),k=Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);const dpr=Math.min(2,window.devicePixelRatio||1);
+ const st=$('#bStage'),k=window.tychPhone&&tychPhone()?Math.min((st.clientWidth-28)/W,(st.clientHeight-64)/H):Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);const dpr=Math.min(2,window.devicePixelRatio||1);
  const cv=$('#bCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';cv.width=Math.round(W*k*dpr);cv.height=Math.round(H*k*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';
  P.draw(ctx,t.c,k);if(B.wm)drawWM(ctx,P.W,P.H,k);
@@ -3014,7 +3014,11 @@ const FULL=new Map();
    The print file sent to the lab must be built the same way: sheet filled with bg, picture centred. */
 function edgeColour(src){try{let c=null;if(src&&src.type==='B'){if(B.t||B.r||B.b||B.l)c=B.color}else{const G=geom();if(G){const d=bpx(G.W);if(d.t||d.r||d.b||d.l)c=L.color}}
  return c&&!/^#?f{3}(f{3})?$/i.test(c)?c:null}catch(e){return null}}
-function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;if(SHOP.length>=50)return false;const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,bg:edgeColour(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?effW():0});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
+const SHOP_MAX=10;let shopFullAt=0;
+function shopFull(){if(Date.now()-shopFullAt<4000)return;shopFullAt=Date.now();const go=()=>{try{startScr.close()}catch(e){}setMode('shop')};
+ if(window.tychSheet)tychSheet({title:'Your Print shop is full',text:`You can send up to ${SHOP_MAX} different prints in one order, with as many copies of each as you like. Check out these first, or remove one to make room. Nothing you’ve made is lost.`,yes:`Go to Print shop (${SHOP.length})`,blue:true,no:'Not now',onYes:go});
+ else toast(`Your Print shop is full: up to ${SHOP_MAX} different prints per order.`,'Go to Print shop',go)}
+function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;if(SHOP.length>=SHOP_MAX){shopFull();return false}const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,bg:edgeColour(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?effW():0});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
 /* the print file's pixel size, so the Print shop only offers sizes the photos are sharp enough for */
 async function measure(id,full){try{const b=await createImageBitmap(full.blob||full),it=SHOP.find(x=>x.id===id);if(it){it.px=[b.width,b.height];shopSave();if(document.body.dataset.mode==='shop'||$('#pList'))shopRender()}b.close&&b.close()}catch(e){}}
 /* MIN_PPI: below this many pixels per inch of picture a print starts to look soft. Bigger sizes are simply not offered (A4 always is). */
@@ -3087,7 +3091,8 @@ async function shopDownload(i,w){const it=SHOP[i],f=it&&FULL.get(it.id);if(!paid
 $('#pList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){shopEdit(+ed.dataset.edit);return}
  const fb=e.target.closest('[data-fitb]');if(fb){const it=SHOP[+fb.dataset.fitb];if(it){it.fit='border';shopSave();shopRender()}return}
  {const g=e.target.closest('[data-golay]');if(g){shopEdit(+g.dataset.golay);return}}
- const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const gone=SHOP.splice(+b.dataset.rm,1)[0];if(gone){FULL.delete(gone.id);KEEP.delete(gone.id);}shopSave();shopRender()});
+ const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const at=+b.dataset.rm,gone=SHOP.splice(at,1)[0];if(!gone)return;const f=FULL.get(gone.id),k=KEEP.get(gone.id);FULL.delete(gone.id);KEEP.delete(gone.id);shopSave();shopRender();
+ toast(`${gone.kind} removed.`,'Undo',()=>{if(SHOP.length>=SHOP_MAX||SHOP.some(x=>x.id===gone.id))return;SHOP.splice(Math.min(at,SHOP.length),0,gone);if(f)FULL.set(gone.id,f);if(k)KEEP.set(gone.id,k);SEL=gone.id;shopSave();shopRender()})});
 ['#pEmpty'].forEach(x=>$(x).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)}));
 $('#pZone').innerHTML=P_COUNTRIES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.country;
 $('#pZone').onchange=e=>{PSET.country=e.target.value;psetSave();fixPapers();fixFrames();shopSave();shopRender()};
@@ -3490,6 +3495,211 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 },0);
 
 }
+</script>
+
+<!-- ===== Tych Online on phones (Louis, 16 Dec 2026) =====
+ Screens 700px wide or less get their own layout: the print always stays in view, the settings sit in a short
+ panel under it, a tool bar along the bottom picks what the panel shows (Photos, Layout, Look, Adjust, Text),
+ and with the Guide on the panel walks through four steps with Back, Next and Cancel. Computers are untouched.
+ Everything here is added by web/build.py; the desktop app never sees it. -->
+<style>
+.phonly{display:none}
+@media (max-width:700px){
+ body.ph .phonly{display:revert}
+ html:has(body.ph),body.ph{height:100%;overflow:hidden;overscroll-behavior:none}
+ body.ph{display:flex;flex-direction:column;height:100dvh}
+ body.ph .top{flex:0 0 auto;padding:6px 10px 0;gap:4px}
+ body.ph main{flex:1 1 auto;min-height:0;height:auto!important;overflow:hidden;display:flex;flex-direction:column}
+ body.ph main>.mode:not([hidden]){display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;height:auto!important}
+ body.ph main>.mode>.stage{flex:1 1 auto;min-height:120px;height:auto!important}
+ body.ph main>.mode>.panel{flex:0 1 auto;max-height:clamp(140px,34dvh,340px);overflow-y:auto;overscroll-behavior:contain;padding:10px 16px 14px;border-top:0}
+ body.ph.ph-guided main>.mode>.panel{max-height:clamp(130px,30dvh,320px)}
+ body.ph main>.mode>.panel>section,body.ph main>.mode>.panel .cust>section{margin-top:0;padding-top:4px}
+ body.ph .phx{display:none!important}
+ body.ph .panel details.cust>summary{display:none}
+ body.ph .tour{display:none!important}
+ /* the page switch: Layout · Border · Print shop, thumb-sized */
+ body.ph .modes{order:3;width:100%;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:6px 0 8px!important;padding:4px;background:#dcdcd9;border-radius:10px;overflow:visible}
+ body.ph .modes button{height:38px;padding:0 6px!important;border:0!important;border-radius:7px;background:none;font-size:14px;color:#3d3d3d;white-space:nowrap;min-width:0}
+ body.ph .modes button[aria-selected=true]{background:#fff;color:#141414;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+ body.ph .modes button[aria-selected=true]::after{display:none}
+ body.ph .modes button[hidden]{display:none!important}
+ body.ph #phPrint{margin-left:6px;height:34px;padding:0 14px;border:0;border-radius:17px;background:#141414;color:#fff;font:600 14px/1 inherit;font-family:inherit;white-space:nowrap}
+ body.ph.ph-guided #phPrint,body.ph.ph-shop #phPrint,body.starting #phPrint{visibility:hidden}
+ /* panel heading: tool name or step, with Cancel */
+ #phHead{flex:0 0 auto;background:#f7f6f2;border-top:1px solid #dcdcda;padding:10px 16px 0;position:relative}
+ #phHead[hidden]{display:none}
+ #phHead .phrow{display:flex;align-items:center;gap:8px;min-height:40px}
+ #phHead h2{margin:0;font:400 26px/1.05 "Instrument Serif",Georgia,serif;flex:1;min-width:0}
+ #phHead .phtool{font:700 15px/1 "Schibsted Grotesk",system-ui,sans-serif}
+ #phCancel{height:40px;padding:0 6px;border:0;background:none;display:flex;align-items:center;gap:4px;font:400 14px/1 inherit;font-family:inherit;color:#3d3d3d;cursor:pointer}
+ #phCancel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+ #phSteps{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #phSteps[hidden]{display:none}
+ #phSteps button{width:100%;min-height:34px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;font:400 12px/1.1 inherit;font-family:inherit;color:#5f5f5d;cursor:pointer}
+ #phSteps button i{display:block;height:4px;border-radius:2px;background:#cfcfcd}
+ #phSteps button.done{color:#2f6a9c;font-weight:600}#phSteps button.done i,#phSteps button[aria-current=step] i{background:#2f6a9c}
+ #phSteps button[aria-current=step]{color:#141414;font-weight:700}
+ #phSteps button:disabled{cursor:default}
+ #phSteps svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:3;vertical-align:-1px;margin-right:2px}
+ /* Back / Next under the guided panel */
+ #phFoot{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#f7f6f2;border-top:1px solid #e4e4e2}
+ #phFoot[hidden]{display:none}
+ #phFoot button{height:48px;border-radius:6px;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+ #phBack{padding:0 14px;border:1px solid #b9b9b7;background:#fff;color:#141414;display:flex;align-items:center;gap:4px;font-weight:400!important}
+ #phBack svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+ #phBack[hidden],#phNext[hidden]{display:none}
+ #phSkip{border:0!important;background:none;padding:0 4px;color:#3d3d3d;text-decoration:underline;font-weight:400!important;font-size:14px!important}
+ #phNext{margin-left:auto;padding:0 20px;border:0;background:#141414;color:#fff}
+ /* the tool bar */
+ #phNav{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#fff;border-top:1px solid #dcdcda;padding:4px 0 calc(6px + env(safe-area-inset-bottom))}
+ #phNav[hidden]{display:none}
+ #phNav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;color:#5f5f5d;font:400 11px/1 inherit;font-family:inherit;cursor:pointer}
+ #phNav button[hidden]{display:none}
+ #phNav span{display:grid;place-items:center;width:46px;height:28px;border-radius:14px}
+ #phNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ #phNav button[aria-pressed=true]{color:#141414;font-weight:700}
+ #phNav button[aria-pressed=true] span{background:#a9cbe8}
+ /* start screen and print shop scroll on their own */
+ body.ph #startScr{overflow-y:auto}
+ body.ph.ph-shop main>.mode:not([hidden]){overflow-y:auto;display:block!important}
+ body.ph.ph-shop main>.mode>.stage,body.ph.ph-shop main>.mode>.panel{max-height:none;height:auto!important;overflow:visible}
+ body.ph.ph-shop .shopstage{padding:16px}
+ body.ph .ibar{display:none!important}
+ body.ph #lBoard .oadd,body.ph #lRmAll{display:none!important}
+ body.ph #bIbar{display:none!important}
+ body.ph .stage .lbsw{display:none!important}
+ body.ph .phdup{display:none!important}
+ body.ph #wTpl div.tp{--tw:min(86vw,calc(var(--phSh,300px) * .62 * var(--ar)))!important}
+}
+/* sheet: Cancel and Print shop full (also on computers, as a centred box) */
+#phSheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,20,20,.45)}
+#phSheet[hidden]{display:none}
+#phSheet>div{width:100%;max-width:520px;background:#fff;border-radius:16px 16px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2);font-family:"Schibsted Grotesk",system-ui,sans-serif;color:#141414}
+@media (min-width:701px){#phSheet{align-items:center}#phSheet>div{border-radius:12px;padding:24px}#phSheet .grab{display:none}}
+#phSheet .grab{display:block;width:40px;height:5px;border-radius:3px;background:#cfcfcd;margin:0 auto 14px}
+#phSheet h2{margin:0 0 6px;font:400 30px/1.1 "Instrument Serif",Georgia,serif}
+#phSheet p{margin:0 0 18px;font-size:15px;line-height:1.45;color:#3d3d3d}
+#phSheet button{display:block;width:100%;height:52px;border-radius:6px;font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+#phSheet button+button{margin-top:10px}
+#phSheet .b1{border:0;background:#141414;color:#fff}#phSheet .b1.blue{background:#2f6a9c}
+#phSheet .b2{border:1px solid #b9b9b7;background:#fff;color:#141414;font-weight:400}#phSheet .b2.red{border-color:#b42318;color:#b42318;font-weight:600}
+</style>
+<script>
+(()=>{
+const mq=matchMedia('(max-width:700px)'),$1=s=>document.querySelector(s);
+const ic={photos:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>',
+ layout:'<rect x="3" y="5" width="8" height="14" rx="1"/><rect x="13" y="5" width="8" height="14" rx="1"/>',
+ look:'<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10"/>',
+ adjust:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+ text:'<path d="M4 7h16M4 12h16M4 17h10"/>'};
+const NAME={photos:'Photos',layout:'Layout',look:'Look',adjust:'Adjust',text:'Text',print:'Print it'};
+const STEPS={layout:[['photos','Photos','Your photos'],['layout','Layout','Pick a layout'],['look','Look','Pick a look'],['print','Print','Print it']],
+ border:[['photos','Photos','Your photos'],['look','Border','Pick a border'],['adjust','Adjust','Fine-tune it'],['print','Print','Print it']]};
+const st={tool:{layout:'photos',border:'photos'},step:{layout:0,border:0},far:{layout:0,border:0}};
+let on=false,tagged=false;
+const guide=()=>{try{return localStorage.getItem('tych.guide')!=='off'}catch(e){return true}};
+const pg=()=>{const L=$1('#mL'),B=$1('#mB');return L&&!L.hidden?'layout':B&&!B.hidden?'border':($1('#mP')&&!$1('#mP').hidden)?'shop':'other'};
+const secBy=(root,t)=>{const h=[...document.querySelectorAll(root+' h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
+/* which tool each part of the panel belongs to */
+function tag(){
+ const set=(el,g)=>{if(el)el.dataset.ph=g};
+ // Layout page
+ const lp=$1('#mL .panel');if(lp){
+  set($1('#lSel'),'photos');set($1('#lAdd')&&$1('#lAdd').closest('section'),'photos');
+  set($1('#wLay'),'layout');set($1('#wLook'),'look');
+  const cu=lp.querySelector('details.cust');if(cu){cu.open=true;set(cu,'*');
+   [...cu.children].forEach(c=>{if(c.tagName==='SUMMARY')return;const t=(c.querySelector('h3')||{}).textContent||'';
+    if(c.classList.contains('wkrow'))set(c,'photos');
+    else if(c.querySelector('[data-arr]'))set(c,'layout');
+    else if(/^Ratio/.test(t.trim()))set(c,'layout');
+    else if(/^Border/.test(t.trim())){set(c,'*');let g='adjust';[...c.children].forEach(k=>{if(k.matches('h3.hx')&&k.textContent.trim()==='Colour')g='look';set(k,g)})}
+    else if(/^Caption|^Watermark/.test(t.trim()))set(c,'text');
+    else if(/^Saved settings/.test(t.trim()))set(c,'look');
+    else set(c,'print')})}
+  [...lp.children].forEach(c=>{if(!c.dataset.ph)set(c,'print')})}
+ // Border page
+ const bp=$1('#mB .panel');if(bp){
+  set($1('#bList')&&$1('#bList').closest('section'),'photos');set($1('#wBLook'),'look');
+  const cu=bp.querySelector('details.cust');if(cu){cu.open=true;set(cu,'*');
+   [...cu.children].forEach(c=>{if(c.tagName==='SUMMARY')return;const t=((c.querySelector('h3')||{}).textContent||'').trim();
+    if(c.classList.contains('wkrow'))set(c,'photos');
+    else if(/^Border/.test(t)){set(c,'*');let g='adjust';[...c.children].forEach(k=>{if(k.matches('h3.hx')&&k.textContent.trim()==='Colour')g='look';set(k,g)})}
+    else if(/^Film/.test(t))set(c,'adjust');
+    else if(/^Caption|^Watermark/.test(t))set(c,'text');
+    else if(/^Saved settings/.test(t))set(c,'look');
+    else if(/^Size/.test(t))set(c,'adjust');
+    else set(c,'adjust')})}
+  [...bp.children].forEach(c=>{if(!c.dataset.ph)set(c,'print')})}
+ tagged=true}
+function show(p,g){document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&v!==g)})}
+/* the pieces we add */
+const head=document.createElement('div');head.id='phHead';head.className='phonly';head.hidden=true;
+head.innerHTML='<ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Cancel</button></div>';
+const foot=document.createElement('div');foot.id='phFoot';foot.className='phonly';foot.hidden=true;
+foot.innerHTML='<button type="button" id="phBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><button type="button" id="phSkip">Skip guide</button><button type="button" id="phNext">Next</button>';
+const nav=document.createElement('nav');nav.id='phNav';nav.className='phonly';nav.setAttribute('aria-label','Tools');nav.hidden=true;
+nav.innerHTML=['photos','layout','look','adjust','text'].map(k=>`<button type="button" data-t="${k}" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg></span>${NAME[k]}</button>`).join('');
+const pr=document.createElement('button');pr.type='button';pr.id='phPrint';pr.className='phonly';pr.textContent='Print it';
+const sheet=document.createElement('div');sheet.id='phSheet';sheet.hidden=true;sheet.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="phSh"><span class="grab"></span><h2 id="phSh"></h2><p></p><button type="button" class="b1"></button><button type="button" class="b2"></button></div>';
+document.body.append(sheet,head,foot,nav);
+{const tr=$1('.top .tr')||$1('.top');tr.append(pr)}
+/* sheet */
+window.tychSheet=(o)=>{sheet.querySelector('h2').textContent=o.title;sheet.querySelector('p').textContent=o.text;
+ const b1=sheet.querySelector('.b1'),b2=sheet.querySelector('.b2');b1.textContent=o.yes;b2.textContent=o.no;b1.className='b1'+(o.blue?' blue':'');b2.className='b2'+(o.red?' red':'');
+ const close=()=>{sheet.hidden=true;document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};
+ b1.onclick=()=>{close();o.onYes&&o.onYes()};b2.onclick=()=>{close();o.onNo&&o.onNo()};sheet.onclick=e=>{if(e.target===sheet)close()};
+ sheet.hidden=false;document.addEventListener('keydown',esc);setTimeout(()=>b1.focus(),30)};
+/* draw */
+let lastH=0;
+function render(){
+ const p=pg();on=mq.matches;document.body.classList.toggle('ph',on);
+ document.body.classList.toggle('ph-shop',on&&p==='shop');
+ if(!on){document.querySelectorAll('.phx').forEach(e=>e.classList.remove('phx'));head.hidden=foot.hidden=nav.hidden=true;document.body.classList.remove('ph-guided');return}
+ if(!tagged)tag();
+ const work=p==='layout'||p==='border',g=work&&guide();
+ document.body.classList.toggle('ph-guided',!!g);
+ if(!work){head.hidden=foot.hidden=nav.hidden=true;return}
+ const mode=$1(p==='layout'?'#mL':'#mB'),panel=mode.querySelector('.panel');
+ if(head.parentNode!==mode||head.nextElementSibling!==panel)mode.insertBefore(head,panel);
+ if(foot.previousElementSibling!==panel)panel.after(foot);
+ let tool;
+ if(g){const S=STEPS[p],i=st.step[p];tool=S[i][0];st.far[p]=Math.max(st.far[p],i);
+  $1('#phSteps').hidden=false;
+  $1('#phSteps').innerHTML=S.map((s,k)=>`<li><button type="button" data-step="${k}" class="${k<i?'done':''}"${k===i?' aria-current="step"':''}${k>st.far[p]+1?' disabled':''}><i></i><span>${k<i?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>':(k+1)+' '}${s[1]}</span></button></li>`).join('');
+  $1('#phTitle').className='';$1('#phTitle').textContent=S[i][2];
+  $1('#phBack').hidden=i===0;$1('#phNext').hidden=i===S.length-1;$1('#phNext').textContent='Next: '+S[Math.min(i+1,S.length-1)][1];
+  foot.hidden=false;nav.hidden=true}
+ else{tool=st.tool[p];if(p==='border'&&tool==='layout')tool=st.tool[p]='photos';
+  $1('#phSteps').hidden=true;$1('#phTitle').className='phtool';$1('#phTitle').textContent=NAME[tool];foot.hidden=true;nav.hidden=false;
+  nav.querySelectorAll('button').forEach(b=>{b.hidden=p==='border'&&b.dataset.t==='layout';b.setAttribute('aria-pressed',b.dataset.t===tool)})}
+ $1('#phCancel').setAttribute('aria-label',p==='layout'?'Cancel this layout':'Cancel these photos');
+ head.hidden=false;show(p,tool);
+ const nt=$1('#phTitle').textContent.trim().toLowerCase();document.querySelectorAll('.panel h3').forEach(h=>h.classList.toggle('phdup',h.textContent.trim().toLowerCase()===nt));
+ const sg=mode.querySelector('.stage');if(sg){const h=sg.clientHeight;document.documentElement.style.setProperty('--phSh',h+'px');if(Math.abs(h-lastH)>2){lastH=h;dispatchEvent(new Event('resize'))}}}
+let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render()})};
+/* taps */
+nav.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const p=pg();st.tool[p]=b.dataset.t;render();const pn=$1(`#m${p==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0});
+head.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b||b.disabled)return;const p=pg();st.step[p]=+b.dataset.step;render();scrollTopPanel()});
+const scrollTopPanel=()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0};
+$1('#phBack').onclick=()=>{const p=pg();if(st.step[p]>0)st.step[p]--;render();scrollTopPanel()};
+$1('#phNext').onclick=()=>{const p=pg();if(st.step[p]<3)st.step[p]++;render();scrollTopPanel()};
+$1('#phSkip').onclick=()=>{const gb=$1('#guideBtn');if(gb&&gb.getAttribute('aria-pressed')!=='false')gb.click();else{try{localStorage.setItem('tych.guide','off')}catch(e){}}const p=pg();st.tool[p]=STEPS[p][st.step[p]][0]==='print'?'photos':STEPS[p][st.step[p]][0];setTimeout(render,0)};
+pr.onclick=()=>{const p=pg();if(p!=='layout'&&p!=='border')return;st.tool[p]='print';render();
+ nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));scrollTopPanel()};
+$1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
+ tychSheet({title:lay?'Cancel this layout?':'Cancel these photos?',text:(lay?'Your photos and choices for this layout will be cleared.':'Your photos will be taken off this page.')+' Prints already in your Print shop stay there.',
+  yes:'Keep going',no:lay?'Cancel layout':'Cancel',red:true,onNo:()=>{
+   try{if(lay)$1('#lClear').click();else{const c=$1('#bClear');if(c)c.click()}}catch(e){}
+   st.step[p]=0;st.far[p]=0;st.tool[p]='photos';try{startScr.open()}catch(e){}render()}})};
+/* keep in step with the page */
+mq.addEventListener('change',later);addEventListener('resize',()=>{if(on)later()});
+const mo=new MutationObserver(later);
+['#mL','#mB','#mP'].forEach(s=>{const e=$1(s);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})});
+document.addEventListener('click',e=>{if(e.target.closest('#guideBtn'))setTimeout(()=>{const p=pg();if(p==='layout'||p==='border'){if(guide()){st.step[p]=0}}render()},0)},true);
+window.tychPhone=()=>on;
+render();setTimeout(render,300);setTimeout(render,1500);
+})();
 </script>
 
 </body>
