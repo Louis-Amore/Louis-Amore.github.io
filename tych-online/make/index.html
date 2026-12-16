@@ -1364,7 +1364,7 @@ function paint(){if(!G)return;const cv=$('#lCv'),dpr=Math.min(2,window.devicePix
  cv.style.width=G.W*sc+'px';cv.style.height=G.H*sc+'px';cv.width=Math.round(G.W*sc*dpr);cv.height=Math.round(G.H*sc*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';drawL(ctx,G,sc,id=>IM.get(id).th)}
 
-function fitScale(){const st=$('#lStage'),ph=window.tychPhone&&tychPhone(),pad=ph?28:38*2+24;return Math.min((st.clientWidth-pad)/G.W,(st.clientHeight-pad-(ph?0:70))/G.H)}
+function fitScale(){const st=$('#lStage'),ph=window.tychPhone&&tychPhone(),pad=ph?28:38*2+24;let k=Math.min((st.clientWidth-pad)/G.W,(st.clientHeight-pad-(ph?0:70))/G.H);if(window.tychHold&&window.tychHold.L)k=Math.min(window.tychHold.L,st.clientWidth/G.W,st.clientHeight/G.H);window.tychK=window.tychK||{};window.tychK.L=k;return k}
 function update(){persist();const has=!!L.root;if(typeof pressSync==='function')try{pressSync()}catch(e){}$('#lIbar').hidden=!has;$('#lEmpty').hidden=has;$('#lBoard').hidden=!has;$('#lExport').disabled=!has;
  G=has?geom():null;
  if(!G){$('#lInfo').textContent='';return}
@@ -1718,7 +1718,7 @@ const B=S.B,thumbs=new Map();
 function sides(w,h){const f=B.unit==='%'?Math.max(w,h)/100:B.unit==='cm'?B.dpi/2.54:1;return{t:Math.round(B.t*f),r:Math.round(B.r*f),b:Math.round(B.b*f),l:Math.round(B.l*f)}}
 const SIZES=[['orig','Original size',0,0],['ig-square','Instagram square',1080,1080],['ig-portrait','Instagram 4:5',1080,1350],['ig-tall','Instagram 3:4',1080,1440],['ig-landscape','Instagram landscape',1080,566],['story','Stories, Reels, TikTok 9:16',1080,1920],['pinterest','Pinterest 2:3',1000,1500],['linkedin','LinkedIn landscape',1200,628],['x','X 16:9',1600,900],['print','Print size',0,0]];
 /* Polaroid look: the photo is cropped to a centred square, like a real Polaroid (only at the photo's own size) */
-const bSq=()=>B.sq&&B.unit==='%'&&typeof LOOKS!=='undefined'&&B.t>0&&B.t===B.r&&B.r===B.l&&Math.abs(B.b/B.t-LOOKS.polaroid[2]/LOOKS.polaroid[0])<.12&&B.size==='orig'&&!(B.rz==='exact'&&B.rv>0);
+const bSq=()=>B.sq&&B.unit==='%'&&typeof LOOKS!=='undefined'&&B.t>0&&B.t===B.r&&B.r===B.l&&Math.abs(B.b/B.t/(LOOKS.polaroid[2]/LOOKS.polaroid[0])-1)<.2&&B.size==='orig'&&!(B.rz==='exact'&&B.rv>0);
 const target=(w,h)=>{if(B.size==='custom'){B.size='orig';B.rz='exact';B.rv=B.cw||1080;B.rv2=B.ch||1350}
  if(bSq()&&w&&h){const s=Math.min(w,h),H=s/(1-(B.t+B.b)/100);return[Math.round(s+(B.l+B.r)/100*H),Math.round(H)]}
  if(B.size==='orig')return B.rz==='exact'&&B.rv>0?[clamp(Math.round(B.rv),16,20000),clamp(Math.round(B.rv2||B.rv),16,20000)]:null;if(B.size==='print'){const land=B.porient==='l'||(B.porient==='match'&&(w||3)>(h||2));return paperPx(B.paper,land,B.dpi,20,30)}if(B.size==='custom')return[clamp(Math.round(B.cw),100,16000),clamp(Math.round(B.ch),100,16000)];const z=SIZES.find(x=>x[0]===B.size);return z?[z[2],z[3]]:null};
@@ -1829,7 +1829,7 @@ async function paintB(){persist();try{pressSync()}catch(e){}const has=BF.length>
  if(tok!==bTok)return;
  const ex=capOn()?{...(await readExif(BF[bi])||{}),fname:BF[bi].name}:null;if(capOn()||(B.film&&B.film!=='none'))await capFonts();if(tok!==bTok)return;
  const P=plan(t.w,t.h,ex,bi),W=P.W,H=P.H;
- const st=$('#bStage'),k=window.tychPhone&&tychPhone()?Math.min((st.clientWidth-28)/W,(st.clientHeight-64)/H):Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);const dpr=Math.min(2,window.devicePixelRatio||1);
+ const st=$('#bStage');let k=window.tychPhone&&tychPhone()?Math.min((st.clientWidth-28)/W,(st.clientHeight-64)/H):Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);if(window.tychHold&&window.tychHold.B)k=Math.min(window.tychHold.B,st.clientWidth/W,st.clientHeight/H);window.tychK=window.tychK||{};window.tychK.B=k;const dpr=Math.min(2,window.devicePixelRatio||1);
  const cv=$('#bCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';cv.width=Math.round(W*k*dpr);cv.height=Math.round(H*k*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';
  P.draw(ctx,t.c,k);if(B.wm)drawWM(ctx,P.W,P.H,k);
@@ -3553,7 +3553,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph #phPrint{order:2;margin-left:auto;height:34px;padding:0 16px;border:0;border-radius:17px;background:#2f6a9c;color:#fff;font:600 14px/1 inherit;font-family:inherit;white-space:nowrap}
  body.ph.ph-guided #phPrint,body.ph.ph-shop #phPrint,body.starting #phPrint{visibility:hidden}
  /* panel heading: tool name or step, with Cancel */
- #phHead{flex:0 0 auto;background:linear-gradient(#e3eef8,#f7f6f2 46px);border-top:2px solid #a9cbe8;border-radius:0;margin-top:0;padding:8px 16px 0;position:relative;z-index:2;box-shadow:0 -6px 18px rgba(47,106,156,.16),0 -1px 3px rgba(20,20,20,.06)}
+ #phHead{flex:0 0 auto;background:#f7f6f2;border-top:2px solid #a9cbe8;border-radius:0;margin-top:0;padding:8px 16px 0;position:relative;z-index:2;box-shadow:none}
  /* every tool gets the same panel height (as Photos), so the print never jumps; longer tools scroll inside */
  body.ph main>.mode>.panel,body.ph.ph-guided main>.mode>.panel{height:clamp(150px,26dvh,250px);max-height:none!important;flex:0 0 auto!important}
  body.ph main>.mode>.panel{transition:height .25s ease;overflow-x:hidden;touch-action:pan-y}
@@ -3608,10 +3608,6 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phNav{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#fff;border-top:1px solid #dcdcda;padding:4px 0 calc(6px + env(safe-area-inset-bottom))}
  #phNav[hidden]{display:none}
  #phNav{position:relative}
- #phNav #phDown{position:absolute;left:50%;top:-15px;transform:translateX(-50%);width:44px;height:24px;min-height:0;border:0;border-radius:12px;background:#2f6a9c;color:#fff;display:grid;place-items:center;padding:0;gap:0;box-shadow:0 2px 6px rgba(20,20,20,.25);z-index:3;cursor:pointer;animation:phdown 1.6s ease-in-out 2}
- #phNav #phDown[hidden]{display:none}
- #phNav #phDown svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
- @keyframes phdown{50%{transform:translateX(-50%) translateY(3px)}}
  #phNav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;color:#5f5f5d;font:400 11px/1 inherit;font-family:inherit;cursor:pointer}
  #phNav button[hidden]{display:none}
  #phNav span{display:grid;place-items:center;width:46px;height:28px;border-radius:14px}
@@ -3771,6 +3767,11 @@ function adjRows(m){const box=document.createElement('section');box.className='p
  box.innerHTML=ADJ[m].map(([n,sel,how],i)=>`<div class="phrowx"><span class="phl">${n}</span><input type="range" data-i="${i}" aria-label="${n}"><span class="phv" data-v="${i}"></span></div>`).join('')+
   `<div class="phrowx"><span class="phl">Colour</span><div class="phdots">${DOTS.map(([c,n])=>`<button type="button" data-c="${c}" aria-label="${n}" style="background:${c}"></button>`).join('')}<label class="phpick" aria-label="Pick any colour"><input type="color"></label></div></div>`;
  const orig=i=>$1(ADJ[m][i][1]),col=()=>$1(`#m${m==='L'?'L':'B'} .panel .colors[data-colors=${m}]`);
+ /* while a slider is held, the preview keeps its scale so the photo stays still, and it stays put after letting go (no jump); the next change of page or photo fits it to the screen again */
+ const hold=e=>{if(!e.target.matches('input[type=range]'))return;window.tychHold=window.tychHold||{};window.tychHold[m]=(window.tychK||{})[m]||0};
+ const release=()=>{if(window.tychHold&&window.tychHold[m])window.tychHold[m]=0};
+ box.addEventListener('pointerdown',hold);box.addEventListener('touchstart',hold,{passive:true});
+ ['pointerup','pointercancel','touchend','touchcancel','change'].forEach(t=>box.addEventListener(t,release));
  box.addEventListener('input',e=>{const r=e.target;if(r.dataset.i!=null){const o=orig(+r.dataset.i);if(!o)return;
    /* Layout's outer border grows outward: the print gets wider by as much as the border does, so the photos keep their size */
    const outer=m==='L'&&+r.dataset.i===0,side=k=>{const x=$1(`#lPanel input[type=number][data-k=${k}]`);return x?+x.value||0:0},wb=outer?side('bl')+side('br'):0;
@@ -3828,8 +3829,6 @@ nav.innerHTML=['photos','layout','look','adjust','text'].map(k=>`<button type="b
  '<button type="button" class="phgo" id="phGo" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span>Print it</button>';
 const pr=document.createElement('button');pr.type='button';pr.id='phPrint';pr.className='phonly';pr.textContent='Print it';
 const sheet=document.createElement('div');sheet.id='phSheet';sheet.hidden=true;sheet.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="phSh"><span class="grab"></span><h2 id="phSh"></h2><p></p><button type="button" class="b1"></button><button type="button" class="b2"></button></div>';
-const down=document.createElement('button');down.type='button';down.id='phDown';down.hidden=true;down.setAttribute('aria-label','Scroll down for more');down.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';nav.append(down);
-down.addEventListener('click',e=>{e.stopPropagation();const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollBy({top:pn.clientHeight*.7,behavior:'smooth'})});
 document.body.append(sheet,head,more,foot,nav);
 {$1('.top').append(pr)}
 /* sheet */
@@ -3867,7 +3866,7 @@ function render(){
  head.hidden=false;show(p,tool);moreSync(panel);
  const nt=$1('#phTitle').textContent.trim().toLowerCase();document.querySelectorAll('.panel h3').forEach(h=>h.classList.toggle('phdup',h.textContent.trim().toLowerCase()===nt));
  const sg=mode.querySelector('.stage');if(sg){const h=sg.clientHeight;document.documentElement.style.setProperty('--phSh',h+'px');if(Math.abs(h-lastH)>2){lastH=h;dispatchEvent(new Event('resize'))}}}
-function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.scrollTop>24;pn.classList.toggle('phfade',m);more.hidden=true;down.hidden=!m||nav.hidden;
+function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.scrollTop>24;pn.classList.toggle('phfade',m);more.hidden=true;
  if(!pn._phs){pn._phs=1;pn.addEventListener('scroll',()=>moreSync(pn),{passive:true})}}
 more.addEventListener('click',()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollBy({top:pn.clientHeight*.7,behavior:'smooth'})});
 let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render()})};
@@ -3933,6 +3932,9 @@ $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
    if(p&&pb.parentNode!==document.body)document.body.appendChild(pb);if(!p&&pb.parentNode===document.body){const st=$1('#lStage');if(st)st.appendChild(pb)}
    setTimeout(draw,60)}).observe(pb,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true});
   addEventListener('resize',()=>{if(!spots.hidden)setTimeout(draw,120)})}}
+/* one photo on Border: no arrows and no "1 / 1" (on computers too) */
+{const bc=$1('#bCount');if(bc){const one=()=>{const solo=/^\s*1\s*\/\s*1\s*$/.test(bc.textContent);['#bPrev','#bNext','#bCount'].forEach(s=>{const e=$1(s);if(e)e.style.display=solo?'none':''})};
+ new MutationObserver(one).observe(bc,{childList:true,characterData:true,subtree:true});one()}}
 /* keep in step with the page */
 mq.addEventListener('change',later);addEventListener('resize',()=>{if(on)later()});
 const mo=new MutationObserver(later);
