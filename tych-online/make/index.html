@@ -3617,7 +3617,9 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phNav span{display:grid;place-items:center;width:46px;height:28px;border-radius:14px}
  #phNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  #phNav button[aria-pressed=true]{color:#141414;font-weight:700}
- #phNav button[aria-pressed=true] span{background:#a9cbe8}
+ /* the chosen tool: a square tile outlined in our blue, nothing filled in */
+ #phNav button[aria-pressed=true]:not(.phgo){box-shadow:inset 0 0 0 1.5px #2f6a9c;border-radius:4px;margin:4px 3px;min-height:48px}
+ #phNav button[aria-pressed=true]:not(.phgo) span{background:none}
  /* Print it: the end of the row, in our blue */
  #phNav button.phgo{color:#2f6a9c;font-weight:700}
  #phNav button.phgo span{background:#2f6a9c;color:#fff;box-shadow:0 2px 6px rgba(47,106,156,.35)}
