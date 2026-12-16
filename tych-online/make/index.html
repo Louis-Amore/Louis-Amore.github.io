@@ -3602,6 +3602,22 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phNav button.phgo[aria-pressed=true] span{background:#245a87}
  /* start screen and print shop scroll on their own */
  body.ph #startScr{overflow-y:auto}
+ /* start screen on a phone: Layout and Border both on one screen, kept calm — a heading, one row of examples, one button each */
+ body.ph #startScr h1{font-size:40px!important;margin:0 0 12px!important}
+ body.ph #startScr{padding-top:14px!important}
+ body.ph #startScr .sc{gap:12px!important;padding:0 14px 18px!important}
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border]){display:flex!important;flex-direction:column;align-items:center;gap:12px;padding:16px 14px 16px!important;min-height:0!important}
+ body.ph #startScr .scard>svg,body.ph #startScr .scard>p,body.ph #startScr .scard>.sx,body.ph #startScr .scard>.st,body.ph #startScr .scard [data-dir]{display:none!important}
+ body.ph #startScr .scard>h2{order:-1;margin:0!important;font-size:28px!important}
+ body.ph #startScr .scard:not([data-s=layout]):not([data-s=border]){display:none!important}
+ body.ph #startScr .spre{--ph:38px;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0!important}
+ body.ph #startScr .spre button{padding:8px 2px!important;min-height:0!important;gap:0!important}
+ body.ph #startScr .spre .pv{height:52px!important}
+ body.ph #startScr .spre small{display:none}
+ body.ph #startScr .sb{min-height:0!important;margin:0!important;width:100%;justify-content:center!important}
+ body.ph #startScr .sb .go{height:44px;padding:0 22px}
+ body.ph #startScr .sdrop{display:none!important}
+ body.ph #startScr .spre{--ph:39px}
  body.ph.ph-shop main>.mode:not([hidden]){overflow-y:auto;display:block!important}
  body.ph.ph-shop main>.mode>.stage,body.ph.ph-shop main>.mode>.panel{max-height:none;height:auto!important;overflow:visible}
  body.ph.ph-shop .shopstage{padding:16px}
@@ -3632,9 +3648,11 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* Pick a layout / Pick a look: the cards share the full width, so two choices are big, three fill a row */
  body.ph .wpick>h3,body.ph .wpick>.hint{display:none}
  body.ph .wgrid{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
- body.ph .wgrid:not(:has(>:nth-child(3))) .wpv{height:108px}
- body.ph .wgrid:not(:has(>:nth-child(3))) .wpv img{max-height:108px;max-width:94%}
- body.ph .wgrid:not(:has(>:nth-child(3))) .wn{font-size:15px}
+ body.ph .wgrid:not(:has(>:nth-child(3))) .wpv{height:50px}
+ body.ph .wgrid:not(:has(>:nth-child(3))) .wpv img{max-height:50px;max-width:94%}
+ body.ph .wgrid:not(:has(>:nth-child(3))) .wn{font-size:14px}
+ body.ph .wgrid .wcard{padding:6px 6px 6px;gap:4px}
+ body.ph .wwhole{margin-top:8px}
  body.ph #lClear,body.ph #bClear,body.ph #mB .panel #bList{display:none!important}
  body.ph .panel .row:has(>#lAdd),body.ph .panel .row:has(>#bPick2){margin-top:4px}
  body.ph .phhint{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5f5f5d}
