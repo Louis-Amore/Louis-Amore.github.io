@@ -1366,7 +1366,7 @@ function paint(){if(!G)return;const cv=$('#lCv'),dpr=Math.min(2,window.devicePix
  cv.style.width=G.W*sc+'px';cv.style.height=G.H*sc+'px';cv.width=Math.round(G.W*sc*dpr);cv.height=Math.round(G.H*sc*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';drawL(ctx,G,sc,id=>IM.get(id).th)}
 
-function fitScale(){const st=$('#lStage'),ph=window.tychPhone&&tychPhone(),pad=ph?28:38*2+24;let k=Math.min((st.clientWidth-pad)/G.W,(st.clientHeight-pad-(ph?0:70))/G.H);if(window.tychHold&&window.tychHold.L)k=Math.min(window.tychHold.L,st.clientWidth/G.W,st.clientHeight/G.H);window.tychK=window.tychK||{};window.tychK.L=k;return k}
+function fitScale(){const st=$('#lStage'),ph=window.tychPhone&&tychPhone(),pad=ph?28:38*2+24;let k=Math.min((st.clientWidth-pad)/G.W,(st.clientHeight-pad-(ph?0:70))/G.H);if(window.tychHold&&window.tychHold.L)k=Math.min(window.tychHold.L,k);window.tychK=window.tychK||{};window.tychK.L=k;return k}
 function update(){persist();const has=!!L.root;if(typeof pressSync==='function')try{pressSync()}catch(e){}$('#lIbar').hidden=!has;$('#lEmpty').hidden=has;$('#lBoard').hidden=!has;$('#lExport').disabled=!has;
  G=has?geom():null;
  if(!G){$('#lInfo').textContent='';return}
@@ -1831,7 +1831,7 @@ async function paintB(){persist();try{pressSync()}catch(e){}const has=BF.length>
  if(tok!==bTok)return;
  const ex=capOn()?{...(await readExif(BF[bi])||{}),fname:BF[bi].name}:null;if(capOn()||(B.film&&B.film!=='none'))await capFonts();if(tok!==bTok)return;
  const P=plan(t.w,t.h,ex,bi),W=P.W,H=P.H;
- const st=$('#bStage');let k=window.tychPhone&&tychPhone()?Math.min((st.clientWidth-28)/W,(st.clientHeight-64)/H):Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);if(window.tychHold&&window.tychHold.B)k=Math.min(window.tychHold.B,st.clientWidth/W,st.clientHeight/H);window.tychK=window.tychK||{};window.tychK.B=k;const dpr=Math.min(2,window.devicePixelRatio||1);
+ const st=$('#bStage');let k=window.tychPhone&&tychPhone()?Math.min((st.clientWidth-28)/W,(st.clientHeight-28-((n=>n&&n.offsetHeight&&getComputedStyle(n).display!=='none'&&[...n.children].some(c=>c.offsetWidth)?72:0)(document.querySelector('#bView .nav'))))/H):Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);if(window.tychHold&&window.tychHold.B)k=Math.min(window.tychHold.B,k);window.tychK=window.tychK||{};window.tychK.B=k;const dpr=Math.min(2,window.devicePixelRatio||1);
  const cv=$('#bCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';cv.width=Math.round(W*k*dpr);cv.height=Math.round(H*k*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';
  P.draw(ctx,t.c,k);if(B.wm)drawWM(ctx,P.W,P.H,k);
@@ -3364,7 +3364,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  function setLook(k,quiet){const o=WL[k],W=lW();if(!quiet)snap(true);[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.link=o[1].every(x=>x===o[1][0]);L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();L.wlook=k;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()}
  function setArr(k,quiet){const c=cands(leaves(L.root).length).find(x=>x[0]===k);if(!c)return;if(!quiet)snap(true);L.root=norm(c[2](lv()));L.arr=k==='grid'?'g':k==='mix'?'m':k==='across'||k==='side'?'r':k==='stack'?'c':'w';L.arrShape=shapeOf(L.root);update()}
  /* on phones the little previews use plain colour blocks instead of the photos, so the shape reads at a glance (Louis, 16 Dec 2026) */
- const BLK=['#e9a37a','#8fb4d6','#f2c4c0','#c9b8a0','#9aa7b8','#e6c98f','#b9a3c4','#d48f7f'],blkCv={};
+ const BLK=['#e9b8b0','#1c2a45','#a9bb94','#e0cfae','#a9cbe8','#c98f86','#6b7a96','#d9c7a3'],blkCv={};
  const blk=c=>{if(!blkCv[c]){const k=document.createElement('canvas');k.width=k.height=8;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,8,8);blkCv[c]=k}return blkCv[c]};
  const phoneBlocks=()=>!!(window.tychPhone&&tychPhone());
  const shot=w=>{if(!G)return '';let get=id=>(IM.get(id)||{}).th;if(phoneBlocks()){const ids=[...new Set(leaves(L.root).map(l=>l.img))];get=id=>blk(BLK[Math.max(0,ids.indexOf(id))%BLK.length])}
@@ -3500,7 +3500,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
    const k=[bi,BF.length,B.t,B.r,B.b,B.l,B.color,!!(window.tychPhone&&tychPhone())].join();if(k===bKey)return;bKey=k;
    const f=B.unit==='%'?1:0,ins=f?Math.max(B.t,B.r,B.b,B.l)/100:.06,x0=c.width*ins,y0=c.height*ins*(c.width/c.height);
    const t=document.createElement('canvas'),w=Math.max(10,c.width-2*x0),h=Math.max(10,c.height-2*Math.min(y0,c.height*.3));t.width=200;t.height=Math.round(200*h/w);
-   {const x=t.getContext('2d');if(window.tychPhone&&tychPhone()){x.fillStyle='#e9a37a';x.fillRect(0,0,t.width,t.height)}else x.drawImage(c,x0,(c.height-h)/2,w,h,0,0,t.width,t.height)}bSrc=t.toDataURL('image/jpeg',.82);
+   {const x=t.getContext('2d');if(window.tychPhone&&tychPhone()){x.fillStyle='#e9b8b0';x.fillRect(0,0,t.width,t.height)}else x.drawImage(c,x0,(c.height-h)/2,w,h,0,0,t.width,t.height)}bSrc=t.toDataURL('image/jpeg',.82);
    sB.querySelector('.wgrid').innerHTML=Object.entries(WB).map(([id,o])=>{const col=o[2]||B.wcol||bColour();const [tt,rr,bb,ll]=o[1];
     const on=B.wlook===id&&B.unit==='%'&&B.t===tt&&B.b===bb&&B.color===(o[2]||B.wcol);
     return card(id,o[0],id==='polaroid'?`<span style="background:${col};padding:4% 4% 18% 4%;width:52%;margin:0 auto;display:block"><img src="${bSrc}" alt="" style="aspect-ratio:1/1;object-fit:cover;width:100%;height:auto;display:block"></span>`:`<span style="background:${col};padding:${tt*0.8}% ${rr*0.8}% ${bb*0.8}% ${ll*0.8}%"><img src="${bSrc}" alt=""></span>`,on)}).join('')}
@@ -3735,6 +3735,13 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phReset{color:#3d76a6!important}
  body.ph.ph-guided main>.mode>.panel{border-bottom:0!important}
  /* Adjust: a little taller, so every row and the colours sit on screen */
+ /* Border page: the photo's name and Remove take no room from the picture. They float small at the foot of the grey, and Remove
+    shows only on the Photos step (Louis, 16 Dec 2026) */
+ body.ph #bStage{position:relative} body.ph #bView{position:static}
+ body.ph #bView .nav{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);margin:0;gap:6px;white-space:nowrap}
+ body.ph #bName{display:none!important}
+ body.ph:not(.ph-photos) #bRemove{display:none!important}
+ body.ph #bView .nav button{min-height:30px;height:30px;padding:0 10px;font-size:13px}
  body.ph.ph-guided.ph-adjust main>.mode>.panel{height:calc(clamp(150px,26dvh,250px) + 24px)}
  body.ph main>.mode>.panel{background:#fff}
  /* fine-tune rows, as drawn: thin black track, small white square handle, hairlines between rows, square colour swatches */
@@ -3798,6 +3805,36 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 #phSheet button+button{margin-top:10px}
 #phSheet .b1{border:0;background:#141414;color:#fff}#phSheet .b1.blue{background:#2f6a9c}
 #phSheet .b2{border:1px solid #b9b9b7;background:#fff;color:#141414;font-weight:400}#phSheet .b2.red{border-color:#b42318;color:#b42318;font-weight:600}
+
+/* Colour per step, from the website's caption cards (Louis chose mockup N, 16 Dec 2026): cream, blush, sage, sky, navy.
+   The steps are rounded pills; the step's own colour washes the panel behind the choices. */
+body.ph{--sl:#e0cfae;--sw:#f1e8d7;--sd:#7a6440}
+body.ph[data-phs=layout]{--sl:#e9b8b0;--sw:#f3dbd7;--sd:#8a4a40}
+body.ph[data-phs=look]{--sl:#a9bb94;--sw:#d9e2cf;--sd:#4f6340}
+body.ph[data-phs=adjust]{--sl:#a9cbe8;--sw:#e4eef7;--sd:#2c5a80}
+body.ph[data-phs=print]{--sl:#1c2a45;--sw:#e3e6ee;--sd:#1c2a45}
+body.ph .top #phSteps{gap:5px!important;margin:4px 0 8px!important}
+body.ph .top #phSteps button{min-height:32px!important;border-radius:16px!important;background:#efeee9!important;color:#8a8a88!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:12.5px!important;padding:0 2px!important;gap:0!important;white-space:nowrap}
+body.ph .top #phSteps button i{display:none!important}
+body.ph .top #phSteps button[data-k=photos]{--pl:#e0cfae;--pw:#f1e8d7;--pd:#7a6440}
+body.ph .top #phSteps button[data-k=layout]{--pl:#e9b8b0;--pw:#f3dbd7;--pd:#8a4a40}
+body.ph .top #phSteps button[data-k=look]{--pl:#a9bb94;--pw:#d9e2cf;--pd:#4f6340}
+body.ph .top #phSteps button[data-k=adjust]{--pl:#a9cbe8;--pw:#e4eef7;--pd:#2c5a80}
+body.ph .top #phSteps button[data-k=print]{--pl:#1c2a45;--pw:#e3e6ee;--pd:#1c2a45}
+body.ph .top #phSteps button.done{background:var(--pw)!important;color:var(--pd)!important;font-weight:500!important}
+body.ph .top #phSteps button.done span::before{content:"✓ "}
+body.ph .top #phSteps button[aria-current=step]{background:var(--pl)!important;color:#141414!important;font-weight:600!important}
+body.ph .top #phSteps button[data-k=print][aria-current=step]{color:#fff!important}
+body.ph.ph-guided #phHead{background:var(--sw)!important;border-top:0!important}
+body.ph.ph-guided main>.mode>.panel{background:var(--sw)!important}
+body.ph.ph-guided #phKick{color:var(--sd)!important}
+body.ph.ph-guided .wgrid .wcard{background:#fff!important}
+body.ph.ph-guided .phadj .phrowx{border-color:rgba(20,20,20,.12)!important}
+
+/* The Layout / Border / Print shop switch: the page you're on is filled in the website's yellow (Louis, 16 Dec 2026) */
+body.ph .modes{background:#efeee9!important}
+body.ph .modes button[aria-selected=true]{background:#f2d65a!important;color:#141414!important;font-weight:600!important;box-shadow:none!important;border-bottom-color:transparent!important}
+body.ph.starting .modes button[aria-selected=true]{background:transparent!important;color:#6b6b6b!important;font-weight:400!important}
 </style>
 <script>
 (()=>{
@@ -3918,10 +3955,10 @@ function render(){
  let tool;
  if(g){const S=STEPS[p],i=st.step[p];tool=S[i][0];st.far[p]=Math.max(st.far[p],i);
   $1('#phSteps').hidden=false;
-  $1('#phSteps').innerHTML=S.map((s,k)=>`<li><button type="button" data-step="${k}" class="${k<i?'done':''}"${k===i?' aria-current="step"':''}><i></i><span>${s[1]}</span></button></li>`).join('');
-  $1('#phTitle').className='phserif';$1('#phTitle').innerHTML=S[i][2];$1('#phKick').textContent=`Step ${i+1} of ${S.length} · ${S[i][1]}`;
+  $1('#phSteps').innerHTML=S.map((s,k)=>`<li><button type="button" data-step="${k}" data-k="${s[0]}" class="${k<i?'done':''}"${k===i?' aria-current="step"':''}><i></i><span>${s[1]}</span></button></li>`).join('');
+  document.body.dataset.phs=S[i][0];$1('#phTitle').className='phserif';$1('#phTitle').innerHTML=S[i][2];$1('#phKick').textContent=`Step ${i+1} of ${S.length} · ${S[i][1]}`;
   $1('#phSteps').style.gridTemplateColumns=`repeat(${S.length},minmax(0,1fr))`;
-  $1('#phBack').hidden=i===0;$1('#phNext').hidden=i===S.length-1;$1('#phNext').textContent='Next: '+S[Math.min(i+1,S.length-1)][1];$1('#phReset').hidden=S[i][0]!=='adjust';document.body.classList.toggle('ph-adjust',S[i][0]==='adjust');
+  $1('#phBack').hidden=i===0;$1('#phNext').hidden=i===S.length-1;$1('#phNext').textContent='Next: '+S[Math.min(i+1,S.length-1)][1];$1('#phReset').hidden=S[i][0]!=='adjust';document.body.classList.toggle('ph-adjust',S[i][0]==='adjust');document.body.classList.toggle('ph-photos',S[i][0]==='photos');if(p==='border'&&typeof paintB==='function')setTimeout(()=>{try{paintB()}catch(e){}},30);
   foot.hidden=false;nav.hidden=true;$1('#phToSteps').hidden=true}
  else{tool=st.tool[p];if(p==='border'&&tool==='layout')tool=st.tool[p]='photos';
   $1('#phSteps').hidden=true;$1('#phTitle').className='phtool';$1('#phTitle').textContent=NAME[tool];foot.hidden=true;nav.hidden=false;$1('#phToSteps').hidden=true;$1('#phReset').hidden=tool!=='adjust';
@@ -4002,7 +4039,7 @@ $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
    setTimeout(draw,60)}).observe(pb,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true});
   addEventListener('resize',()=>{if(!spots.hidden)setTimeout(draw,120)})}}
 /* one photo on Border: no arrows and no "1 / 1" (on computers too) */
-{const bc=$1('#bCount');if(bc){const one=()=>{const solo=/^\s*1\s*\/\s*1\s*$/.test(bc.textContent);['#bPrev','#bNext','#bCount'].forEach(s=>{const e=$1(s);if(e)e.style.display=solo?'none':''})};
+{const bc=$1('#bCount');if(bc){const one=()=>{const solo=/^\s*1\s*\/\s*1\s*$/.test(bc.textContent);['#bPrev','#bNext','#bCount','#bRemove'].forEach(s=>{const e=$1(s);if(e)e.style.display=solo&&(s!=='#bRemove'||document.body.classList.contains('ph'))?'none':''})};
  new MutationObserver(one).observe(bc,{childList:true,characterData:true,subtree:true});one()}}
 /* keep in step with the page */
 mq.addEventListener('change',later);addEventListener('resize',()=>{if(on)later()});
