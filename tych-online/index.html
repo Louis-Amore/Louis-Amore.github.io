@@ -79,6 +79,10 @@ header .wrap{padding-top:16px;padding-bottom:14px}
 .heropic p{margin:12px 0 0;text-align:center;font-size:13px;line-height:1.4;color:var(--caption)}
 .hero p.lede{margin-top:22px;font-size:18px}
 .band{display:none}
+/* thumbs only: no text or picture can be selected or long-pressed on phones */
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
 }
 </style>
 <main>
