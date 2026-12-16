@@ -1336,6 +1336,8 @@ function geom(){if(!L.root)return null;const g=L.gap,auto=L.ratio==='auto';let W
    if(i<k-1){divs.push({n,i,sizes,ms,dir:n.t,x:n.t==='r'?p:x,y:n.t==='r'?y:p,w:n.t==='r'?g:w,h:n.t==='r'?h:g})}p+=g})};
  place(L.root,ox,oy,cw,ch);return{W,H,cells,divs,cap}}
 
+window.tychOuter=v=>{const g0=geom();if(!g0||g0.bad||L.print){const el=$('#lAll');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));return}const b0=bpx(g0.W),cw0=g0.W-b0.l-b0.r,ch0=g0.H-b0.t-b0.b-(g0.cap?g0.cap.h:0);const el=$('#lAll');el.value=v;snap();allApply(el,L,['bt','br','bb','bl'],L.bunit);let W=cw0;for(let i=0;i<6;i++){const b=bpx(W);W=cw0+b.l+b.r}L.width=Math.max(200,Math.min(16000,Math.round(W)));if(L.ratio!=='auto'){const b=bpx(L.width),c=capMetrics(L.width);L.ratio=L.width+':'+Math.round(ch0+b.t+b.b+(c?c.h:0))}syncL();update()};
+window.tychOuterMax=()=>{const g=geom();if(!g||g.bad)return 0;const b=bpx(g.W),cw=g.W-b.l-b.r;return Math.max(L.bunit==='%'?30:L.bunit==='cm'?10:Math.round(cw/3),L.bt,L.br,L.bb,L.bl)};
 function rr(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
 /* how a photo sits in its cell, in layout pixels. Photo size over 100% zooms in, cropped to its own space. */
 function ph(c){const m=IM.get(c.n.img),zf=Math.max(1,c.n.s||1);
@@ -3831,15 +3833,14 @@ function adjRows(m){const box=document.createElement('section');box.className='p
  box.addEventListener('pointerdown',hold);box.addEventListener('touchstart',hold,{passive:true});
  ['pointerup','pointercancel','touchend','touchcancel','change'].forEach(t=>box.addEventListener(t,release));
  box.addEventListener('input',e=>{const r=e.target;if(r.dataset.i!=null){const o=orig(+r.dataset.i);if(!o)return;
-   /* Layout's outer border grows outward: the print gets wider by as much as the border does, so the photos keep their size */
-   const outer=m==='L'&&+r.dataset.i===0,side=k=>{const x=$1(`#lPanel input[type=number][data-k=${k}]`);return x?+x.value||0:0},wb=outer?side('bl')+side('br'):0;
+   /* Layout's outer border grows outward: the print gets bigger by as much as the border does, so the photos keep their size and shape */
+   if(m==='L'&&+r.dataset.i===0&&window.tychOuter){window.tychOuter(+r.value);sync();return}
    o.value=r.value;o.dispatchEvent(new Event('input',{bubbles:true}));o.dispatchEvent(new Event('change',{bubbles:true}));
-   if(outer){const d=side('bl')+side('br')-wb,wi=$1('#lPanel input[type=number][data-k=width]');if(d&&wi){wi.value=Math.max(+wi.min||1,Math.round(+wi.value+d));wi.dispatchEvent(new Event('input',{bubbles:true}));wi.dispatchEvent(new Event('change',{bubbles:true}))}}
    sync()}
   else if(r.type==='color'){const ci=col()&&col().querySelector('input[type=color]');if(ci){ci.value=r.value;ci.dispatchEvent(new Event('input',{bubbles:true}));ci.dispatchEvent(new Event('change',{bubbles:true}))}setTimeout(sync,50)}});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=col();if(!c)return;const sw=c.querySelector(`.sw[data-c="${b.dataset.c}"]`);
   if(sw)sw.click();else{const ci=c.querySelector('input[type=color]');if(ci){ci.value=b.dataset.c;ci.dispatchEvent(new Event('input',{bubbles:true}));ci.dispatchEvent(new Event('change',{bubbles:true}))}}setTimeout(sync,50)});
- const sync=()=>{ADJ[m].forEach(([n,sel,how],i)=>{const o=orig(i),r=box.querySelector(`[data-i="${i}"]`);if(!o||!r)return;r.min=o.min;r.max=o.max;r.step=o.step||1;if(document.activeElement!==r)r.value=o.value;box.querySelector(`[data-v="${i}"]`).textContent=adjVal(o,how)});
+ const sync=()=>{ADJ[m].forEach(([n,sel,how],i)=>{const o=orig(i),r=box.querySelector(`[data-i="${i}"]`);if(!o||!r)return;r.min=o.min;r.max=(m==='L'&&i===0&&window.tychOuterMax&&document.activeElement!==r&&!(window.tychHold||{}).L)?(window.tychOuterMax()||o.max):(m==='L'&&i===0&&r.max?r.max:o.max);r.step=o.step||1;if(document.activeElement!==r)r.value=o.value;box.querySelector(`[data-v="${i}"]`).textContent=adjVal(o,how)});
   const ci=col()&&col().querySelector('input[type=color]'),cur=(ci&&ci.value||'').toLowerCase();box.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cur))};
  box._sync=sync;setTimeout(sync,0);return box}
 setInterval(()=>{if(on)document.querySelectorAll('.phadj').forEach(b=>{if(b.offsetParent)b._sync()})},700);
@@ -3875,7 +3876,7 @@ function tag(){
     else set(c,'adjust')})}
   [...bp.children].forEach(c=>{if(!c.dataset.ph)set(c,'print')})}
  tagged=true}
-function show(p,g){const ok=STEP_SHOWS[g]||[g];document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&!ok.includes(v))})}
+function show(p,g){setTimeout(()=>document.querySelectorAll('.phadj').forEach(b=>b._sync&&b._sync()),0);const ok=STEP_SHOWS[g]||[g];document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&!ok.includes(v))})}
 /* the pieces we add */
 const head=document.createElement('div');head.id='phHead';head.className='phonly';head.hidden=true;
 head.innerHTML='<div class="phrow"><div class="phhd"><p id="phKick"></p><h2 id="phTitle"></h2></div><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>';
