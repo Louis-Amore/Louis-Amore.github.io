@@ -1449,17 +1449,17 @@ ov.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'
  if(dv){const d=G.divs[+dv.dataset.d];drag={kind:'div',d,x0:e.clientX,y0:e.clientY,sizes:d.sizes.slice()};snap(true);dv.setPointerCapture(e.pointerId);e.preventDefault();return}
  const cell=e.target.closest('.cell');if(!cell)return;const c=G.cells[+cell.dataset.i];
  if(swapFrom){if(swapFrom!==c.n)swap(swapFrom,c.n);cancelSwap();return}
- drag={kind:L.ratio==='auto'?'swap':'pan',c,cell,x0:e.clientX,y0:e.clientY,px:c.n.px,py:c.n.py,moved:false};cell.setPointerCapture(e.pointerId);e.preventDefault()});
+ drag={kind:L.ratio==='auto'?'swap':'pan',c,cell,x0:e.clientX,y0:e.clientY,px:c.n.px,py:c.n.py,moved:false};cell.setPointerCapture(e.pointerId);e.preventDefault();if(e.pointerType!=='mouse'){const me=drag;me.hold=setTimeout(()=>{if(drag===me&&!me.moved){me.kind='swap';me.moved=true;me.cell.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}},420)}});
 ov.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
  if(drag.kind==='div'){const d=drag.d,i=d.i,delta=(d.dir==='r'?dx:dy)/sc,s=drag.sizes.slice(),min=30;
   const tot=s[i]+s[i+1];s[i]=clamp(s[i]+delta,min,tot-min);s[i+1]=tot-s[i];
   d.n.f=s.map((v,j)=>v/(d.dir==='r'?d.ms[j].A:1/d.ms[j].A));G=geom();redraw();return}
  if(!drag.moved&&Math.hypot(dx,dy)<5)return;
- if(!drag.moved){drag.moved=true;if(drag.kind==='pan')snap(true);else drag.cell.classList.add('lift')}
+ if(!drag.moved){clearTimeout(drag.hold);drag.moved=true;if(drag.kind==='pan')snap(true);else drag.cell.classList.add('lift')}
  if(drag.kind==='pan'){const c=drag.c,q=ph(c),ex=c.w-q.dw,ey=c.h-q.dh;
   if(ex<-0.5)c.n.px=clamp(drag.px+(dx/sc)/ex,0,1);if(ey<-0.5)c.n.py=clamp(drag.py+(dy/sc)/ey,0,1);redraw()}
  else{$$('.cell.target').forEach(x=>x.classList.remove('target'));const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');if(t&&t!==drag.cell)t.classList.add('target')}});
-const endDrag=e=>{if(!drag)return;const d=drag;drag=null;
+const endDrag=e=>{if(!drag)return;const d=drag;drag=null;clearTimeout(d.hold);
  if(d.kind==='div'){update();return}
  if(!d.moved&&(d.kind==='swap'||d.kind==='pan')){d.cell.classList.remove('lift');selectCell(d.c.n);return}
  if(d.kind==='swap'&&d.moved){const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');d.cell.classList.remove('lift');
@@ -3508,7 +3508,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph .phonly{display:revert}
  html:has(body.ph),body.ph{height:100%;overflow:hidden;overscroll-behavior:none}
  body.ph{display:flex;flex-direction:column;height:100dvh}
- body.ph .top{flex:0 0 auto;padding:6px 10px 0;gap:4px}
+ body.ph .top{flex:0 0 auto;padding:2px 10px 0!important;gap:4px;min-height:0!important}
+ body.ph #guideBtn{display:none!important}
  body.ph main{flex:1 1 auto;min-height:0;height:auto!important;overflow:hidden;display:flex;flex-direction:column}
  body.ph main>.mode:not([hidden]){display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;height:auto!important}
  body.ph main>.mode>.stage{flex:1 1 auto;min-height:120px;height:auto!important}
@@ -3519,18 +3520,18 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph .panel details.cust>summary{display:none}
  body.ph .tour{display:none!important}
  /* the page switch: Layout · Border · Print shop, thumb-sized */
- body.ph .modes{order:3;width:100%;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:6px 0 8px!important;padding:4px;background:#dcdcd9;border-radius:10px;overflow:visible}
- body.ph .modes button{height:38px;padding:0 6px!important;border:0!important;border-radius:7px;background:none;font-size:14px;color:#3d3d3d;white-space:nowrap;min-width:0}
+ body.ph .modes{order:3;width:100%;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:2px 0 6px!important;padding:3px;background:#dcdcd9;border-radius:9px;overflow:visible}
+ body.ph .modes button{height:32px;padding:0 6px!important;border:0!important;border-radius:7px;background:none;font-size:14px;color:#3d3d3d;white-space:nowrap;min-width:0}
  body.ph .modes button[aria-selected=true]{background:#fff;color:#141414;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
  body.ph .modes button[aria-selected=true]::after{display:none}
  body.ph .modes button[hidden]{display:none!important}
  body.ph #phPrint{margin-left:6px;height:34px;padding:0 14px;border:0;border-radius:17px;background:#141414;color:#fff;font:600 14px/1 inherit;font-family:inherit;white-space:nowrap}
  body.ph.ph-guided #phPrint,body.ph.ph-shop #phPrint,body.starting #phPrint{visibility:hidden}
  /* panel heading: tool name or step, with Cancel */
- #phHead{flex:0 0 auto;background:#f7f6f2;border-top:1px solid #dcdcda;padding:10px 16px 0;position:relative}
+ #phHead{flex:0 0 auto;background:#f7f6f2;border-top:1px solid #dcdcda;padding:8px 16px 0;position:relative}
  #phHead[hidden]{display:none}
- #phHead .phrow{display:flex;align-items:center;gap:8px;min-height:40px}
- #phHead h2{margin:0;font:400 26px/1.05 "Instrument Serif",Georgia,serif;flex:1;min-width:0}
+ #phHead .phrow{display:flex;align-items:center;gap:8px;min-height:36px}
+ #phHead h2{margin:0;font:700 16px/1.2 "Schibsted Grotesk",system-ui,sans-serif;flex:1;min-width:0}
  #phHead .phtool{font:700 15px/1 "Schibsted Grotesk",system-ui,sans-serif}
  #phCancel{height:40px;padding:0 6px;border:0;background:none;display:flex;align-items:center;gap:4px;font:400 14px/1 inherit;font-family:inherit;color:#3d3d3d;cursor:pointer}
  #phCancel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
@@ -3551,6 +3552,28 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phBack[hidden],#phNext[hidden]{display:none}
  #phSkip{border:0!important;background:none;padding:0 4px;color:#3d3d3d;text-decoration:underline;font-weight:400!important;font-size:14px!important}
  #phNext{margin-left:auto;padding:0 20px;border:0;background:#141414;color:#fff}
+ /* there's more below: a fade and a More button */
+ #phMore{flex:0 0 0;height:0;position:relative;z-index:3}
+ #phMore[hidden]{display:none}
+ #phMore button{position:absolute;right:12px;bottom:8px;height:34px;padding:0 14px;border:1px solid #cfcfcd;border-radius:17px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;align-items:center;gap:4px;font:600 13px/1 inherit;font-family:inherit;color:#141414;cursor:pointer}
+ #phMore svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4}
+ body.ph main>.mode>.panel.phfade{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+ #phToSteps{height:40px;padding:0 6px;border:0;background:none;font:400 14px/1 inherit;font-family:inherit;color:#2f6a9c;text-decoration:underline;cursor:pointer}
+ #phToSteps[hidden]{display:none}
+ /* Adjust rows */
+ .phadj{padding-top:2px!important}
+ .phrowx{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;align-items:center;gap:10px;min-height:48px}
+ .phrowx .phl{font-size:15px;color:#141414}
+ .phrowx .phv{font-size:14px;color:#5f5f5d;text-align:right;white-space:nowrap}
+ .phrowx input[type=range]{width:100%;margin:0;height:32px;accent-color:#2f6a9c}
+ .phrowx input[type=range]::-webkit-slider-thumb{width:24px;height:24px}
+ .phrowx .phdots{grid-column:2/4;display:flex;gap:10px;align-items:center}
+ .phdots button,.phdots .phpick{width:40px;height:40px;border-radius:50%;border:1px solid #cfcfcd;padding:0;cursor:pointer;flex:0 0 auto;box-sizing:border-box}
+ .phdots button[aria-pressed=true]{border:3px solid #2f6a9c}
+ .phdots .phpick{position:relative;overflow:hidden;background:conic-gradient(#e8596a 0 25%,#f6c55b 0 50%,#5fc6a0 0 75%,#5f95d0 0)}
+ .phdots .phpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+ #phReset{height:40px;padding:0 6px;border:0;background:none;font:400 14px/1 inherit;font-family:inherit;color:#2f6a9c;cursor:pointer}
+ #phReset[hidden]{display:none}
  /* the tool bar */
  #phNav{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#fff;border-top:1px solid #dcdcda;padding:4px 0 calc(6px + env(safe-area-inset-bottom))}
  #phNav[hidden]{display:none}
@@ -3568,9 +3591,15 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph .ibar{display:none!important}
  body.ph #lBoard .oadd,body.ph #lRmAll{display:none!important}
  body.ph #bIbar{display:none!important}
- body.ph .stage .lbsw{display:none!important}
+ body.ph .lbsw{display:none!important}
+ body.ph .wkrow{display:none!important}
+ body.ph .paltabs [data-p="3"],body.ph .colors input.hex,body.ph .colors input[type=text]{display:none!important}
+ body.ph .phhint{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5f5f5d}
+ body.ph #lOv .cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  body.ph .phdup{display:none!important}
- body.ph #wTpl div.tp{--tw:min(86vw,calc(var(--phSh,300px) * .62 * var(--ar)))!important}
+ body.ph #wTpl div.tp,body.ph #wBTpl div.tp{--tw:min(88vw,calc((var(--phSh,300px) - 150px) * var(--ar)))!important}
+ body.ph #wTpl,body.ph #wBTpl{padding:12px!important;gap:10px!important}
+ body.ph.ph-empty main>.mode>.panel,body.ph.ph-empty #phFoot,body.ph.ph-empty #phNav,body.ph.ph-empty #phMore{display:none!important}
 }
 /* sheet: Cancel and Print shop full (also on computers, as a centred box) */
 #phSheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,20,20,.45)}
@@ -3598,24 +3627,43 @@ const STEPS={layout:[['photos','Photos','Your photos'],['layout','Layout','Pick 
  border:[['photos','Photos','Your photos'],['look','Border','Pick a border'],['adjust','Adjust','Fine-tune it'],['print','Print','Print it']]};
 const st={tool:{layout:'photos',border:'photos'},step:{layout:0,border:0},far:{layout:0,border:0}};
 let on=false,tagged=false;
-const guide=()=>{try{return localStorage.getItem('tych.guide')!=='off'}catch(e){return true}};
+const stepsOn={layout:false,border:false};const guide=()=>stepsOn[pg()]!==false;
 const pg=()=>{const L=$1('#mL'),B=$1('#mB');return L&&!L.hidden?'layout':B&&!B.hidden?'border':($1('#mP')&&!$1('#mP').hidden)?'shop':'other'};
 const secBy=(root,t)=>{const h=[...document.querySelectorAll(root+' h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
+/* Adjust on phones: one row per setting with a big slider (Louis's A2 design). Each slider moves the page's own control. */
+const ADJ={L:[['Outer border','#lAll',null],['Gap','#mL .panel input[type=range][data-k=gap]',null],['Corners','#mL .panel input[type=range][data-k=radius]','corners']],
+ B:[['Border','#bAll',null]]};
+const DOTS=[['#ffffff','White'],['#ebe8e2','Bone'],['#000000','Black'],['#a9cbe8','Sky']];
+function adjVal(o,how){if(how==='corners'&&+o.value===0)return 'Square';const sp=o.parentElement&&o.parentElement.querySelector('span');if(sp&&sp.textContent.trim())return sp.textContent.trim();
+ const nb=o.parentElement&&o.parentElement.querySelector('input[type=number]');return (nb?nb.value:o.value)+' px'}
+function adjRows(m){const box=document.createElement('section');box.className='phadj phonly';box.dataset.ph='adjust';
+ box.innerHTML=ADJ[m].map(([n,sel,how],i)=>`<div class="phrowx"><span class="phl">${n}</span><input type="range" data-i="${i}" aria-label="${n}"><span class="phv" data-v="${i}"></span></div>`).join('')+
+  `<div class="phrowx"><span class="phl">Colour</span><div class="phdots">${DOTS.map(([c,n])=>`<button type="button" data-c="${c}" aria-label="${n}" style="background:${c}"></button>`).join('')}<label class="phpick" aria-label="Pick any colour"><input type="color"></label></div></div>`;
+ const orig=i=>$1(ADJ[m][i][1]),col=()=>$1(`#m${m==='L'?'L':'B'} .panel .colors[data-colors=${m}]`);
+ box.addEventListener('input',e=>{const r=e.target;if(r.dataset.i!=null){const o=orig(+r.dataset.i);if(!o)return;o.value=r.value;o.dispatchEvent(new Event('input',{bubbles:true}));o.dispatchEvent(new Event('change',{bubbles:true}));sync()}
+  else if(r.type==='color'){const ci=col()&&col().querySelector('input[type=color]');if(ci){ci.value=r.value;ci.dispatchEvent(new Event('input',{bubbles:true}));ci.dispatchEvent(new Event('change',{bubbles:true}))}setTimeout(sync,50)}});
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=col();if(!c)return;const sw=c.querySelector(`.sw[data-c="${b.dataset.c}"]`);
+  if(sw)sw.click();else{const ci=c.querySelector('input[type=color]');if(ci){ci.value=b.dataset.c;ci.dispatchEvent(new Event('input',{bubbles:true}));ci.dispatchEvent(new Event('change',{bubbles:true}))}}setTimeout(sync,50)});
+ const sync=()=>{ADJ[m].forEach(([n,sel,how],i)=>{const o=orig(i),r=box.querySelector(`[data-i="${i}"]`);if(!o||!r)return;r.min=o.min;r.max=o.max;r.step=o.step||1;if(document.activeElement!==r)r.value=o.value;box.querySelector(`[data-v="${i}"]`).textContent=adjVal(o,how)});
+  const ci=col()&&col().querySelector('input[type=color]'),cur=(ci&&ci.value||'').toLowerCase();box.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cur))};
+ box._sync=sync;setTimeout(sync,0);return box}
+setInterval(()=>{if(on)document.querySelectorAll('.phadj').forEach(b=>{if(b.offsetParent)b._sync()})},700);
 /* which tool each part of the panel belongs to */
 function tag(){
  const set=(el,g)=>{if(el)el.dataset.ph=g};
  // Layout page
  const lp=$1('#mL .panel');if(lp){
-  set($1('#lSel'),'photos');set($1('#lAdd')&&$1('#lAdd').closest('section'),'photos');
+  set($1('#lSel'),'photos');const ls=$1('#lAdd')&&$1('#lAdd').closest('section');set(ls,'photos');
+  if(ls&&!ls.querySelector('.phhint')){const h=document.createElement('p');h.className='hint phhint phonly';h.textContent='To swap two photos, hold one until it lifts, then drag it onto the other. A quick drag moves a photo inside its box.';ls.appendChild(h)}
   set($1('#wLay'),'layout');set($1('#wLook'),'look');
   const cu=lp.querySelector('details.cust');if(cu){cu.open=true;set(cu,'*');
    [...cu.children].forEach(c=>{if(c.tagName==='SUMMARY')return;const t=(c.querySelector('h3')||{}).textContent||'';
-    if(c.classList.contains('wkrow'))set(c,'photos');
+    if(c.classList.contains('wkrow'))set(c,'off');
     else if(c.querySelector('[data-arr]'))set(c,'layout');
     else if(/^Ratio/.test(t.trim()))set(c,'layout');
-    else if(/^Border/.test(t.trim())){set(c,'*');let g='adjust';[...c.children].forEach(k=>{if(k.matches('h3.hx')&&k.textContent.trim()==='Colour')g='look';set(k,g)})}
+    else if(/^Border/.test(t.trim())){set(c,'off');c.before(adjRows('L'))}
     else if(/^Caption|^Watermark/.test(t.trim()))set(c,'text');
-    else if(/^Saved settings/.test(t.trim()))set(c,'look');
+    else if(/^Saved settings/.test(t.trim()))set(c,'off');
     else set(c,'print')})}
   [...lp.children].forEach(c=>{if(!c.dataset.ph)set(c,'print')})}
  // Border page
@@ -3623,11 +3671,11 @@ function tag(){
   set($1('#bList')&&$1('#bList').closest('section'),'photos');set($1('#wBLook'),'look');
   const cu=bp.querySelector('details.cust');if(cu){cu.open=true;set(cu,'*');
    [...cu.children].forEach(c=>{if(c.tagName==='SUMMARY')return;const t=((c.querySelector('h3')||{}).textContent||'').trim();
-    if(c.classList.contains('wkrow'))set(c,'photos');
-    else if(/^Border/.test(t)){set(c,'*');let g='adjust';[...c.children].forEach(k=>{if(k.matches('h3.hx')&&k.textContent.trim()==='Colour')g='look';set(k,g)})}
+    if(c.classList.contains('wkrow'))set(c,'off');
+    else if(/^Border/.test(t)){set(c,'off');c.before(adjRows('B'))}
     else if(/^Film/.test(t))set(c,'adjust');
     else if(/^Caption|^Watermark/.test(t))set(c,'text');
-    else if(/^Saved settings/.test(t))set(c,'look');
+    else if(/^Saved settings/.test(t))set(c,'off');
     else if(/^Size/.test(t))set(c,'adjust');
     else set(c,'adjust')})}
   [...bp.children].forEach(c=>{if(!c.dataset.ph)set(c,'print')})}
@@ -3635,14 +3683,15 @@ function tag(){
 function show(p,g){document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&v!==g)})}
 /* the pieces we add */
 const head=document.createElement('div');head.id='phHead';head.className='phonly';head.hidden=true;
-head.innerHTML='<ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Cancel</button></div>';
+head.innerHTML='<ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Cancel</button></div>';
+const more=document.createElement('div');more.id='phMore';more.className='phonly';more.hidden=true;more.innerHTML='<button type="button" aria-label="Scroll down for more options">More<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
 const foot=document.createElement('div');foot.id='phFoot';foot.className='phonly';foot.hidden=true;
-foot.innerHTML='<button type="button" id="phBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><button type="button" id="phSkip">Skip guide</button><button type="button" id="phNext">Next</button>';
+foot.innerHTML='<button type="button" id="phBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><button type="button" id="phSkip">All tools</button><button type="button" id="phNext">Next</button>';
 const nav=document.createElement('nav');nav.id='phNav';nav.className='phonly';nav.setAttribute('aria-label','Tools');nav.hidden=true;
 nav.innerHTML=['photos','layout','look','adjust','text'].map(k=>`<button type="button" data-t="${k}" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg></span>${NAME[k]}</button>`).join('');
 const pr=document.createElement('button');pr.type='button';pr.id='phPrint';pr.className='phonly';pr.textContent='Print it';
 const sheet=document.createElement('div');sheet.id='phSheet';sheet.hidden=true;sheet.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="phSh"><span class="grab"></span><h2 id="phSh"></h2><p></p><button type="button" class="b1"></button><button type="button" class="b2"></button></div>';
-document.body.append(sheet,head,foot,nav);
+document.body.append(sheet,head,more,foot,nav);
 {const tr=$1('.top .tr')||$1('.top');tr.append(pr)}
 /* sheet */
 window.tychSheet=(o)=>{sheet.querySelector('h2').textContent=o.title;sheet.querySelector('p').textContent=o.text;
@@ -3662,21 +3711,26 @@ function render(){
  if(!work){head.hidden=foot.hidden=nav.hidden=true;return}
  const mode=$1(p==='layout'?'#mL':'#mB'),panel=mode.querySelector('.panel');
  if(head.parentNode!==mode||head.nextElementSibling!==panel)mode.insertBefore(head,panel);
- if(foot.previousElementSibling!==panel)panel.after(foot);
+ if(more.previousElementSibling!==panel)panel.after(more);if(foot.previousElementSibling!==more)more.after(foot);
+ const vis=x=>{const e=$1(x);return !!e&&!e.hidden};const empty=p==='layout'?(!vis('#lBoard')||vis('#wTpl')):(!vis('#bView')||vis('#wBTpl'));
+ document.body.classList.toggle('ph-empty',empty);
  let tool;
  if(g){const S=STEPS[p],i=st.step[p];tool=S[i][0];st.far[p]=Math.max(st.far[p],i);
   $1('#phSteps').hidden=false;
   $1('#phSteps').innerHTML=S.map((s,k)=>`<li><button type="button" data-step="${k}" class="${k<i?'done':''}"${k===i?' aria-current="step"':''}${k>st.far[p]+1?' disabled':''}><i></i><span>${k<i?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>':(k+1)+' '}${s[1]}</span></button></li>`).join('');
   $1('#phTitle').className='';$1('#phTitle').textContent=S[i][2];
   $1('#phBack').hidden=i===0;$1('#phNext').hidden=i===S.length-1;$1('#phNext').textContent='Next: '+S[Math.min(i+1,S.length-1)][1];
-  foot.hidden=false;nav.hidden=true}
+  foot.hidden=false;nav.hidden=true;$1('#phToSteps').hidden=true;$1('#phReset').hidden=true}
  else{tool=st.tool[p];if(p==='border'&&tool==='layout')tool=st.tool[p]='photos';
-  $1('#phSteps').hidden=true;$1('#phTitle').className='phtool';$1('#phTitle').textContent=NAME[tool];foot.hidden=true;nav.hidden=false;
+  $1('#phSteps').hidden=true;$1('#phTitle').className='phtool';$1('#phTitle').textContent=NAME[tool];foot.hidden=true;nav.hidden=false;$1('#phToSteps').hidden=true;$1('#phReset').hidden=tool!=='adjust';
   nav.querySelectorAll('button').forEach(b=>{b.hidden=p==='border'&&b.dataset.t==='layout';b.setAttribute('aria-pressed',b.dataset.t===tool)})}
  $1('#phCancel').setAttribute('aria-label',p==='layout'?'Cancel this layout':'Cancel these photos');
- head.hidden=false;show(p,tool);
+ head.hidden=false;show(p,tool);moreSync(panel);
  const nt=$1('#phTitle').textContent.trim().toLowerCase();document.querySelectorAll('.panel h3').forEach(h=>h.classList.toggle('phdup',h.textContent.trim().toLowerCase()===nt));
  const sg=mode.querySelector('.stage');if(sg){const h=sg.clientHeight;document.documentElement.style.setProperty('--phSh',h+'px');if(Math.abs(h-lastH)>2){lastH=h;dispatchEvent(new Event('resize'))}}}
+function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.scrollTop>24;pn.classList.toggle('phfade',m);more.hidden=!m;
+ if(!pn._phs){pn._phs=1;pn.addEventListener('scroll',()=>moreSync(pn),{passive:true})}}
+more.addEventListener('click',()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollBy({top:pn.clientHeight*.7,behavior:'smooth'})});
 let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render()})};
 /* taps */
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const p=pg();st.tool[p]=b.dataset.t;render();const pn=$1(`#m${p==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0});
@@ -3684,7 +3738,9 @@ head.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b|
 const scrollTopPanel=()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0};
 $1('#phBack').onclick=()=>{const p=pg();if(st.step[p]>0)st.step[p]--;render();scrollTopPanel()};
 $1('#phNext').onclick=()=>{const p=pg();if(st.step[p]<3)st.step[p]++;render();scrollTopPanel()};
-$1('#phSkip').onclick=()=>{const gb=$1('#guideBtn');if(gb&&gb.getAttribute('aria-pressed')!=='false')gb.click();else{try{localStorage.setItem('tych.guide','off')}catch(e){}}const p=pg();st.tool[p]=STEPS[p][st.step[p]][0]==='print'?'photos':STEPS[p][st.step[p]][0];setTimeout(render,0)};
+$1('#phReset').onclick=()=>{const r=$1('#resetBtn');if(r)r.click();setTimeout(()=>document.querySelectorAll('.phadj').forEach(b=>b._sync()),100)};
+$1('#phToSteps').onclick=()=>{const p=pg();stepsOn[p]=true;st.step[p]=Math.max(0,STEPS[p].findIndex(x=>x[0]===st.tool[p]));render();scrollTopPanel()};
+$1('#phSkip').onclick=()=>{const p=pg();stepsOn[p]=false;setTimeout(scrollTopPanel,0);st.tool[p]=STEPS[p][st.step[p]][0]==='print'?'photos':STEPS[p][st.step[p]][0];setTimeout(render,0)};
 pr.onclick=()=>{const p=pg();if(p!=='layout'&&p!=='border')return;st.tool[p]='print';render();
  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));scrollTopPanel()};
 $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
@@ -3695,8 +3751,7 @@ $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
 /* keep in step with the page */
 mq.addEventListener('change',later);addEventListener('resize',()=>{if(on)later()});
 const mo=new MutationObserver(later);
-['#mL','#mB','#mP'].forEach(s=>{const e=$1(s);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})});
-document.addEventListener('click',e=>{if(e.target.closest('#guideBtn'))setTimeout(()=>{const p=pg();if(p==='layout'||p==='border'){if(guide()){st.step[p]=0}}render()},0)},true);
+['#mL','#mB','#mP','#wTpl','#wBTpl','#lBoard','#bView','#lEmpty','#bEmpty'].forEach(s=>{const e=$1(s);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})});
 window.tychPhone=()=>on;
 render();setTimeout(render,300);setTimeout(render,1500);
 })();
