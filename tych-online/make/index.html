@@ -3620,6 +3620,11 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph .lbsw{display:none!important}
  body.ph .wkrow{display:none!important}
  body.ph .paltabs [data-p="3"],body.ph .colors input.hex,body.ph .colors input[type=text]{display:none!important}
+ /* messages ("Added 1 photo.", "Your print removed. Undo"): a neat light banner that slips in under the page tabs and fades by itself */
+ body.ph #toast{top:calc(env(safe-area-inset-top) + 96px);left:12px;right:12px;max-width:none;transform:translateY(-8px);display:flex;align-items:center;gap:10px;background:#fff;color:#141414;border:0;border-left:4px solid #2f6a9c;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(20,20,20,.14),0 1px 3px rgba(20,20,20,.08)}
+ body.ph #toast.on{transform:none;animation:phtoast 5s ease forwards}
+ body.ph #toast .tbtn{margin-left:auto;flex:0 0 auto;background:none;color:#2f6a9c;padding:6px 2px 6px 10px;font-weight:700;font-size:14px;border-radius:0}
+ @keyframes phtoast{0%{opacity:0;transform:translateY(-8px)}6%,82%{opacity:1;transform:none;pointer-events:auto}100%{opacity:0;transform:translateY(-8px);pointer-events:none}}
  body.ph .phhint{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5f5f5d}
  body.ph #lOv .cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  body.ph .phdup{display:none!important}
@@ -3793,7 +3798,8 @@ $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
  new MutationObserver(peek).observe(head,{attributes:true,attributeFilter:['hidden']});new MutationObserver(peek).observe(document.body,{attributes:true,attributeFilter:['class']})}
 /* the panel never drifts under a thumb: no sideways movement, and no rubber-band pull when there's nothing more to scroll */
 {let sy=0;document.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});
- document.addEventListener('touchmove',e=>{if(!on)return;const pn=e.target.closest&&e.target.closest('main>.mode>.panel');if(!pn||e.target.closest('input[type=range]'))return;
+ document.addEventListener('touchmove',e=>{if(!on||document.body.classList.contains('ph-shop'))return;const pn=e.target.closest&&e.target.closest('#mL>.panel,#mB>.panel');if(!pn||e.target.closest('input[type=range]'))return;
+  if(getComputedStyle(pn).overflowY==='visible')return;
   const dy=e.touches[0].clientY-sy,top=pn.scrollTop<=0,bot=pn.scrollTop+pn.clientHeight>=pn.scrollHeight-1;
   if((dy>0&&top)||(dy<0&&bot))e.preventDefault()},{passive:false})}
 /* keep in step with the page */
