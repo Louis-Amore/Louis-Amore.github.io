@@ -3751,6 +3751,10 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph #lAdd svg,body.ph #bPick2 svg{stroke:#fff!important}
  /* tapping a photo never shows the little + add bars on phones: photos are added with Add photos, which then shows the blue spots */
  body.ph #lOv .add{display:none!important}
+ #phBar{position:fixed;width:4px;z-index:6;pointer-events:none;background:#dcdcda;border-radius:2px}
+ #phBar[hidden]{display:none}
+ #phBar i{display:block;width:4px;border-radius:2px;background:#3d76a6}
+ body.ph main>.mode>.panel{scrollbar-width:none}body.ph main>.mode>.panel::-webkit-scrollbar{display:none}
  body.ph .phhint{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5f5f5d}
  body.ph #lOv .cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  body.ph .phdup{display:none!important}
@@ -3920,9 +3924,15 @@ function render(){
  head.hidden=false;show(p,tool);moreSync(panel);
  const nt=$1('#phTitle').textContent.trim().toLowerCase(),sn=g?STEPS[p][st.step[p]][1].toLowerCase():'';document.querySelectorAll('.panel h3').forEach(h=>{const t=h.textContent.trim().toLowerCase();h.classList.toggle('phdup',t===nt||(g&&(t===sn||t==='print it'||t==='photos')))});
  const sg=mode.querySelector('.stage');if(sg){const h=sg.clientHeight;document.documentElement.style.setProperty('--phSh',h+'px');if(Math.abs(h-lastH)>2){lastH=h;dispatchEvent(new Event('resize'))}}}
-function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.scrollTop>24;pn.classList.toggle('phfade',m);more.hidden=true;
+function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.scrollTop>24;pn.classList.toggle('phfade',m);more.hidden=true;barSync(pn);
  if(!pn._phs){pn._phs=1;pn.addEventListener('scroll',()=>moreSync(pn),{passive:true})}}
 more.addEventListener('click',()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollBy({top:pn.clientHeight*.7,behavior:'smooth'})});
+/* a slim blue scrollbar down the panel's right edge, shown only when there is more to scroll to; it moves only when the panel does */
+const bar=document.createElement('div');bar.id='phBar';bar.className='phonly';bar.hidden=true;bar.innerHTML='<i></i>';document.body.append(bar);
+function barSync(pn){if(!on||!pn||!pn.offsetParent||pn.scrollHeight<=pn.clientHeight+4||document.body.classList.contains('ph-empty')){bar.hidden=true;return}
+ const r=pn.getBoundingClientRect(),h=Math.max(40,r.height-16),th=Math.max(24,h*pn.clientHeight/pn.scrollHeight),tp=(h-th)*pn.scrollTop/Math.max(1,pn.scrollHeight-pn.clientHeight);
+ bar.hidden=false;Object.assign(bar.style,{top:(r.top+8)+'px',height:h+'px',left:(r.right-7)+'px'});Object.assign(bar.firstChild.style,{height:th+'px',transform:`translateY(${tp}px)`})}
+addEventListener('resize',()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)barSync(pn)});
 let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render()})};
 /* taps */
 nav.addEventListener('click',e=>{if(e.target.closest('#phGo')){pr.click();return}const b=e.target.closest('[data-t]');if(!b)return;const p=pg();st.tool[p]=b.dataset.t;render();const pn=$1(`#m${p==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0});
