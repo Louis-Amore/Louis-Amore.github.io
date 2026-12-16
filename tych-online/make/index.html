@@ -3861,7 +3861,7 @@ const NAME={photos:'Photos',layout:'Layout',look:'Look',adjust:'Adjust',text:'Te
 const STEPS={layout:[['photos','Photos','Your <i>photos.</i>'],['layout','Layout','Pick a <i>layout.</i>'],['look','Look','Pick a <i>look.</i>'],['adjust','Adjust','Fine-tune the <i>border.</i>'],['print','Print','Print <i>it.</i>']],
  border:[['photos','Photos','Your <i>photos.</i>'],['look','Look','Pick a <i>border.</i>'],['adjust','Adjust','Fine-tune the <i>border.</i>'],['print','Print','Print <i>it.</i>']]};
 /* Look also holds the text options; Adjust has a page of its own (sizes, gap, corners, colour) */
-const STEP_SHOWS={look:['look','text']};
+const STEP_SHOWS={adjust:['adjust','text']};
 const st={tool:{layout:'photos',border:'photos'},step:{layout:0,border:0},far:{layout:0,border:0}};
 let on=false,tagged=false;
 const stepsOn={layout:true,border:true};const guide=()=>stepsOn[pg()]!==false;
