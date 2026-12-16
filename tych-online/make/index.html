@@ -448,6 +448,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .pitem+.pitem{border-top-color:var(--line)}
 .pimg{background:#fff;padding:14px;box-shadow:0 14px 30px rgba(20,20,20,.16),0 2px 6px rgba(20,20,20,.08)}
 .pimg.framed{background:none;padding:0;box-shadow:none;cursor:pointer}
+.pimg.mounted{background:none;padding:0;box-shadow:none;cursor:pointer}.pimg.mounted .pa{box-shadow:0 10px 24px rgba(20,20,20,.16),0 2px 6px rgba(20,20,20,.08)}
 /* frames drawn to look real: wood or painted face, light on the top-left edges, a bevel-cut mount, glass sheen, shadow on the wall */
 .fa{position:relative;width:100%;box-sizing:border-box;background:var(--fc);box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.05),0 2px 3px rgba(20,20,20,.18),0 14px 28px rgba(20,20,20,.22)}
 .fa.wood{background-image:repeating-linear-gradient(90deg,rgba(60,30,10,.07) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 13px),linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.08))}
@@ -456,7 +457,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .fa.box .fa-in{box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 7px 12px rgba(0,0,0,.3),inset 5px 0 9px rgba(0,0,0,.14),inset -3px 0 6px rgba(0,0,0,.08)}
 .fa.metal{background-image:linear-gradient(135deg,rgba(255,255,255,.45),rgba(255,255,255,0) 30%,rgba(0,0,0,.12) 55%,rgba(255,255,255,.3) 80%,rgba(0,0,0,.1))}
 .fa-in img,.pa .fsh img{display:block}
-.fsh{display:grid;place-items:center;background:#fdfdfb;box-shadow:0 0 0 2px var(--bev,#f3efe4),0 0 0 3px rgba(0,0,0,.09)}
+.fsh{display:grid;place-items:center;background:#fdfdfb;box-shadow:0 0 0 3px var(--bev,#f3efe4),0 0 0 4px rgba(0,0,0,.16),inset 0 2px 4px rgba(0,0,0,.12)}
 .fa-in.bord .fsh,.pa:not(.mt) .fsh{box-shadow:none}
 .fa-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(122deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 24%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12) 100%)}
 .fa.ag .fa-in::after{background:linear-gradient(122deg,rgba(255,255,255,.06),rgba(255,255,255,0) 35%)}
@@ -480,7 +481,8 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 #pRoomSeg{flex:none}
 .pa{position:relative;width:100%;box-sizing:border-box;background:#fbfaf6;box-shadow:0 1px 2px rgba(20,20,20,.2),6px 10px 16px rgba(20,20,20,.18)}
 .pa img{display:block;width:100%;height:100%;object-fit:cover}
-.pa.mt img{box-shadow:0 0 0 2px #f3efe4,0 0 0 3px rgba(0,0,0,.09)}
+/* the mount's window is the whole sheet (see frameFit), so no bevel round the picture itself */
+.pa.mt img{box-shadow:none}
 .pitem .pleft .pimg{cursor:pointer;transition:outline-color .15s;outline:2px solid transparent;outline-offset:6px}
 .pitem.sel .pleft .pimg{outline-color:var(--acc)}
 .pitem .ponwall{margin:0;font-size:12px;color:var(--acc);font-weight:500;visibility:hidden}.pitem.sel .ponwall{visibility:visible}
@@ -500,6 +502,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .pitem .prow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;margin-top:14px;font-size:15px}.pitem .prow>span{flex:1 1 220px;min-width:0}
 .pitem>div{min-width:0}
 .pfins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.pfit{margin:0 0 16px;padding:12px 14px;border-left:3px solid #2f6a9c;background:#fff;border-radius:4px}.pfit p{margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--ink)}.pfit button{min-height:40px;padding:0 14px}
 .pfin{position:relative;display:grid;justify-items:center;gap:4px;padding:12px 8px 10px;border:1px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer;text-align:center;transition:border-color .15s,box-shadow .15s}
 .pfin:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
 .pfin.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -1715,7 +1718,7 @@ const B=S.B,thumbs=new Map();
 function sides(w,h){const f=B.unit==='%'?Math.max(w,h)/100:B.unit==='cm'?B.dpi/2.54:1;return{t:Math.round(B.t*f),r:Math.round(B.r*f),b:Math.round(B.b*f),l:Math.round(B.l*f)}}
 const SIZES=[['orig','Original size',0,0],['ig-square','Instagram square',1080,1080],['ig-portrait','Instagram 4:5',1080,1350],['ig-tall','Instagram 3:4',1080,1440],['ig-landscape','Instagram landscape',1080,566],['story','Stories, Reels, TikTok 9:16',1080,1920],['pinterest','Pinterest 2:3',1000,1500],['linkedin','LinkedIn landscape',1200,628],['x','X 16:9',1600,900],['print','Print size',0,0]];
 /* Polaroid look: the photo is cropped to a centred square, like a real Polaroid (only at the photo's own size) */
-const bSq=()=>B.sq&&B.unit==='%'&&typeof LOOKS!=='undefined'&&[B.t,B.r,B.b,B.l].join()===LOOKS.polaroid.join()&&B.size==='orig'&&!(B.rz==='exact'&&B.rv>0);
+const bSq=()=>B.sq&&B.unit==='%'&&typeof LOOKS!=='undefined'&&B.t>0&&B.t===B.r&&B.r===B.l&&Math.abs(B.b/B.t-LOOKS.polaroid[2]/LOOKS.polaroid[0])<.12&&B.size==='orig'&&!(B.rz==='exact'&&B.rv>0);
 const target=(w,h)=>{if(B.size==='custom'){B.size='orig';B.rz='exact';B.rv=B.cw||1080;B.rv2=B.ch||1350}
  if(bSq()&&w&&h){const s=Math.min(w,h),H=s/(1-(B.t+B.b)/100);return[Math.round(s+(B.l+B.r)/100*H),Math.round(H)]}
  if(B.size==='orig')return B.rz==='exact'&&B.rv>0?[clamp(Math.round(B.rv),16,20000),clamp(Math.round(B.rv2||B.rv),16,20000)]:null;if(B.size==='print'){const land=B.porient==='l'||(B.porient==='match'&&(w||3)>(h||2));return paperPx(B.paper,land,B.dpi,20,30)}if(B.size==='custom')return[clamp(Math.round(B.cw),100,16000),clamp(Math.round(B.ch),100,16000)];const z=SIZES.find(x=>x[0]===B.size);return z?[z[2],z[3]]:null};
@@ -2907,6 +2910,10 @@ const gbp=v=>'£'+(Math.round(v*100)%100?v.toFixed(2):String(Math.round(v)));
 const styleOf=it=>P_STYLES[it.style|0]||P_STYLES[0],glazeOf=it=>P_GLAZE[it.glaze|0]||P_GLAZE[0];
 const unitAt=(it,j)=>pUnit(it,j),unit=it=>unitAt(it,it.size);
 let SHOP=[];try{SHOP=JSON.parse(sessionStorage.getItem('tychweb.shop')||'[]')}catch(e){SHOP=[]}
+/* a small 1 on the Layout and Border tabs while that page holds photos you're not looking at */
+function workSync(){const put=(tab,on)=>{const t=$(tab);if(!t)return;let b=t.querySelector('.wcount');if(!b){b=document.createElement('span');b.className='pcount wcount';b.textContent='1';t.append(b)}b.hidden=!on};
+ const m=typeof mode==='string'?mode:'';put('#tabL',!!L.root&&m!=='layout');put('#tabB',BF.length>0&&m!=='border')}
+setInterval(()=>{try{workSync()}catch(e){}},600);
 function shopSave(){try{sessionStorage.setItem('tychweb.shop',JSON.stringify(SHOP))}catch(e){}const n=SHOP.reduce((a,it)=>a+it.qty,0),c=$('#pCount');c.hidden=!n;c.textContent=n}
 function dims(it,l){const a=it.ratio,s=Math.round(a>=1?l/a:l*a);return a>=1?[l,s]:[s,l]}
 /* How Prodigi builds it (Etleva, Dec 2026): you order a print at a standard size; prints are never trimmed, so the picture sits on the
@@ -3054,12 +3061,20 @@ async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
+/* A layout that isn't the shape of the paper leaves white paper round it (prints are never trimmed). paperFit says where, and the shape
+   that would fill the paper exactly: the sheet, less the clear edge Print only (1 cm) or a printed white border (2 cm) keeps. */
+function paperFit(it){if(!it.src||it.src.type!=='L')return null;const f=frameFit(it,it.size),fin=P_FINISH[it.finish],mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),
+  e=fin==='Print only'?1:mt?0:2,aw=f.sw-2*e,ah=f.sh-2*e,t=aw/ah;if(Math.abs(it.ratio/t-1)<.03)return null;
+ const n=v=>String(Math.round(v*10)/10);return{ratio:`${n(aw)}:${n(ah)}`,where:it.ratio>t?'above and below':'on the left and right',size:`${n(f.sw)} × ${n(f.sh)} cm`}}
+/* reshape the layout to the paper and send it straight back to its place in the Print shop */
+function shopFitPaper(i){const it=SHOP[i],q=it&&paperFit(it);if(!q)return;shopEdit(i);if(!(EDIT&&EDIT.type==='L'))return;
+ L.ratio=q.ratio;try{syncL()}catch(e){}update();setTimeout(async()=>{await $('#lOrder').onclick();toast('Your layout now fits the paper. Each photo is trimmed a little to the new shape: press Edit this layout to adjust.')},60)}
 function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.size=mx;if(!sizeOK(it,it.size)){let j=it.size;while(j>0&&!sizeOK(it,j))j--;if(!sizeOK(it,j))j=3;if(isFramed(it)&&!isMounted(it))setTimeout(()=>toast(`The ${(P_STYLES[it.style|0]||P_STYLES[0]).name.toLowerCase()} isn’t made at that size, so we’ve set your print to ${sizeText(it,j).replace(/ print$/,"")}. The box frame comes in the larger size.`),200);it.size=j}if(isMounted(it)){it.mount=0;if(!paperOK(P_PAPERS[it.paper|0],it))it.paper=P_PAPERS.findIndex(p=>p.id==='ema')}if(it.frame==='Oak'||!P_FRAME[it.frame])it.frame=it.frame==='Oak'?'Natural':'Black';if(!P_MOUNT_OK.includes(it.mount|0))it.mount=0;if(!pGlazeOK(it.glaze|0,it.size)){if((it.glaze|0)&&isFramed(it))setTimeout(()=>toast(`${(P_GLAZE[it.glaze|0]||P_GLAZE[0]).name} isn’t made at that size, so this frame has standard acrylic.`),250);it.glaze=0}if(P_PAPERS[it.paper|0]&&P_PAPERS[it.paper|0].off)it.paper=0});const L_=$('#pList');$('#pEmpty').hidden=SHOP.length>0;
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=frameFit(it,it.size);
-  const pic=fr?`<div class="pimg framed" data-pick="${i}" title="Put it on the wall">${frameArt(it,f,'')}</div>`:`<div class="pimg" data-pick="${i}" title="Put it on the wall"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
+  const pic=fr?`<div class="pimg framed" data-pick="${i}" title="Put it on the wall">${frameArt(it,f,'')}</div>`:isMounted(it)?`<div class="pimg mounted" data-pick="${i}" title="Put it on the wall">${pieceOf(it).html}</div>`:`<div class="pimg" data-pick="${i}" title="Put it on the wall"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   const edl=it.src&&it.src.type==='B'?'Edit this border':'Edit this layout',canEd=editable(it);
   return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<p class="ponwall">On the wall</p>${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="plbl">${edl}</span></button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}<button type="button" class="ghost pedit prmb" data-rm="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="plbl">Remove this print</span></button></div><div>
-  <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>
+  <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>${(()=>{const q=paperFit(it);return q&&canEd?`<div class="pfit"><p>White paper will show ${q.where} your picture, because your layout isn’t the same shape as the ${q.size} paper.</p><button type="button" class="ghost" data-pfit="${i}">Make my layout fit the paper</button></div>`:''})()}
   <div class="pfins" role="radiogroup" aria-label="Finish">${P_FINISH.map((f,j)=>{const d=unitAt({...it,finish:j,paper:j===it.finish?it.paper:0,style:0,glaze:0},it.size)-unitAt({...it,finish:0,paper:0},it.size);return `<label class="pfin f${j}${j===it.finish?' on':''}" style="--fc:${P_FRAME[it.frame]||'#1d1d1c'}"><input type="radio" name="fin${it.id}" value="${j}" data-k="finish"${j===it.finish?' checked':''}><span class="pfa"><span class="pfp"><img src="${it.img}" alt=""></span></span><span class="pfn">${f}</span><span class="pfc">${j?'+'+gbp(d):gbp(unitAt({...it,finish:0,paper:0},it.size))}</span></label>`}).join('')}</div>
   <div class="pf"><label>Print size<select data-k="size">${P_SIZES.map((l,j)=>{if(!sizeOK(it,j)||(j>maxSize(it)&&!(isMounted(it)&&j===it.size)))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select>${(()=>{if(!(it.px||it.eff))return '';const lay=it.eff&&(!it.px||it.eff<it.px[0]),who=lay?'one of the photos is':'the photo is';if(ppiAt(it,0)<100)return `<small class="psharp warn">This will look soft even at A4: ${who} quite small. Use a larger copy if you have one.</small>`;return maxSize(it)<P_STD.length-1?`<small class="psharp">Bigger sizes are hidden: ${who} too small to print larger and stay sharp.</small>`:''})()}</label>
   <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(p.add[it.size])}</option>`:''}).join('')}</select></label>
@@ -3088,10 +3103,11 @@ async function shopDownload(i,w){const it=SHOP[i],f=it&&FULL.get(it.id);if(!paid
  try{const bm=await createImageBitmap(f.blob),k=Math.min(1,2048/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
   const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,cv.width,cv.height);bm.close();const b=await toBlob(cv,'image/jpeg',.85);cv.width=cv.height=0;await saveFile(base+'-web.jpg',b)}
  catch(e){toast('That download didn’t work. Please try again.')}}
-$('#pList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){shopEdit(+ed.dataset.edit);return}
+$('#pList').addEventListener('click',e=>{const ft=e.target.closest('[data-pfit]');if(ft){shopFitPaper(+ft.dataset.pfit);return}const ed=e.target.closest('[data-edit]');if(ed){shopEdit(+ed.dataset.edit);return}
  const fb=e.target.closest('[data-fitb]');if(fb){const it=SHOP[+fb.dataset.fitb];if(it){it.fit='border';shopSave();shopRender()}return}
  {const g=e.target.closest('[data-golay]');if(g){shopEdit(+g.dataset.golay);return}}
  const d=e.target.closest('[data-dl]');if(d){shopDownload(+d.dataset.dl,d.dataset.w);return}const b=e.target.closest('[data-rm]');if(!b)return;const at=+b.dataset.rm,gone=SHOP.splice(at,1)[0];if(!gone)return;const f=FULL.get(gone.id),k=KEEP.get(gone.id);FULL.delete(gone.id);KEEP.delete(gone.id);shopSave();shopRender();
+ {const t=gone.src&&gone.src.type;if(t==='L'&&L.root)setMode('layout');else if(t==='B'&&BF.length)setMode('border')}
  toast(`${gone.kind} removed.`,'Undo',()=>{if(SHOP.length>=SHOP_MAX||SHOP.some(x=>x.id===gone.id))return;SHOP.splice(Math.min(at,SHOP.length),0,gone);if(f)FULL.set(gone.id,f);if(k)KEEP.set(gone.id,k);SEL=gone.id;shopSave();shopRender()})});
 ['#pEmpty'].forEach(x=>$(x).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setMode(b.dataset.goto)}));
 $('#pZone').innerHTML=P_COUNTRIES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');$('#pZone').value=PSET.country;
@@ -3449,7 +3465,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* under Pick a layout: show the photos whole, or fill the boxes again; a note when a photo is cropped a lot */
  const crop=document.createElement('div');crop.className='wwhole';crop.hidden=true;sLay.appendChild(crop);let WPREV=null;
  crop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snap(true);
-  if(L.ratio==='auto'){L.ratio=WPREV||'3:2';WPREV=null}else{WPREV=L.ratio;L.ratio='auto'}try{syncL()}catch(e){}update()});
+  if(L.ratio==='auto'){L.ratio=WPREV||'3:2';WPREV=null}else{WPREV=L.ratio;L.ratio='auto';if(L.root&&L.root.t==='c'&&L.root.k&&L.root.k.length===2&&L.root.k.every(x=>x.t==='i'))L.root.t='r'}try{syncL()}catch(e){}update()});
  function cropCheck(){if(!L.root||!G||!G.cells){crop.hidden=true;return}
   if(L.ratio==='auto'){crop.hidden=!WPREV;crop.innerHTML='<button type="button" class="ghost">Crop to fill the boxes</button><p>Your photos aren’t cropped, so the boxes fit each photo’s shape.</p>';return}
   let worst=0,up=false;G.cells.forEach(c=>{const m=IM.get(c.n.img);if(!m)return;const ia=m.w/m.h,ca=c.w/c.h,loss=1-Math.min(ia/ca,ca/ia);if(loss>worst){worst=loss;up=ia<ca}});
@@ -3518,10 +3534,10 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph main>.mode>.stage{flex:1 1 auto;min-height:120px;height:auto!important}
  /* breathing room between the print and the panel: a see-through bottom edge the print is never fitted into */
  /* equal cream all round the print: the stage sits 10px in from every edge (plus the 14px the print keeps inside it) */
- body.ph main>.mode>.stage{margin:10px;background:#e8e3d8!important;overflow:visible!important;place-items:center!important;align-content:center!important}
+ body.ph main>.mode>.stage{margin:10px;background:#ebebe9!important;overflow:visible!important;place-items:center!important;align-content:center!important}
  /* the print's frame keeps its 38px of room for the + bars (the selection and + bars are placed inside it), but takes up no space, so Safari centres the print exactly */
  body.ph main>.mode>.stage>.board{margin:-38px!important}
- body.ph #mL:not([hidden]),body.ph #mB:not([hidden]){background:#e8e3d8}
+ body.ph #mL:not([hidden]),body.ph #mB:not([hidden]){background:#ebebe9}
  body.ph main>.mode>.panel{flex:0 1 auto;max-height:clamp(140px,34dvh,340px);overflow-y:auto;overscroll-behavior:contain;padding:10px 16px 14px;border-top:0}
  body.ph.ph-guided main>.mode>.panel{max-height:clamp(130px,30dvh,320px)}
  body.ph main>.mode>.panel>section,body.ph main>.mode>.panel .cust>section{margin-top:0;padding-top:4px}
@@ -3575,14 +3591,14 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phToSteps{height:40px;padding:0 6px;border:0;background:none;font:400 14px/1 inherit;font-family:inherit;color:#2f6a9c;text-decoration:underline;cursor:pointer}
  #phToSteps[hidden]{display:none}
  /* Adjust rows */
- .phadj{padding-top:2px!important}
- .phrowx{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;align-items:center;gap:10px;min-height:48px}
+ .phadj{padding-top:0!important}
+ .phrowx{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;align-items:center;gap:10px;min-height:38px}
  .phrowx .phl{font-size:15px;color:#141414}
  .phrowx .phv{font-size:14px;color:#5f5f5d;text-align:right;white-space:nowrap}
  .phrowx input[type=range]{width:100%;margin:0;height:32px;accent-color:#2f6a9c}
  .phrowx input[type=range]::-webkit-slider-thumb{width:24px;height:24px}
  .phrowx .phdots{grid-column:2/4;display:flex;gap:10px;align-items:center}
- .phdots button,.phdots .phpick{width:40px;height:40px;border-radius:50%;border:1px solid #cfcfcd;padding:0;cursor:pointer;flex:0 0 auto;box-sizing:border-box}
+ .phdots button,.phdots .phpick{width:34px;height:34px;border-radius:50%;border:1px solid #cfcfcd;padding:0;cursor:pointer;flex:0 0 auto;box-sizing:border-box}
  .phdots button[aria-pressed=true]{border:3px solid #2f6a9c}
  .phdots .phpick{position:relative;overflow:hidden;background:conic-gradient(#e8596a 0 25%,#f6c55b 0 50%,#5fc6a0 0 75%,#5f95d0 0)}
  .phdots .phpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
@@ -3591,6 +3607,11 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* the tool bar */
  #phNav{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#fff;border-top:1px solid #dcdcda;padding:4px 0 calc(6px + env(safe-area-inset-bottom))}
  #phNav[hidden]{display:none}
+ #phNav{position:relative}
+ #phNav #phDown{position:absolute;left:50%;top:-15px;transform:translateX(-50%);width:44px;height:24px;min-height:0;border:0;border-radius:12px;background:#2f6a9c;color:#fff;display:grid;place-items:center;padding:0;gap:0;box-shadow:0 2px 6px rgba(20,20,20,.25);z-index:3;cursor:pointer;animation:phdown 1.6s ease-in-out 2}
+ #phNav #phDown[hidden]{display:none}
+ #phNav #phDown svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+ @keyframes phdown{50%{transform:translateX(-50%) translateY(3px)}}
  #phNav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;color:#5f5f5d;font:400 11px/1 inherit;font-family:inherit;cursor:pointer}
  #phNav button[hidden]{display:none}
  #phNav span{display:grid;place-items:center;width:46px;height:28px;border-radius:14px}
@@ -3628,7 +3649,9 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph.ph-shop main>.mode>.stage,body.ph.ph-shop main>.mode>.panel{max-height:none;height:auto!important;overflow:visible}
  body.ph.ph-shop .shopstage{padding:16px}
  /* the cream easel fills the whole Print shop screen, even when it's empty */
- body.ph.ph-shop main>.mode:not([hidden]),body.ph.ph-shop .shopstage{background:#e8e3d8!important}
+ body.ph.ph-shop main>.mode:not([hidden]),body.ph.ph-shop .shopstage{background:#ebebe9!important}
+ /* the same light grey as the website behind every working screen */
+ body.ph #startScr,body.ph #wTpl,body.ph #wBTpl{background:#ebebe9!important}
  body.ph.ph-shop .shopstage{min-height:100%;box-sizing:border-box}
  /* Print shop: Edit and Remove sit beside the print's picture, so "Your print" and its finishes come up higher */
  body.ph.ph-shop .pitem .pleft{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto;align-items:center!important;align-content:center;gap:10px 12px!important}
@@ -3654,7 +3677,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* iPhone zooms in on any typing box with text under 16px and doesn't zoom back: keep every box at 16px so it never zooms */
  body.ph input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]),body.ph select,body.ph textarea{font-size:16px!important}
  /* Print shop: hold a picture to see it big */
- #phMag{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(232,227,216,.94);opacity:0;pointer-events:none;transition:opacity .15s}
+ #phMag{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(235,235,233,.95);opacity:0;pointer-events:none;transition:opacity .15s}
  #phMag.on{opacity:1}
  #phMag img{max-width:100%;max-height:82dvh;object-fit:contain;background:#fff;padding:10px;box-shadow:0 20px 50px rgba(20,20,20,.25);transform:scale(.94);transition:transform .18s}
  #phMag.on img{transform:none}
@@ -3740,13 +3763,18 @@ const secBy=(root,t)=>{const h=[...document.querySelectorAll(root+' h3')].find(x
 const ADJ={L:[['Outer border','#lAll',null],['Gap','#mL .panel input[type=range][data-k=gap]',null],['Corners','#mL .panel input[type=range][data-k=radius]','corners']],
  B:[['Border','#bAll',null]]};
 const DOTS=[['#ffffff','White'],['#ebe8e2','Bone'],['#000000','Black'],['#a9cbe8','Sky']];
-function adjVal(o,how){if(how==='corners'&&+o.value===0)return 'Square';const sp=o.parentElement&&o.parentElement.querySelector('span');if(sp&&sp.textContent.trim())return sp.textContent.trim();
+function adjVal(o,how){if(how==='corners'&&+o.value===0)return 'Square';const sp=o.parentElement&&o.parentElement.querySelector('span');if(sp&&/^\d+(\.\d+)?\s*(px|%|cm|mm)$/.test(sp.textContent.trim()))return sp.textContent.trim();if(sp&&sp.textContent.trim()&&!/\d/.test(sp.textContent))return o.value+(+o.step===0.5?' %':+o.step===0.1?' cm':' px');if(sp&&sp.textContent.trim())return sp.textContent.trim();
  const nb=o.parentElement&&o.parentElement.querySelector('input[type=number]');return (nb?nb.value:o.value)+' px'}
 function adjRows(m){const box=document.createElement('section');box.className='phadj phonly';box.dataset.ph='adjust';
  box.innerHTML=ADJ[m].map(([n,sel,how],i)=>`<div class="phrowx"><span class="phl">${n}</span><input type="range" data-i="${i}" aria-label="${n}"><span class="phv" data-v="${i}"></span></div>`).join('')+
   `<div class="phrowx"><span class="phl">Colour</span><div class="phdots">${DOTS.map(([c,n])=>`<button type="button" data-c="${c}" aria-label="${n}" style="background:${c}"></button>`).join('')}<label class="phpick" aria-label="Pick any colour"><input type="color"></label></div></div>`;
  const orig=i=>$1(ADJ[m][i][1]),col=()=>$1(`#m${m==='L'?'L':'B'} .panel .colors[data-colors=${m}]`);
- box.addEventListener('input',e=>{const r=e.target;if(r.dataset.i!=null){const o=orig(+r.dataset.i);if(!o)return;o.value=r.value;o.dispatchEvent(new Event('input',{bubbles:true}));o.dispatchEvent(new Event('change',{bubbles:true}));sync()}
+ box.addEventListener('input',e=>{const r=e.target;if(r.dataset.i!=null){const o=orig(+r.dataset.i);if(!o)return;
+   /* Layout's outer border grows outward: the print gets wider by as much as the border does, so the photos keep their size */
+   const outer=m==='L'&&+r.dataset.i===0,side=k=>{const x=$1(`#lPanel input[type=number][data-k=${k}]`);return x?+x.value||0:0},wb=outer?side('bl')+side('br'):0;
+   o.value=r.value;o.dispatchEvent(new Event('input',{bubbles:true}));o.dispatchEvent(new Event('change',{bubbles:true}));
+   if(outer){const d=side('bl')+side('br')-wb,wi=$1('#lPanel input[type=number][data-k=width]');if(d&&wi){wi.value=Math.max(+wi.min||1,Math.round(+wi.value+d));wi.dispatchEvent(new Event('input',{bubbles:true}));wi.dispatchEvent(new Event('change',{bubbles:true}))}}
+   sync()}
   else if(r.type==='color'){const ci=col()&&col().querySelector('input[type=color]');if(ci){ci.value=r.value;ci.dispatchEvent(new Event('input',{bubbles:true}));ci.dispatchEvent(new Event('change',{bubbles:true}))}setTimeout(sync,50)}});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=col();if(!c)return;const sw=c.querySelector(`.sw[data-c="${b.dataset.c}"]`);
   if(sw)sw.click();else{const ci=c.querySelector('input[type=color]');if(ci){ci.value=b.dataset.c;ci.dispatchEvent(new Event('input',{bubbles:true}));ci.dispatchEvent(new Event('change',{bubbles:true}))}}setTimeout(sync,50)});
@@ -3789,7 +3817,7 @@ function tag(){
 function show(p,g){document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&v!==g)})}
 /* the pieces we add */
 const head=document.createElement('div');head.id='phHead';head.className='phonly';head.hidden=true;
-head.innerHTML='<ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Cancel</button></div>';
+head.innerHTML='<ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>';
 const more=document.createElement('div');more.id='phMore';more.className='phonly';more.hidden=true;more.innerHTML='<button type="button" aria-label="Scroll down for more options">More<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
 const foot=document.createElement('div');foot.id='phFoot';foot.className='phonly';foot.hidden=true;
 foot.innerHTML='<button type="button" id="phBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><button type="button" id="phSkip">All tools</button><button type="button" id="phNext">Next</button>';
@@ -3798,6 +3826,8 @@ nav.innerHTML=['photos','layout','look','adjust','text'].map(k=>`<button type="b
  '<button type="button" class="phgo" id="phGo" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span>Print it</button>';
 const pr=document.createElement('button');pr.type='button';pr.id='phPrint';pr.className='phonly';pr.textContent='Print it';
 const sheet=document.createElement('div');sheet.id='phSheet';sheet.hidden=true;sheet.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="phSh"><span class="grab"></span><h2 id="phSh"></h2><p></p><button type="button" class="b1"></button><button type="button" class="b2"></button></div>';
+const down=document.createElement('button');down.type='button';down.id='phDown';down.hidden=true;down.setAttribute('aria-label','Scroll down for more');down.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';nav.append(down);
+down.addEventListener('click',e=>{e.stopPropagation();const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollBy({top:pn.clientHeight*.7,behavior:'smooth'})});
 document.body.append(sheet,head,more,foot,nav);
 {$1('.top').append(pr)}
 /* sheet */
@@ -3831,11 +3861,11 @@ function render(){
  else{tool=st.tool[p];if(p==='border'&&tool==='layout')tool=st.tool[p]='photos';
   $1('#phSteps').hidden=true;$1('#phTitle').className='phtool';$1('#phTitle').textContent=NAME[tool];foot.hidden=true;nav.hidden=false;$1('#phToSteps').hidden=true;$1('#phReset').hidden=tool!=='adjust';
   nav.querySelectorAll('button').forEach(b=>{b.hidden=p==='border'&&b.dataset.t==='layout';b.setAttribute('aria-pressed',b.dataset.t===tool||(b.id==='phGo'&&tool==='print'))})}
- $1('#phCancel').setAttribute('aria-label',p==='layout'?'Cancel this layout':'Cancel these photos');
+ $1('#phCancel').setAttribute('aria-label',p==='layout'?'Clear this layout':'Clear these photos');
  head.hidden=false;show(p,tool);moreSync(panel);
  const nt=$1('#phTitle').textContent.trim().toLowerCase();document.querySelectorAll('.panel h3').forEach(h=>h.classList.toggle('phdup',h.textContent.trim().toLowerCase()===nt));
  const sg=mode.querySelector('.stage');if(sg){const h=sg.clientHeight;document.documentElement.style.setProperty('--phSh',h+'px');if(Math.abs(h-lastH)>2){lastH=h;dispatchEvent(new Event('resize'))}}}
-function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.scrollTop>24;pn.classList.toggle('phfade',m);more.hidden=true;
+function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.scrollTop>24;pn.classList.toggle('phfade',m);more.hidden=true;down.hidden=!m||nav.hidden;
  if(!pn._phs){pn._phs=1;pn.addEventListener('scroll',()=>moreSync(pn),{passive:true})}}
 more.addEventListener('click',()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollBy({top:pn.clientHeight*.7,behavior:'smooth'})});
 let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render()})};
@@ -3851,8 +3881,8 @@ $1('#phSkip').onclick=()=>{const p=pg();stepsOn[p]=false;setTimeout(scrollTopPan
 pr.onclick=()=>{const p=pg();if(p!=='layout'&&p!=='border')return;st.tool[p]='print';render();
  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='phGo'));scrollTopPanel()};
 $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
- tychSheet({title:lay?'Cancel this layout?':'Cancel these photos?',text:(lay?'Your photos and choices for this layout will be cleared.':'Your photos will be taken off this page.')+' Prints already in your Print shop stay there.',
-  yes:'Keep going',no:lay?'Cancel layout':'Cancel',red:true,onNo:()=>{
+ tychSheet({title:lay?'Clear this layout?':'Clear these photos?',text:(lay?'Your photos and choices for this layout will be cleared.':'Your photos will be taken off this page.')+' Prints already in your Print shop stay there.',
+  yes:'Keep going',no:lay?'Clear layout':'Clear photos',red:true,onNo:()=>{
    try{if(lay)$1('#lClear').click();else{const c=$1('#bClear');if(c)c.click()}}catch(e){}
    st.step[p]=0;st.far[p]=0;st.tool[p]='photos';try{startScr.open()}catch(e){}render()}})};
 /* the panel never drifts under a thumb: no sideways movement, and no rubber-band pull when there's nothing more to scroll */
