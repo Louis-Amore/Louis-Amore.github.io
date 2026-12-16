@@ -3611,6 +3611,9 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph.ph-shop main>.mode:not([hidden]){overflow-y:auto;display:block!important}
  body.ph.ph-shop main>.mode>.stage,body.ph.ph-shop main>.mode>.panel{max-height:none;height:auto!important;overflow:visible}
  body.ph.ph-shop .shopstage{padding:16px}
+ /* the cream easel fills the whole Print shop screen, even when it's empty */
+ body.ph.ph-shop main>.mode:not([hidden]),body.ph.ph-shop .shopstage{background:#e8e3d8!important}
+ body.ph.ph-shop .shopstage{min-height:100%;box-sizing:border-box}
  body.ph .ibar{display:none!important}
  body.ph #lBoard .oadd,body.ph #lRmAll{display:none!important}
  body.ph #bIbar{display:none!important}
