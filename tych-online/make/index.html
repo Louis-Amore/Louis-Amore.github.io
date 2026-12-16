@@ -1336,7 +1336,7 @@ function geom(){if(!L.root)return null;const g=L.gap,auto=L.ratio==='auto';let W
    if(i<k-1){divs.push({n,i,sizes,ms,dir:n.t,x:n.t==='r'?p:x,y:n.t==='r'?y:p,w:n.t==='r'?g:w,h:n.t==='r'?h:g})}p+=g})};
  place(L.root,ox,oy,cw,ch);return{W,H,cells,divs,cap}}
 
-window.tychOuter=v=>{const g0=geom();if(!g0||g0.bad||L.print){const el=$('#lAll');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));return}const b0=bpx(g0.W),cw0=g0.W-b0.l-b0.r,ch0=g0.H-b0.t-b0.b-(g0.cap?g0.cap.h:0);const el=$('#lAll');el.value=v;snap();allApply(el,L,['bt','br','bb','bl'],L.bunit);let W=cw0;for(let i=0;i<6;i++){const b=bpx(W);W=cw0+b.l+b.r}L.width=Math.max(200,Math.min(16000,Math.round(W)));if(L.ratio!=='auto'){const b=bpx(L.width),c=capMetrics(L.width);L.ratio=L.width+':'+Math.round(ch0+b.t+b.b+(c?c.h:0))}syncL();update()};
+window.tychOuter=v=>{const g0=geom();if(!g0||g0.bad||L.print){const el=$('#lAll');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));return}const b0=bpx(g0.W),cw0=g0.W-b0.l-b0.r,ch0=g0.H-b0.t-b0.b-(g0.cap?g0.cap.h:0);const el=$('#lAll');if(+v>+el.max)el.max=v;el.value=v;snap();allApply(el,L,['bt','br','bb','bl'],L.bunit);let W=cw0;for(let i=0;i<6;i++){const b=bpx(W);W=cw0+b.l+b.r}L.width=Math.max(200,Math.min(16000,Math.round(W)));if(L.ratio!=='auto'){const b=bpx(L.width),c=capMetrics(L.width);L.ratio=L.width+':'+Math.round(ch0+b.t+b.b+(c?c.h:0))}syncL();update()};
 window.tychOuterMax=()=>{const g=geom();if(!g||g.bad)return 0;const b=bpx(g.W),cw=g.W-b.l-b.r;return Math.max(L.bunit==='%'?30:L.bunit==='cm'?10:Math.round(cw/3),L.bt,L.br,L.bb,L.bl)};
 function rr(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
 /* how a photo sits in its cell, in layout pixels. Photo size over 100% zooms in, cropped to its own space. */
@@ -3599,9 +3599,12 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phToSteps[hidden]{display:none}
  /* Adjust rows */
  .phadj{padding-top:0!important}
- .phrowx{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;align-items:center;gap:10px;min-height:38px}
+ .phrowx{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:38px}
  .phrowx .phl{font-size:15px;color:#141414}
- .phrowx .phv{font-size:14px;color:#5f5f5d;text-align:right;white-space:nowrap}
+ .phrowx .phv{font-size:14px;color:#5f5f5d;text-align:right;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;gap:4px}
+ .phrowx .phv input{width:58px;height:34px;box-sizing:border-box;border:1px solid #c9c9c6;border-radius:4px;background:#fff;font:400 16px/1 "Schibsted Grotesk",system-ui,sans-serif;color:#141414;text-align:right;padding:0 6px;-moz-appearance:textfield;-webkit-user-select:text;user-select:text}
+ .phrowx .phv input::-webkit-outer-spin-button,.phrowx .phv input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+ .phrowx .phv .phu{min-width:16px;text-align:left}
  .phrowx input[type=range]{width:100%;margin:0;height:32px;accent-color:#2f6a9c}
  .phrowx input[type=range]::-webkit-slider-thumb{width:24px;height:24px}
  .phrowx .phdots{grid-column:2/4;display:flex;gap:10px;align-items:center}
@@ -3835,6 +3838,16 @@ body.ph.ph-guided .phadj .phrowx{border-color:rgba(20,20,20,.12)!important}
 body.ph .modes{background:#efeee9!important}
 body.ph .modes button[aria-selected=true]{background:#f2d65a!important;color:#141414!important;font-weight:600!important;box-shadow:none!important;border-bottom-color:transparent!important}
 body.ph.starting .modes button[aria-selected=true]{background:transparent!important;color:#6b6b6b!important;font-weight:400!important}
+
+/* Print shop: the pinned picture at the top */
+body.ph.ph-shop #phShopPin{position:sticky;top:0;z-index:5;margin:0 -16px 14px;padding:12px 16px 10px;background:#ebebe9;border-bottom:1px solid #dcdcda;display:flex;flex-direction:column;align-items:center;gap:6px}
+body.ph.ph-shop #phShopPin[hidden]{display:none}
+body.ph.ph-shop #phShopPin .phpinpic{height:min(30dvh,230px);width:100%;display:flex;justify-content:center;align-items:center}
+body.ph.ph-shop #phShopPin .pimg{height:100%;max-width:100%;width:auto!important;display:flex;align-items:center;justify-content:center;margin:0!important}
+body.ph.ph-shop #phShopPin .pimg>*{max-height:100%;max-width:100%}
+body.ph.ph-shop #phShopPin .pimg img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
+body.ph.ph-shop #phShopPin .phpinlbl{margin:0;font-size:13px;color:#5a5a5a}
+body:not(.ph) #phShopPin{display:none!important}
 </style>
 <script>
 (()=>{
@@ -3861,7 +3874,7 @@ const DOTS=[['#ffffff','White'],['#ebe8e2','Bone'],['#000000','Black'],['#a9cbe8
 function adjVal(o,how){if(how==='corners'&&+o.value===0)return 'Square';const sp=o.parentElement&&o.parentElement.querySelector('span');if(sp&&/^\d+(\.\d+)?\s*(px|%|cm|mm)$/.test(sp.textContent.trim()))return sp.textContent.trim();if(sp&&sp.textContent.trim()&&!/\d/.test(sp.textContent))return o.value+(+o.step===0.5?' %':+o.step===0.1?' cm':' px');if(sp&&sp.textContent.trim())return sp.textContent.trim();
  const nb=o.parentElement&&o.parentElement.querySelector('input[type=number]');return (nb?nb.value:o.value)+' px'}
 function adjRows(m){const box=document.createElement('section');box.className='phadj phonly';box.dataset.ph='adjust';
- box.innerHTML=ADJ[m].map(([n,sel,how],i)=>`<div class="phrowx"><span class="phl">${n}</span><input type="range" data-i="${i}" aria-label="${n}"><span class="phv" data-v="${i}"></span></div>`).join('')+
+ box.innerHTML=ADJ[m].map(([n,sel,how],i)=>`<div class="phrowx"><span class="phl">${n}</span><input type="range" data-i="${i}" aria-label="${n}"><label class="phv"><input type="number" inputmode="decimal" min="0" step="any" data-n="${i}" aria-label="${n}, type a number"><span class="phu" data-v="${i}"></span></label></div>`).join('')+
   `<div class="phrowx"><span class="phl">Colour</span><div class="phdots">${DOTS.map(([c,n])=>`<button type="button" data-c="${c}" aria-label="${n}" style="background:${c}"></button>`).join('')}<label class="phpick" aria-label="Pick any colour"><input type="color"></label></div></div>`;
  const orig=i=>$1(ADJ[m][i][1]),col=()=>$1(`#m${m==='L'?'L':'B'} .panel .colors[data-colors=${m}]`);
  /* while a slider is held, the preview keeps its scale so the photo stays still, and it stays put after letting go (no jump); the next change of page or photo fits it to the screen again */
@@ -3877,8 +3890,11 @@ function adjRows(m){const box=document.createElement('section');box.className='p
   else if(r.type==='color'){const ci=col()&&col().querySelector('input[type=color]');if(ci){ci.value=r.value;ci.dispatchEvent(new Event('input',{bubbles:true}));ci.dispatchEvent(new Event('change',{bubbles:true}))}setTimeout(sync,50)}});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=col();if(!c)return;const sw=c.querySelector(`.sw[data-c="${b.dataset.c}"]`);
   if(sw)sw.click();else{const ci=c.querySelector('input[type=color]');if(ci){ci.value=b.dataset.c;ci.dispatchEvent(new Event('input',{bubbles:true}));ci.dispatchEvent(new Event('change',{bubbles:true}))}}setTimeout(sync,50)});
- const sync=()=>{ADJ[m].forEach(([n,sel,how],i)=>{const o=orig(i),r=box.querySelector(`[data-i="${i}"]`);if(!o||!r)return;r.min=o.min;r.max=(m==='L'&&i===0&&window.tychOuterMax&&document.activeElement!==r&&!(window.tychHold||{}).L)?(window.tychOuterMax()||o.max):(m==='L'&&i===0&&r.max?r.max:o.max);r.step=o.step||1;if(document.activeElement!==r)r.value=o.value;box.querySelector(`[data-v="${i}"]`).textContent=adjVal(o,how)});
+ const sync=()=>{ADJ[m].forEach(([n,sel,how],i)=>{const o=orig(i),r=box.querySelector(`[data-i="${i}"]`);if(!o||!r)return;r.min=o.min;r.max=(m==='L'&&i===0&&window.tychOuterMax&&document.activeElement!==r&&!(window.tychHold||{}).L)?(window.tychOuterMax()||o.max):(m==='L'&&i===0&&r.max?r.max:o.max);r.step=o.step||1;if(document.activeElement!==r)r.value=o.value;{const t=adjVal(o,how),nb=box.querySelector(`[data-n="${i}"]`),m=/^(-?[\d.]+)\s*(.*)$/.exec(t);if(nb&&document.activeElement!==nb)nb.value=m?m[1]:r.value;box.querySelector(`[data-v="${i}"]`).textContent=m?m[2]:(how==='corners'?'px':'')}});
   const ci=col()&&col().querySelector('input[type=color]'),cur=(ci&&ci.value||'').toLowerCase();box.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cur))};
+ const typed=n=>{const i=+n.dataset.n,r=box.querySelector(`[data-i="${i}"]`);let v=parseFloat(String(n.value).replace(',','.'));if(!r||!isFinite(v)){sync();return}v=Math.max(+r.min||0,v);if(v>+r.max)r.max=v;r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(sync,60)};
+ box.addEventListener('change',e=>{if(e.target.dataset.n!=null)typed(e.target)});
+ box.addEventListener('keydown',e=>{if(e.target.dataset.n!=null&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
  box._sync=sync;setTimeout(sync,0);return box}
 setInterval(()=>{if(on)document.querySelectorAll('.phadj').forEach(b=>{if(b.offsetParent)b._sync()})},700);
 /* which tool each part of the panel belongs to */
@@ -3939,7 +3955,7 @@ window.tychSheet=(o)=>{sheet.querySelector('h2').textContent=o.title;sheet.query
 let lastH=0,lastEmpty=true;
 function render(){
  const p=pg();on=mq.matches;document.body.classList.toggle('ph',on);
- document.body.classList.toggle('ph-shop',on&&p==='shop');
+ document.body.classList.toggle('ph-shop',on&&p==='shop');if(p!=='layout'&&p!=='border')['ph-empty','ph-photos','ph-adjust'].forEach(c=>document.body.classList.remove(c));
  if(!on){document.querySelectorAll('.phx').forEach(e=>e.classList.remove('phx'));head.hidden=foot.hidden=nav.hidden=true;document.body.classList.remove('ph-guided');return}
  if(!tagged)tag();
  {const ls=$1('#lAdd')&&$1('#lAdd').closest('section'),sel=$1('#lSel');if(ls&&sel&&sel.parentNode===ls.parentNode&&ls.compareDocumentPosition(sel)&Node.DOCUMENT_POSITION_PRECEDING)sel.before(ls)}/* Add photos stays at the top of Photos on phones */
@@ -4045,6 +4061,25 @@ $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
 mq.addEventListener('change',later);addEventListener('resize',()=>{if(on)later()});
 const mo=new MutationObserver(later);
 ['#mL','#mB','#mP','#wTpl','#wBTpl','#lBoard','#bView','#lEmpty','#bEmpty'].forEach(s=>{const e=$1(s);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})});
+/* Print shop on phones: the print you're changing stays in view at the top while the choices scroll under it, like the
+   Layout and Border pages, so every change shows straight away (Louis, 16 Dec 2026) */
+{const wrap=$1('#mP .shopwrap'),list=$1('#pList');if(wrap&&list){
+ const pin=document.createElement('div');pin.id='phShopPin';pin.className='phonly';pin.hidden=true;list.before(pin);
+ let act=0,last='';
+ const items=()=>[...list.querySelectorAll('.pitem')];
+ const draw=()=>{const its=items();if(!on||!its.length){pin.hidden=true;last='';return}
+  if(act>=its.length)act=its.length-1;const it=its[act],im=it&&it.querySelector('.pimg');if(!im){pin.hidden=true;return}
+  const name=(it.querySelector('h4')||{}).textContent||'',k=im.outerHTML+'|'+name+'|'+its.length+'|'+act;pin.hidden=false;if(k===last)return;last=k;
+  pin.innerHTML=`<div class="phpinpic">${im.outerHTML}</div>${its.length>1?`<p class="phpinlbl">${act+1} of ${its.length} · ${name}</p>`:''}`;
+  const pic=pin.querySelector('.pimg');if(pic){pic.removeAttribute('title');pic.dataset.pinOf=act}};
+ new MutationObserver(()=>{if(on)requestAnimationFrame(draw)}).observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style','class']});
+ list.addEventListener('pointerdown',e=>{const it=e.target.closest('.pitem');if(it){const i=items().indexOf(it);if(i>=0&&i!==act){act=i;draw()}}},true);
+ list.addEventListener('change',e=>{const it=e.target.closest('.pitem');if(it){const i=items().indexOf(it);if(i>=0){act=i}setTimeout(draw,30)}},true);
+ /* scrolling: the print whose options fill the screen is the one shown */
+ const sc=$1('#mP');sc&&sc.addEventListener('scroll',()=>{if(!on)return;const lim=pin.getBoundingClientRect().bottom+30;let best=0;items().forEach((it,i)=>{if(it.getBoundingClientRect().top<lim)best=i});if(best!==act){act=best;draw()}},{passive:true});
+ /* tapping the pinned picture does what tapping the print's own picture does */
+ pin.addEventListener('click',()=>{const im=items()[act]&&items()[act].querySelector('.pimg');if(im)im.click()});
+ setInterval(()=>{if(on&&!$1('#mP').hidden)draw()},800)}}
 window.tychPhone=()=>on;
 render();setTimeout(render,300);setTimeout(render,1500);
 })();
