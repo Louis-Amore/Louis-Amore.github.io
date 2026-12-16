@@ -3361,10 +3361,15 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const defArr=n=>n===2?'side':n===3?'big':'grid';
  function setLook(k,quiet){const o=WL[k],W=lW();if(!quiet)snap(true);[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.link=o[1].every(x=>x===o[1][0]);L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();L.wlook=k;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()}
  function setArr(k,quiet){const c=cands(leaves(L.root).length).find(x=>x[0]===k);if(!c)return;if(!quiet)snap(true);L.root=norm(c[2](lv()));L.arr=k==='grid'?'g':k==='mix'?'m':k==='across'||k==='side'?'r':k==='stack'?'c':'w';L.arrShape=shapeOf(L.root);update()}
- const shot=w=>{if(!G)return '';const cv=renderAt(Math.min(1,w/Math.max(G.W,G.H)),id=>(IM.get(id)||{}).th);return cv.toDataURL('image/jpeg',.82)};
+ /* on phones the little previews use plain colour blocks instead of the photos, so the shape reads at a glance (Louis, 16 Dec 2026) */
+ const BLK=['#e9a37a','#8fb4d6','#f2c4c0','#c9b8a0','#9aa7b8','#e6c98f','#b9a3c4','#d48f7f'],blkCv={};
+ const blk=c=>{if(!blkCv[c]){const k=document.createElement('canvas');k.width=k.height=8;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,8,8);blkCv[c]=k}return blkCv[c]};
+ const phoneBlocks=()=>!!(window.tychPhone&&tychPhone());
+ const shot=w=>{if(!G)return '';let get=id=>(IM.get(id)||{}).th;if(phoneBlocks()){const ids=[...new Set(leaves(L.root).map(l=>l.img))];get=id=>blk(BLK[Math.max(0,ids.indexOf(id))%BLK.length])}
+  const cv=renderAt(Math.min(1,w/Math.max(G.W,G.H)),get);return cv.toDataURL('image/jpeg',.82)};
  let key='',busy=false;
  function paintRows(){if(busy)return;const n=L.root?leaves(L.root).length:0;sLay.hidden=n<2;sLook.hidden=n<1;if(!n)return;
-  const k=JSON.stringify([shapeOf(L.root),leaves(L.root).map(l=>l.img),L.bt,L.br,L.bb,L.bl,L.gap,L.color,L.ratio]);if(k===key)return;key=k;busy=true;
+  const k=JSON.stringify([shapeOf(L.root),leaves(L.root).map(l=>l.img),L.bt,L.br,L.bb,L.bl,L.gap,L.color,L.ratio,phoneBlocks()]);if(k===key)return;key=k;busy=true;
   const keep={root:L.root,bt:L.bt,br:L.br,bb:L.bb,bl:L.bl,gap:L.gap,color:L.color,link:L.link};
   try{const cur=shapeOf(L.root),a=lv();
    const seen=new Set();sLay.querySelector('.wgrid').innerHTML=cands(n).map(([id,name,f])=>{L.root=norm(f(a));const sh=shapeOf(L.root);if(seen.has(sh)){L.root=keep.root;return ''}seen.add(sh);G=geom();const u=shot(220);L.root=keep.root;return card(id,name,u?`<img src="${u}" alt="">`:'',sh===cur)}).join('');
@@ -3490,10 +3495,10 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   const bColour=()=>{const c=$('#bCv');if(!c||!c.width)return '#f3efe8';return soft([[c,c.width*.25,c.height*.25,c.width*.5,c.height*.5]])};
   let bSrc='',bKey='';
   function bPaint(){if(!BF.length){sB.hidden=true;return}sB.hidden=false;const c=$('#bCv');if(!c||!c.width)return;
-   const k=[bi,BF.length,B.t,B.r,B.b,B.l,B.color].join();if(k===bKey)return;bKey=k;
+   const k=[bi,BF.length,B.t,B.r,B.b,B.l,B.color,!!(window.tychPhone&&tychPhone())].join();if(k===bKey)return;bKey=k;
    const f=B.unit==='%'?1:0,ins=f?Math.max(B.t,B.r,B.b,B.l)/100:.06,x0=c.width*ins,y0=c.height*ins*(c.width/c.height);
    const t=document.createElement('canvas'),w=Math.max(10,c.width-2*x0),h=Math.max(10,c.height-2*Math.min(y0,c.height*.3));t.width=200;t.height=Math.round(200*h/w);
-   t.getContext('2d').drawImage(c,x0,(c.height-h)/2,w,h,0,0,t.width,t.height);bSrc=t.toDataURL('image/jpeg',.82);
+   {const x=t.getContext('2d');if(window.tychPhone&&tychPhone()){x.fillStyle='#e9a37a';x.fillRect(0,0,t.width,t.height)}else x.drawImage(c,x0,(c.height-h)/2,w,h,0,0,t.width,t.height)}bSrc=t.toDataURL('image/jpeg',.82);
    sB.querySelector('.wgrid').innerHTML=Object.entries(WB).map(([id,o])=>{const col=o[2]||B.wcol||bColour();const [tt,rr,bb,ll]=o[1];
     const on=B.wlook===id&&B.unit==='%'&&B.t===tt&&B.b===bb&&B.color===(o[2]||B.wcol);
     return card(id,o[0],id==='polaroid'?`<span style="background:${col};padding:4% 4% 18% 4%;width:52%;margin:0 auto;display:block"><img src="${bSrc}" alt="" style="aspect-ratio:1/1;object-fit:cover;width:100%;height:auto;display:block"></span>`:`<span style="background:${col};padding:${tt*0.8}% ${rr*0.8}% ${bb*0.8}% ${ll*0.8}%"><img src="${bSrc}" alt=""></span>`,on)}).join('')}
