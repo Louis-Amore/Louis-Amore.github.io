@@ -3672,6 +3672,17 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph .wwhole{margin-top:8px}
  body.ph #lClear,body.ph #bClear,body.ph #mB .panel #bList{display:none!important}
  body.ph .panel .row:has(>#lAdd),body.ph .panel .row:has(>#bPick2){margin-top:4px}
+ /* placing a photo: a flat blue banner across the top, and every spot it can go shown on the print */
+ body.ph .placebar.phtop{position:fixed;left:0;right:0;top:0;transform:none;z-index:60;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 14px) 14px 14px 16px;min-height:88px;box-sizing:border-box;border:0;border-radius:0;background:#2f6a9c;color:#fff;box-shadow:0 6px 20px rgba(20,20,20,.25);white-space:normal}
+ body.ph .placebar.phtop span{font:600 17px/1.25 "Schibsted Grotesk",system-ui,sans-serif;color:#fff}
+ body.ph .placebar.phtop button{height:42px;padding:0 12px;border-radius:4px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;font:500 15px/1 inherit;font-family:inherit;white-space:nowrap}
+ body.ph .placebar.phtop button[data-p=end]{background:#fff;color:#2f6a9c;border-color:#fff}
+ #phSpots{position:fixed;inset:0;z-index:55;pointer-events:none}
+ #phSpots[hidden]{display:none}
+ #phSpots button{position:fixed;pointer-events:auto;display:grid;place-items:center;padding:0;margin:0;border:2px dashed #fff;background:rgba(47,106,156,.55);color:#fff;font:600 13px/1.1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer;box-sizing:border-box;border-radius:3px;-webkit-tap-highlight-color:transparent}
+ #phSpots button.c{background:rgba(47,106,156,.28);border-style:solid;border-width:1px}
+ #phSpots button:active{background:#2f6a9c}
+ #phSpots button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
  body.ph .phhint{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5f5f5d}
  body.ph #lOv .cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  body.ph .phdup{display:none!important}
@@ -3866,6 +3877,30 @@ $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
  document.addEventListener('selectstart',e=>{if(on&&!e.target.closest||on&&!e.target.closest('input,textarea,[contenteditable=true]'))e.preventDefault()})}
 /* let the page reach under the iPhone's home bar; the tool bar's padding keeps its buttons clear of it */
 {const vm=document.querySelector('meta[name=viewport]');if(vm&&!/viewport-fit/.test(vm.content))vm.content+=',viewport-fit=cover'}
+/* placing a photo on a phone: blue banner at the top, every spot it can go shown on the print, Undo straight after.
+   Tapping a spot sends a tap to that point of the print, so the app's own placing rules decide where it goes. */
+{const pb=$1('.placebar'),spots=document.createElement('div');spots.id='phSpots';spots.hidden=true;document.body.append(spots);
+ const PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';let many=false;
+ const placing=()=>on&&pb&&!pb.hidden;
+ const draw=()=>{spots.innerHTML='';if(!placing()){spots.hidden=true;return}
+  [...document.querySelectorAll('#lOv .cell')].forEach(cell=>{const r=cell.getBoundingClientRect(),k=.24,w=r.width*k,h=r.height*k;
+   const add=(x,y,W,H,px,py,label,cls,html)=>{const b=document.createElement('button');b.type='button';b.className=cls||'';b.setAttribute('aria-label',label);b.innerHTML=html||PLUS;
+    Object.assign(b.style,{left:x+'px',top:y+'px',width:W+'px',height:H+'px'});b.onclick=e=>{e.preventDefault();e.stopPropagation();place(px,py,cls==='c')};spots.append(b)};
+   const cx=r.left+r.width/2,cy=r.top+r.height/2;
+   add(r.left,r.top,w,r.height,r.left+r.width*.06,cy,'Add on the left of this photo');
+   add(r.right-w,r.top,w,r.height,r.right-r.width*.06,cy,'Add on the right of this photo');
+   add(r.left+w,r.top,r.width-2*w,h,cx,r.top+r.height*.06,'Add above this photo');
+   add(r.left+w,r.bottom-h,r.width-2*w,h,cx,r.bottom-r.height*.06,'Add below this photo');
+   if(!many)add(r.left+w,r.top+h,r.width-2*w,r.height-2*h,cx,cy,'Replace this photo','c','<span>Replace</span>')});
+  spots.hidden=false};
+ const place=(x,y,rep)=>{spots.hidden=true;const el=document.elementFromPoint(x,y);if(!el){draw();return}
+  el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y,view:window}));
+  const n=many;setTimeout(()=>{if(placing()){draw();return}try{toast(rep?'Photo replaced.':(n?'Photos placed.':'Photo placed.'),'Undo',()=>{const u=$1('#undo');if(u)u.click()})}catch(e){}},700)};
+ if(pb){new MutationObserver(()=>{const p=placing();pb.classList.toggle('phtop',p);const sp=pb.firstElementChild;
+   if(p&&sp&&!/^Tap a blue spot/.test(sp.textContent)){many=/these/.test(sp.textContent);sp.textContent=many?'Tap a blue spot to place your photos':'Tap a blue spot to place your photo'}
+   if(p&&pb.parentNode!==document.body)document.body.appendChild(pb);if(!p&&pb.parentNode===document.body){const st=$1('#lStage');if(st)st.appendChild(pb)}
+   setTimeout(draw,60)}).observe(pb,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true});
+  addEventListener('resize',()=>{if(!spots.hidden)setTimeout(draw,120)})}}
 /* keep in step with the page */
 mq.addEventListener('change',later);addEventListener('resize',()=>{if(on)later()});
 const mo=new MutationObserver(later);
