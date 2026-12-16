@@ -3518,8 +3518,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* breathing room between the print and the panel: a see-through bottom edge the print is never fitted into */
  /* equal cream all round the print: the stage sits 10px in from every edge (plus the 14px the print keeps inside it) */
  body.ph main>.mode>.stage{margin:10px;background:#e8e3d8!important;overflow:visible!important;place-items:center!important;align-content:center!important}
- /* the print's frame has no extra padding on phones (that room is for the computer's + bars), so Safari centres it exactly */
- body.ph main>.mode>.stage>.board{padding:0!important;margin:auto!important}
+ /* the print's frame keeps its 38px of room for the + bars (the selection and + bars are placed inside it), but takes up no space, so Safari centres the print exactly */
+ body.ph main>.mode>.stage>.board{margin:-38px!important}
  body.ph #mL:not([hidden]),body.ph #mB:not([hidden]){background:#e8e3d8}
  body.ph main>.mode>.panel{flex:0 1 auto;max-height:clamp(140px,34dvh,340px);overflow-y:auto;overscroll-behavior:contain;padding:10px 16px 14px;border-top:0}
  body.ph.ph-guided main>.mode>.panel{max-height:clamp(130px,30dvh,320px)}
@@ -3635,18 +3635,21 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph .wgrid:not(:has(>:nth-child(3))) .wpv{height:108px}
  body.ph .wgrid:not(:has(>:nth-child(3))) .wpv img{max-height:108px;max-width:94%}
  body.ph .wgrid:not(:has(>:nth-child(3))) .wn{font-size:15px}
- /* Photos: Add and Folder sit in the title row, so the layout choices show straight away underneath */
- .phpill{height:34px;padding:0 12px;border:1px solid #cfcfcd;border-radius:17px;background:#fff;display:flex;align-items:center;gap:4px;font:500 14px/1 inherit;font-family:inherit;color:#141414;cursor:pointer;flex:0 0 auto}
- .phpill[hidden]{display:none}
- .phpill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2}
- body.ph .panel .row:has(>#lAdd),body.ph .panel .row:has(>#bPick2){display:none!important}
- body.ph #lPanel section:has(>.row>#lAdd),body.ph #mB .panel section:has(>#bList){display:none!important}
- body.ph .phhint{display:none!important}
+ body.ph #lClear,body.ph #bClear,body.ph #mB .panel #bList{display:none!important}
+ body.ph .panel .row:has(>#lAdd),body.ph .panel .row:has(>#bPick2){margin-top:4px}
  body.ph .phhint{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5f5f5d}
  body.ph #lOv .cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  body.ph .phdup{display:none!important}
  body.ph #wTpl div.tp,body.ph #wBTpl div.tp{--tw:min(88vw,calc((var(--phSh,300px) - 150px) * var(--ar)))!important}
  body.ph #wTpl,body.ph #wBTpl{padding:12px!important;gap:10px!important}
+ /* easier to read on a phone: bigger, darker words on the "fill your layout" screens and the choice cards */
+ body.ph :is(#wTpl,#wBTpl) .tt{font-size:clamp(26px,7.4vw,32px)!important;white-space:nowrap}
+ body.ph #wBTpl [data-btx]{font-size:17px!important;color:#3d3d3d!important;padding:10px 6px!important}
+ body.ph :is(#wTpl,#wBTpl) .tc{font-size:17px!important;color:#3d3d3d!important}
+ body.ph #wBTpl .bl button{font-size:16px;padding:10px 14px}
+ body.ph :is(#wTpl,#wBTpl) .tb span{font-size:16px;color:#3d3d3d;bottom:10px}
+ body.ph :is(#wTpl,#wBTpl) .tl button{font-size:17px;color:#3d3d3d;padding:10px 6px}
+ body.ph .wcard .wn{font-size:15px}
  body.ph.ph-empty main>.mode>.panel,body.ph.ph-empty #phFoot,body.ph.ph-empty #phHead,body.ph.ph-empty #phNav,body.ph.ph-empty #phMore{display:none!important}
 }
 /* sheet: Cancel and Print shop full (also on computers, as a centred box) */
@@ -3728,10 +3731,10 @@ function tag(){
     else set(c,'adjust')})}
   [...bp.children].forEach(c=>{if(!c.dataset.ph)set(c,'print')})}
  tagged=true}
-function show(p,g){document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&v!==g&&!(g==='photos'&&(el.id==='wLay'||el.id==='wBLook')))})}
+function show(p,g){document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&v!==g)})}
 /* the pieces we add */
 const head=document.createElement('div');head.id='phHead';head.className='phonly';head.hidden=true;
-head.innerHTML='<ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" class="phpill" id="phAddB" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button><button type="button" class="phpill" id="phDirB" hidden>Folder</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Cancel</button></div>';
+head.innerHTML='<ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Cancel</button></div>';
 const more=document.createElement('div');more.id='phMore';more.className='phonly';more.hidden=true;more.innerHTML='<button type="button" aria-label="Scroll down for more options">More<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
 const foot=document.createElement('div');foot.id='phFoot';foot.className='phonly';foot.hidden=true;
 foot.innerHTML='<button type="button" id="phBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><button type="button" id="phSkip">All tools</button><button type="button" id="phNext">Next</button>';
@@ -3775,9 +3778,6 @@ function render(){
   nav.querySelectorAll('button').forEach(b=>{b.hidden=p==='border'&&b.dataset.t==='layout';b.setAttribute('aria-pressed',b.dataset.t===tool||(b.id==='phGo'&&tool==='print'))})}
  $1('#phCancel').setAttribute('aria-label',p==='layout'?'Cancel this layout':'Cancel these photos');
  head.hidden=false;show(p,tool);moreSync(panel);
- $1('#phAddB').hidden=$1('#phDirB').hidden=tool!=='photos';
- if(p==='layout'&&!empty){let seen=false;try{seen=localStorage.getItem('tychSwapTip')==='1'}catch(e){}
-  if(!seen){try{localStorage.setItem('tychSwapTip','1')}catch(e){}setTimeout(()=>{try{toast('Tip: hold a photo until it lifts, then drag it onto another to swap them.')}catch(e){}},1200)}}
  const nt=$1('#phTitle').textContent.trim().toLowerCase();document.querySelectorAll('.panel h3').forEach(h=>h.classList.toggle('phdup',h.textContent.trim().toLowerCase()===nt));
  const sg=mode.querySelector('.stage');if(sg){const h=sg.clientHeight;document.documentElement.style.setProperty('--phSh',h+'px');if(Math.abs(h-lastH)>2){lastH=h;dispatchEvent(new Event('resize'))}}}
 function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.scrollTop>24;pn.classList.toggle('phfade',m);more.hidden=true;
@@ -3790,8 +3790,6 @@ head.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b|
 const scrollTopPanel=()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0};
 $1('#phBack').onclick=()=>{const p=pg();if(st.step[p]>0)st.step[p]--;render();scrollTopPanel()};
 $1('#phNext').onclick=()=>{const p=pg();if(st.step[p]<3)st.step[p]++;render();scrollTopPanel()};
-$1('#phAddB').onclick=()=>{const b=$1(pg()==='layout'?'#lAdd':'#bPick2');if(b)b.click()};
-$1('#phDirB').onclick=()=>{const b=$1(pg()==='layout'?'#lDir2':'#bDir2');if(b)b.click()};
 $1('#phReset').onclick=()=>{const r=$1('#resetBtn');if(r)r.click();setTimeout(()=>document.querySelectorAll('.phadj').forEach(b=>b._sync()),100)};
 $1('#phToSteps').onclick=()=>{const p=pg();stepsOn[p]=true;st.step[p]=Math.max(0,STEPS[p].findIndex(x=>x[0]===st.tool[p]));render();scrollTopPanel()};
 $1('#phSkip').onclick=()=>{const p=pg();stepsOn[p]=false;setTimeout(scrollTopPanel,0);st.tool[p]=STEPS[p][st.step[p]][0]==='print'?'photos':STEPS[p][st.step[p]][0];setTimeout(render,0)};
