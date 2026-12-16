@@ -3746,6 +3746,11 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph .phdots .phpick{box-shadow:none}
  /* phones: Add photos only, no Choose folder */
  body.ph #lDir2,body.ph #bDir2,body.ph #wBTpl [data-btx=free]{display:none!important}
+ /* Add photos: one clear blue button, full width */
+ body.ph #lAdd,body.ph #bPick2{flex:1 1 100%!important;height:50px;border:0!important;border-radius:4px!important;background:#2f6a9c!important;color:#fff!important;font-size:16px!important;font-weight:500!important;justify-content:center;gap:8px}
+ body.ph #lAdd svg,body.ph #bPick2 svg{stroke:#fff!important}
+ /* tapping a photo never shows the little + add bars on phones: photos are added with Add photos, which then shows the blue spots */
+ body.ph #lOv .add{display:none!important}
  body.ph .phhint{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5f5f5d}
  body.ph #lOv .cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  body.ph .phdup{display:none!important}
@@ -3834,7 +3839,7 @@ function tag(){
  const set=(el,g)=>{if(el)el.dataset.ph=g};
  // Layout page
  const lp=$1('#mL .panel');if(lp){
-  set($1('#lSel'),'photos');const ls=$1('#lAdd')&&$1('#lAdd').closest('section');set(ls,'photos');
+  set($1('#lSel'),'adjust');/* a selected photo's size and position are adjustments: they live on Adjust */const ls=$1('#lAdd')&&$1('#lAdd').closest('section');set(ls,'photos');
   if(ls&&!ls.querySelector('.phhint')){const h=document.createElement('p');h.className='hint phhint phonly';h.textContent='To swap two photos, hold one until it lifts, then drag it onto the other. A quick drag moves a photo inside its box.';ls.appendChild(h)}
   set($1('#wLay'),'layout');set($1('#wLook'),'look');
   const cu=lp.querySelector('details.cust');if(cu){cu.open=true;set(cu,'*');
@@ -3890,6 +3895,7 @@ function render(){
  document.body.classList.toggle('ph-shop',on&&p==='shop');
  if(!on){document.querySelectorAll('.phx').forEach(e=>e.classList.remove('phx'));head.hidden=foot.hidden=nav.hidden=true;document.body.classList.remove('ph-guided');return}
  if(!tagged)tag();
+ {const ls=$1('#lAdd')&&$1('#lAdd').closest('section'),sel=$1('#lSel');if(ls&&sel&&sel.parentNode===ls.parentNode&&ls.compareDocumentPosition(sel)&Node.DOCUMENT_POSITION_PRECEDING)sel.before(ls)}/* Add photos stays at the top of Photos on phones */
  const work=p==='layout'||p==='border',g=work&&guide();
  document.body.classList.toggle('ph-guided',!!g);
  if(!work){head.hidden=foot.hidden=nav.hidden=true;$1('#phSteps').hidden=true;return}
