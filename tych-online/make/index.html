@@ -3704,6 +3704,46 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phSpots button.c{background:rgba(47,106,156,.28);border-style:solid;border-width:1px}
  #phSpots button:active{background:#2f6a9c}
  #phSpots button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+
+ /* step by step, in the house style (Louis, 16 Dec 2026): progress lines under the page tabs, a blue step label and a serif headline, Back and a black Next */
+ body.ph .top #phSteps{order:4;width:100%;list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:6px}
+ body.ph .top #phSteps[hidden],body.ph.ph-empty .top #phSteps,body.ph.ph-shop .top #phSteps,body.starting .top #phSteps{display:none}
+ body.ph .top #phSteps button{width:100%;min-height:30px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;font:400 12px/1.1 "Schibsted Grotesk",system-ui,sans-serif;color:#6b6b6b;cursor:pointer}
+ body.ph .top #phSteps button i{display:block;height:3px;border-radius:0;background:#dcdcda}
+ body.ph .top #phSteps button.done{color:#3d76a6;font-weight:400}body.ph .top #phSteps button.done i{background:#3d76a6}
+ body.ph .top #phSteps button[aria-current=step]{color:#141414;font-weight:500}body.ph .top #phSteps button[aria-current=step] i{background:#141414}
+ body.ph .top #phSteps svg{display:none}
+ #phHead .phhd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+ #phKick{margin:0;font:400 14px/1 "Bebas Neue",sans-serif;letter-spacing:.14em;color:#3d76a6}
+ #phHead h2.phserif{margin:0;font:400 28px/1.05 "Instrument Serif",Georgia,serif;color:#141414}
+ #phHead h2.phserif i{font-style:italic}
+ #phHead{background:#fff!important;padding:12px 16px 6px!important}
+ #phHead .phrow{align-items:flex-end}
+ #phFoot{background:#fff!important;border-top:1px solid #dcdcda!important;padding:12px 16px calc(14px + env(safe-area-inset-bottom))!important}
+ #phFoot button{border-radius:4px!important}
+ #phBack{border:1px solid #141414!important;padding:0 18px!important;font-weight:400!important}
+ #phBack svg{display:none}
+ #phNext{flex:1;margin-left:0!important;font-weight:500!important;font-size:16px!important}
+ #phBack[hidden]+#phNext{margin-left:0}
+ #phReset{color:#3d76a6!important}
+ body.ph.ph-guided main>.mode>.panel{border-bottom:0!important}
+ body.ph main>.mode>.panel{background:#fff}
+ /* fine-tune rows, as drawn: thin black track, small white square handle, hairlines between rows, square colour swatches */
+ body.ph .phadj{border-top:1px solid #141414;margin-top:14px!important;padding-top:0!important;position:relative}
+ body.ph .phadj::before{content:"Fine-tune";position:absolute;top:-24px;left:0;font:400 13px/1 "Bebas Neue",sans-serif;letter-spacing:.14em;color:#3d76a6}
+ body.ph .phrowx{border-bottom:1px solid #dcdcda;min-height:48px}
+ body.ph .phrowx:last-child{border-bottom:0}
+ body.ph .phrowx input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:40px;accent-color:#141414}
+ body.ph .phrowx input[type=range]::-webkit-slider-runnable-track{height:2px;background:#141414}
+ body.ph .phrowx input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:2px;background:#fff;border:1.5px solid #141414;box-sizing:border-box}
+ body.ph .phrowx input[type=range]::-moz-range-track{height:2px;background:#141414}
+ body.ph .phrowx input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:2px;background:#fff;border:1.5px solid #141414;box-sizing:border-box}
+ body.ph .phdots{gap:8px!important}
+ body.ph .phdots button,body.ph .phdots .phpick{width:38px!important;height:38px!important;border-radius:4px!important;border:1.5px solid #dcdcda!important;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(20,20,20,.12)}
+ body.ph .phdots button[aria-pressed=true]{border:1.5px solid #3d76a6!important}
+ body.ph .phdots .phpick{box-shadow:none}
+ /* phones: Add photos only, no Choose folder */
+ body.ph #lDir2,body.ph #bDir2,body.ph #wBTpl [data-btx=free]{display:none!important}
  body.ph .phhint{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5f5f5d}
  body.ph #lOv .cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  body.ph .phdup{display:none!important}
@@ -3750,11 +3790,13 @@ const ic={photos:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9
  adjust:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
  text:'<path d="M4 7h16M4 12h16M4 17h10"/>'};
 const NAME={photos:'Photos',layout:'Layout',look:'Look',adjust:'Adjust',text:'Text',print:'Print it'};
-const STEPS={layout:[['photos','Photos','Your photos'],['layout','Layout','Pick a layout'],['look','Look','Pick a look'],['print','Print','Print it']],
- border:[['photos','Photos','Your photos'],['look','Border','Pick a border'],['adjust','Adjust','Fine-tune it'],['print','Print','Print it']]};
+const STEPS={layout:[['photos','Photos','Your <i>photos.</i>'],['layout','Layout','Pick a <i>layout.</i>'],['look','Look','Pick a <i>look.</i>'],['print','Print','Print <i>it.</i>']],
+ border:[['photos','Photos','Your <i>photos.</i>'],['look','Look','Pick a <i>border.</i>'],['print','Print','Print <i>it.</i>']]};
+/* the Look step also holds the fine-tune sliders and the text options */
+const STEP_SHOWS={look:['look','adjust','text']};
 const st={tool:{layout:'photos',border:'photos'},step:{layout:0,border:0},far:{layout:0,border:0}};
 let on=false,tagged=false;
-const stepsOn={layout:false,border:false};const guide=()=>stepsOn[pg()]!==false;
+const stepsOn={layout:true,border:true};const guide=()=>stepsOn[pg()]!==false;
 const pg=()=>{const L=$1('#mL'),B=$1('#mB');return L&&!L.hidden?'layout':B&&!B.hidden?'border':($1('#mP')&&!$1('#mP').hidden)?'shop':'other'};
 const secBy=(root,t)=>{const h=[...document.querySelectorAll(root+' h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
 /* Adjust on phones: one row per setting with a big slider (Louis's A2 design). Each slider moves the page's own control. */
@@ -3817,19 +3859,21 @@ function tag(){
     else set(c,'adjust')})}
   [...bp.children].forEach(c=>{if(!c.dataset.ph)set(c,'print')})}
  tagged=true}
-function show(p,g){document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&v!==g)})}
+function show(p,g){const ok=STEP_SHOWS[g]||[g];document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&!ok.includes(v))})}
 /* the pieces we add */
 const head=document.createElement('div');head.id='phHead';head.className='phonly';head.hidden=true;
-head.innerHTML='<ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>';
+head.innerHTML='<div class="phrow"><div class="phhd"><p id="phKick"></p><h2 id="phTitle"></h2></div><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>';
 const more=document.createElement('div');more.id='phMore';more.className='phonly';more.hidden=true;more.innerHTML='<button type="button" aria-label="Scroll down for more options">More<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
 const foot=document.createElement('div');foot.id='phFoot';foot.className='phonly';foot.hidden=true;
-foot.innerHTML='<button type="button" id="phBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><button type="button" id="phSkip">All tools</button><button type="button" id="phNext">Next</button>';
+foot.innerHTML='<button type="button" id="phBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><button type="button" id="phNext">Next</button>';
 const nav=document.createElement('nav');nav.id='phNav';nav.className='phonly';nav.setAttribute('aria-label','Tools');nav.hidden=true;
 nav.innerHTML=['photos','layout','look','adjust','text'].map(k=>`<button type="button" data-t="${k}" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg></span>${NAME[k]}</button>`).join('')+
  '<button type="button" class="phgo" id="phGo" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span>Print it</button>';
 const pr=document.createElement('button');pr.type='button';pr.id='phPrint';pr.className='phonly';pr.textContent='Print it';
 const sheet=document.createElement('div');sheet.id='phSheet';sheet.hidden=true;sheet.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="phSh"><span class="grab"></span><h2 id="phSh"></h2><p></p><button type="button" class="b1"></button><button type="button" class="b2"></button></div>';
 document.body.append(sheet,head,more,foot,nav);
+const stepsBar=document.createElement('ol');stepsBar.id='phSteps';stepsBar.className='phonly';stepsBar.setAttribute('aria-label','Steps. Tap a step to go to it');{const t=$1('.top');if(t)t.append(stepsBar)}
+stepsBar.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b||b.disabled)return;const p=pg();st.step[p]=+b.dataset.step;render();scrollTopPanel()});
 {$1('.top').append(pr)}
 /* sheet */
 window.tychSheet=(o)=>{sheet.querySelector('h2').textContent=o.title;sheet.querySelector('p').textContent=o.text;
@@ -3838,7 +3882,7 @@ window.tychSheet=(o)=>{sheet.querySelector('h2').textContent=o.title;sheet.query
  b1.onclick=()=>{close();o.onYes&&o.onYes()};b2.onclick=()=>{close();o.onNo&&o.onNo()};sheet.onclick=e=>{if(e.target===sheet)close()};
  sheet.hidden=false;document.addEventListener('keydown',esc);setTimeout(()=>b1.focus(),30)};
 /* draw */
-let lastH=0;
+let lastH=0,lastEmpty=true;
 function render(){
  const p=pg();on=mq.matches;document.body.classList.toggle('ph',on);
  document.body.classList.toggle('ph-shop',on&&p==='shop');
@@ -3846,25 +3890,27 @@ function render(){
  if(!tagged)tag();
  const work=p==='layout'||p==='border',g=work&&guide();
  document.body.classList.toggle('ph-guided',!!g);
- if(!work){head.hidden=foot.hidden=nav.hidden=true;return}
+ if(!work){head.hidden=foot.hidden=nav.hidden=true;$1('#phSteps').hidden=true;return}
  const mode=$1(p==='layout'?'#mL':'#mB'),panel=mode.querySelector('.panel');
  if(head.parentNode!==mode||head.nextElementSibling!==panel)mode.insertBefore(head,panel);
  {const rw=head.querySelector('.phrow'),h2=$1('#phTitle');if(h2.nextElementSibling!==more)h2.after(more)}if(foot.previousElementSibling!==panel)panel.after(foot);
  const vis=x=>{const e=$1(x);return !!e&&!e.hidden};const empty=p==='layout'?(!vis('#lBoard')||vis('#wTpl')):(!vis('#bView')||vis('#wBTpl'));
  document.body.classList.toggle('ph-empty',empty);
+ if(lastEmpty&&!empty&&st.step[p]===0)st.step[p]=1;lastEmpty=empty;
  let tool;
  if(g){const S=STEPS[p],i=st.step[p];tool=S[i][0];st.far[p]=Math.max(st.far[p],i);
   $1('#phSteps').hidden=false;
-  $1('#phSteps').innerHTML=S.map((s,k)=>`<li><button type="button" data-step="${k}" class="${k<i?'done':''}"${k===i?' aria-current="step"':''}${k>st.far[p]+1?' disabled':''}><i></i><span>${k<i?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>':(k+1)+' '}${s[1]}</span></button></li>`).join('');
-  $1('#phTitle').className='';$1('#phTitle').textContent=S[i][2];
-  $1('#phBack').hidden=i===0;$1('#phNext').hidden=i===S.length-1;$1('#phNext').textContent='Next: '+S[Math.min(i+1,S.length-1)][1];
+  $1('#phSteps').innerHTML=S.map((s,k)=>`<li><button type="button" data-step="${k}" class="${k<i?'done':''}"${k===i?' aria-current="step"':''}${k>st.far[p]+1?' disabled':''}><i></i><span>${s[1]}</span></button></li>`).join('');
+  $1('#phTitle').className='phserif';$1('#phTitle').innerHTML=S[i][2];$1('#phKick').textContent=`Step ${i+1} of ${S.length} · ${S[i][1]}`;
+  $1('#phSteps').style.gridTemplateColumns=`repeat(${S.length},minmax(0,1fr))`;
+  $1('#phBack').hidden=i===0;$1('#phNext').hidden=i===S.length-1;$1('#phNext').textContent='Next: '+S[Math.min(i+1,S.length-1)][1];$1('#phReset').hidden=S[i][0]!=='look';
   foot.hidden=false;nav.hidden=true;$1('#phToSteps').hidden=true;$1('#phReset').hidden=true}
  else{tool=st.tool[p];if(p==='border'&&tool==='layout')tool=st.tool[p]='photos';
   $1('#phSteps').hidden=true;$1('#phTitle').className='phtool';$1('#phTitle').textContent=NAME[tool];foot.hidden=true;nav.hidden=false;$1('#phToSteps').hidden=true;$1('#phReset').hidden=tool!=='adjust';
   nav.querySelectorAll('button').forEach(b=>{b.hidden=p==='border'&&b.dataset.t==='layout';b.setAttribute('aria-pressed',b.dataset.t===tool||(b.id==='phGo'&&tool==='print'))})}
  $1('#phCancel').setAttribute('aria-label',p==='layout'?'Clear this layout':'Clear these photos');
  head.hidden=false;show(p,tool);moreSync(panel);
- const nt=$1('#phTitle').textContent.trim().toLowerCase();document.querySelectorAll('.panel h3').forEach(h=>h.classList.toggle('phdup',h.textContent.trim().toLowerCase()===nt));
+ const nt=$1('#phTitle').textContent.trim().toLowerCase(),sn=g?STEPS[p][st.step[p]][1].toLowerCase():'';document.querySelectorAll('.panel h3').forEach(h=>{const t=h.textContent.trim().toLowerCase();h.classList.toggle('phdup',t===nt||(g&&(t===sn||t==='print it'||t==='photos')))});
  const sg=mode.querySelector('.stage');if(sg){const h=sg.clientHeight;document.documentElement.style.setProperty('--phSh',h+'px');if(Math.abs(h-lastH)>2){lastH=h;dispatchEvent(new Event('resize'))}}}
 function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.scrollTop>24;pn.classList.toggle('phfade',m);more.hidden=true;
  if(!pn._phs){pn._phs=1;pn.addEventListener('scroll',()=>moreSync(pn),{passive:true})}}
@@ -3872,13 +3918,12 @@ more.addEventListener('click',()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .pa
 let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render()})};
 /* taps */
 nav.addEventListener('click',e=>{if(e.target.closest('#phGo')){pr.click();return}const b=e.target.closest('[data-t]');if(!b)return;const p=pg();st.tool[p]=b.dataset.t;render();const pn=$1(`#m${p==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0});
-head.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b||b.disabled)return;const p=pg();st.step[p]=+b.dataset.step;render();scrollTopPanel()});
+
 const scrollTopPanel=()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0};
 $1('#phBack').onclick=()=>{const p=pg();if(st.step[p]>0)st.step[p]--;render();scrollTopPanel()};
-$1('#phNext').onclick=()=>{const p=pg();if(st.step[p]<3)st.step[p]++;render();scrollTopPanel()};
+$1('#phNext').onclick=()=>{const p=pg();if(st.step[p]<STEPS[p].length-1)st.step[p]++;render();scrollTopPanel()};
 $1('#phReset').onclick=()=>{const r=$1('#resetBtn');if(r)r.click();setTimeout(()=>document.querySelectorAll('.phadj').forEach(b=>b._sync()),100)};
 $1('#phToSteps').onclick=()=>{const p=pg();stepsOn[p]=true;st.step[p]=Math.max(0,STEPS[p].findIndex(x=>x[0]===st.tool[p]));render();scrollTopPanel()};
-$1('#phSkip').onclick=()=>{const p=pg();stepsOn[p]=false;setTimeout(scrollTopPanel,0);st.tool[p]=STEPS[p][st.step[p]][0]==='print'?'photos':STEPS[p][st.step[p]][0];setTimeout(render,0)};
 pr.onclick=()=>{const p=pg();if(p!=='layout'&&p!=='border')return;st.tool[p]='print';render();
  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='phGo'));scrollTopPanel()};
 $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
