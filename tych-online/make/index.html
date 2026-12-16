@@ -1026,7 +1026,7 @@ body.paid .pdl{display:none!important}
    <button type="button" class="dlCode pdl" id="pDlCode">Ordered already? Download your files</button>
    <p id="pPaid">Downloads are open: use the buttons under each print.</p>
    <p class="err pmsg" id="pMsg" role="status"></p>
-   <p class="hint">We print your photos exactly as they are. Printed on fine art paper and checked by hand. No VAT is added: the price you see is the price you pay. Every print comes with its file to download, free, as soon as you’ve paid. <a href="../terms/" target="_blank" rel="noopener">Terms of sale</a> · <a href="../privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="mailto:hello.tychonline@gmail.com">hello.tychonline@gmail.com</a></p>
+   <p class="hint">We print your photos exactly as they are. Printed on fine art paper and checked by hand. No VAT is added: the price you see is the price you pay. Every print comes with its file to download, free, as soon as you’ve paid. <a href="../terms/" target="_blank" rel="noopener">Terms of sale</a> · <a href="../privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="mailto:hello.tychonline@gmail.com">hello.tychonline@gmail.com</a> · <a href="https://www.instagram.com/tychdiptychs/" target="_blank" rel="noopener">Instagram</a></p>
   </section>
  </aside>
 </section>
@@ -3147,6 +3147,7 @@ $('#pGo').onclick=async()=>{if(!SHOP.length)return;
   go(p.url)}
  catch(e){ckMsg(e&&e.message||'Something went wrong. Nothing has been charged.');btn.textContent=old;btn.disabled=false}};
 /* the thank-you mark: Tych's two panels slide together, a frame draws round them, they fill blue, then the words appear (still for reduced motion) */
+const IG_URL='https://www.instagram.com/tychdiptychs/'; /* Tych's Instagram: change here if the name changes */
 const TK_ANIM=`<div class="tklogo hinge" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="#a9cbe8" stroke-width="2.4"><rect class="h1" x="2.5" y="5" width="10" height="18" rx="1.5"/><rect class="h2" x="15.5" y="5" width="10" height="18" rx="1.5"/></svg><span class="bw tkw">TYCH</span><i class="bw tko">Online</i></div>`;
 /* coming back from Stripe */
 (()=>{const q=new URLSearchParams(location.search),sid=q.get('paid'),un=q.get('unpaid');if(!sid&&!un)return;
@@ -3159,7 +3160,7 @@ const TK_ANIM=`<div class="tklogo hinge" aria-hidden="true"><svg viewBox="0 0 28
   if(!r){show('<h3>Thank you!</h3><p>We couldn’t confirm your payment just now. If you paid, a receipt is on its way to your email.</p>');return}
   if(!r.paid){show(`<h3>Almost there</h3><p>Your bank is still confirming the payment for order <b>${esc(r.order)}</b>. You’ll get an email when it goes through.</p>`);return}
   SHOP.length=0;FULL.clear();try{sessionStorage.removeItem('tychweb.ck')}catch(e){}shopSave();shopRender();
-  show(`${TK_ANIM}<h3>Thank you! Your order is in.</h3><p>Order <b>${esc(r.order)}</b>. A receipt is on its way to ${esc(r.email||'your email')}. Your prints are made to order and posted to you, tracked.</p>${r.test?'<p class="ptest"><b>Test order:</b> nothing was charged and nothing will be printed.</p>':''}${r.orderUrl?`<p>Your receipt email has a link to <a href="${esc(r.orderUrl)}" target="_blank" rel="noopener">your order page</a> too, so you can download your files later (for 30 days).</p>`:''}${r.files&&r.files.length?`<p>Your print files, to keep:</p><ul>${r.files.map((f,i)=>`<li><a href="${esc(f.url)}" download="Tych-${esc(r.order)}-${i+1}.jpg" target="_blank" rel="noopener">Download print ${i+1}</a> · ${esc(f.about)}</li>`).join('')}</ul>`:''}`)},300)})();
+  show(`${TK_ANIM}<h3>Thank you! Your order is in.</h3><p>Order <b>${esc(r.order)}</b>. A receipt is on its way to ${esc(r.email||'your email')}. Your prints are made to order and posted to you, tracked.</p>${r.test?'<p class="ptest"><b>Test order:</b> nothing was charged and nothing will be printed.</p>':''}${r.orderUrl?`<p>Your receipt email has a link to <a href="${esc(r.orderUrl)}" target="_blank" rel="noopener">your order page</a> too, so you can download your files later (for 30 days).</p>`:''}${r.files&&r.files.length?`<p>Your print files, to keep:</p><ul>${r.files.map((f,i)=>`<li><a href="${esc(f.url)}" download="Tych-${esc(r.order)}-${i+1}.jpg" target="_blank" rel="noopener">Download print ${i+1}</a> · ${esc(f.about)}</li>`).join('')}</ul>`:''}<p>Love it on the wall? Share a photo and tag us on <a href="${IG_URL}" target="_blank" rel="noopener">Instagram</a>.</p>`)},300)})();
 const _setMode=setMode;
 setMode=function(m){const shop=m==='shop';$('#mP').hidden=!shop;$('#tabP').setAttribute('aria-selected',shop);
  if(!shop){const r=_setMode(m);editUI();return r}
