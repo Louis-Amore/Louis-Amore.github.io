@@ -3627,6 +3627,12 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phMag img{max-width:100%;max-height:82dvh;object-fit:contain;background:#fff;padding:10px;box-shadow:0 20px 50px rgba(20,20,20,.25);transform:scale(.94);transition:transform .18s}
  #phMag.on img{transform:none}
  #phMag p{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;margin:0;text-align:center;font:400 13px/1 "Schibsted Grotesk",system-ui,sans-serif;color:#5f5f5d}
+ /* Pick a layout / Pick a look: the cards share the full width, so two choices are big, three fill a row */
+ body.ph .wpick>h3,body.ph .wpick>.hint{display:none}
+ body.ph .wgrid{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+ body.ph .wgrid:not(:has(>:nth-child(3))) .wpv{height:108px}
+ body.ph .wgrid:not(:has(>:nth-child(3))) .wpv img{max-height:108px;max-width:94%}
+ body.ph .wgrid:not(:has(>:nth-child(3))) .wn{font-size:15px}
  body.ph .phhint{margin:10px 0 0;font-size:13px;line-height:1.4;color:#5f5f5d}
  body.ph #lOv .cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  body.ph .phdup{display:none!important}
