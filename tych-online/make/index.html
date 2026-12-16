@@ -3507,7 +3507,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
 @media (max-width:700px){
  body.ph .phonly{display:revert}
  html:has(body.ph),body.ph{height:100%;overflow:hidden;overscroll-behavior:none}
- body.ph{display:flex;flex-direction:column;height:100dvh}
+ /* pinned to the screen's real edges, so the tool bar always sits at the very bottom, even when Safari tucks its address bar away */
+ body.ph{display:flex;flex-direction:column;position:fixed;inset:0;height:auto;width:auto;margin:0}
  body.ph .top{flex:0 0 auto;padding:2px 10px 0!important;gap:4px;min-height:0!important}
  body.ph #guideBtn{display:none!important}
  /* no round reset in the top bar on phones: Cancel and the Adjust Reset cover it */
@@ -3605,7 +3606,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* start screen on a phone: Layout and Border both on one screen, kept calm — a heading, one row of examples, one button each */
  body.ph #startScr h1{font-size:40px!important;margin:0 0 12px!important}
  body.ph #startScr{padding-top:14px!important}
- body.ph #startScr .sc{gap:12px!important;padding:0 14px 18px!important}
+ body.ph #startScr .sc{gap:14px!important;padding:0 10px 18px!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;box-sizing:border-box}
+ body.ph #startScr{padding-left:0!important;padding-right:0!important}
  body.ph #startScr .scard:is([data-s=layout],[data-s=border]){display:flex!important;flex-direction:column;align-items:center;gap:12px;padding:16px 14px 16px!important;min-height:0!important}
  body.ph #startScr .scard>svg,body.ph #startScr .scard>p,body.ph #startScr .scard>.sx,body.ph #startScr .scard>.st,body.ph #startScr .scard [data-dir]{display:none!important}
  body.ph #startScr .scard>h2{order:-1;margin:0!important;font-size:28px!important}
@@ -3617,13 +3619,23 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph #startScr .sb{min-height:0!important;margin:0!important;width:100%;justify-content:center!important}
  body.ph #startScr .sb .go{height:44px;padding:0 22px}
  body.ph #startScr .sdrop{display:none!important}
- body.ph #startScr .spre{--ph:39px}
+ body.ph #startScr h1{margin-bottom:8px!important}
+ body.ph #startScr .spre{--ph:min(12vw,7dvh);gap:8px}
+ body.ph #startScr .spre .pv{height:calc(var(--ph) * 1.3)!important}
+ body.ph #startScr .spre button{padding:10px 2px!important}
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border]){padding:18px 12px 18px!important;gap:14px}
  body.ph.ph-shop main>.mode:not([hidden]){overflow-y:auto;display:block!important}
  body.ph.ph-shop main>.mode>.stage,body.ph.ph-shop main>.mode>.panel{max-height:none;height:auto!important;overflow:visible}
  body.ph.ph-shop .shopstage{padding:16px}
  /* the cream easel fills the whole Print shop screen, even when it's empty */
  body.ph.ph-shop main>.mode:not([hidden]),body.ph.ph-shop .shopstage{background:#e8e3d8!important}
  body.ph.ph-shop .shopstage{min-height:100%;box-sizing:border-box}
+ /* Print shop: Edit and Remove sit beside the print's picture, so "Your print" and its finishes come up higher */
+ body.ph.ph-shop .pitem .pleft{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto;align-items:center!important;align-content:center;gap:10px 12px!important}
+ body.ph.ph-shop .pitem .pleft .pimg{grid-row:1/3;grid-column:1}
+ body.ph.ph-shop .pitem .pleft .pedit{grid-column:2;width:100%!important;min-height:44px!important;height:auto!important;margin:0!important;padding:8px 6px!important;font-size:13.5px!important;gap:5px!important;justify-content:center}
+ body.ph.ph-shop .pitem .pleft .pedit .plbl{min-width:0!important;white-space:nowrap;line-height:1.2}
+ body.ph.ph-shop .pitem .pleft .pedit svg{flex:0 0 auto;width:16px;height:16px}
  body.ph .ibar{display:none!important}
  body.ph #lBoard .oadd,body.ph #lRmAll{display:none!important}
  body.ph #bIbar{display:none!important}
@@ -3639,6 +3651,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph,body.ph *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
  body.ph input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]):not([type=file]),body.ph textarea,body.ph [contenteditable=true]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
  body.ph img{-webkit-user-drag:none}
+ /* iPhone zooms in on any typing box with text under 16px and doesn't zoom back: keep every box at 16px so it never zooms */
+ body.ph input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]),body.ph select,body.ph textarea{font-size:16px!important}
  /* Print shop: hold a picture to see it big */
  #phMag{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(232,227,216,.94);opacity:0;pointer-events:none;transition:opacity .15s}
  #phMag.on{opacity:1}
@@ -3652,6 +3666,9 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph .wgrid:not(:has(>:nth-child(3))) .wpv img{max-height:50px;max-width:94%}
  body.ph .wgrid:not(:has(>:nth-child(3))) .wn{font-size:14px}
  body.ph .wgrid .wcard{padding:6px 6px 6px;gap:4px}
+ /* every card's picture on the same line, whatever the length of its name */
+ body.ph .wgrid .wcard{align-content:start!important;grid-template-rows:auto auto}
+ body.ph .wgrid .wcard .wpv{align-self:start}
  body.ph .wwhole{margin-top:8px}
  body.ph #lClear,body.ph #bClear,body.ph #mB .panel #bList{display:none!important}
  body.ph .panel .row:has(>#lAdd),body.ph .panel .row:has(>#bPick2){margin-top:4px}
@@ -3669,6 +3686,15 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph :is(#wTpl,#wBTpl) .tl button{font-size:17px;color:#3d3d3d;padding:10px 6px}
  body.ph .wcard .wn{font-size:15px}
  body.ph.ph-empty main>.mode>.panel,body.ph.ph-empty #phFoot,body.ph.ph-empty #phHead,body.ph.ph-empty #phNav,body.ph.ph-empty #phMore{display:none!important}
+}
+/* short phones (e.g. iPhone SE): a little tighter so the start screen still fits */
+@media (max-width:700px) and (max-height:640px){
+ body.ph #startScr h1{font-size:32px!important;margin-bottom:6px!important}
+ body.ph #startScr{padding-top:8px!important}
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border]){padding:12px 12px!important;gap:10px}
+ body.ph #startScr .scard>h2{font-size:24px!important}
+ body.ph #startScr .sc{gap:10px!important}
+ body.ph #startScr .sb .go{height:40px}
 }
 /* sheet: Cancel and Print shop full (also on computers, as a centred box) */
 #phSheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,20,20,.45)}
@@ -3838,6 +3864,8 @@ $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
  document.addEventListener('touchcancel',close);
  document.addEventListener('contextmenu',e=>{if(on&&!e.target.closest('input,textarea'))e.preventDefault()});
  document.addEventListener('selectstart',e=>{if(on&&!e.target.closest||on&&!e.target.closest('input,textarea,[contenteditable=true]'))e.preventDefault()})}
+/* let the page reach under the iPhone's home bar; the tool bar's padding keeps its buttons clear of it */
+{const vm=document.querySelector('meta[name=viewport]');if(vm&&!/viewport-fit/.test(vm.content))vm.content+=',viewport-fit=cover'}
 /* keep in step with the page */
 mq.addEventListener('change',later);addEventListener('resize',()=>{if(on)later()});
 const mo=new MutationObserver(later);
