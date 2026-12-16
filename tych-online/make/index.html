@@ -3525,10 +3525,25 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  body.ph .modes button[aria-selected=true]{background:#fff;color:#141414;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
  body.ph .modes button[aria-selected=true]::after{display:none}
  body.ph .modes button[hidden]{display:none!important}
- body.ph #phPrint{margin-left:6px;height:34px;padding:0 14px;border:0;border-radius:17px;background:#141414;color:#fff;font:600 14px/1 inherit;font-family:inherit;white-space:nowrap}
+ body.ph #phPrint{order:2;margin-left:auto;height:34px;padding:0 16px;border:0;border-radius:17px;background:#2f6a9c;color:#fff;font:600 14px/1 inherit;font-family:inherit;white-space:nowrap}
  body.ph.ph-guided #phPrint,body.ph.ph-shop #phPrint,body.starting #phPrint{visibility:hidden}
  /* panel heading: tool name or step, with Cancel */
- #phHead{flex:0 0 auto;background:#f7f6f2;border-top:1px solid #dcdcda;padding:8px 16px 0;position:relative}
+ #phHead{flex:0 0 auto;background:linear-gradient(#e3eef8,#f7f6f2 46px);border-top:1px solid #c9dced;border-radius:16px 16px 0 0;margin-top:-10px;padding:0 16px 0;position:relative;z-index:2;box-shadow:0 -6px 18px rgba(47,106,156,.16),0 -1px 3px rgba(20,20,20,.06)}
+ /* pull handle: a soft blue bar with a little chevron, says "this panel pulls up" (Louis, 16 Dec 2026) */
+ #phGrab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:24px;margin:0;padding:4px 0 0;border:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+ #phGrab svg{width:18px;height:9px;fill:none;stroke:#5c93c2;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+ #phGrab i{display:block;width:44px;height:6px;border-radius:3px;background:linear-gradient(#c7def2,#8fb9de);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 2px rgba(47,106,156,.35)}
+ body.ph-tall #phGrab svg{transform:rotate(180deg)}
+ /* every tool gets the same panel height (as Photos), so the print never jumps; longer tools scroll inside */
+ body.ph main>.mode>.panel,body.ph.ph-guided main>.mode>.panel{height:clamp(150px,26dvh,250px);max-height:none!important;flex:0 0 auto!important}
+ body.ph main>.mode>.panel{transition:height .25s ease;overflow-x:hidden;touch-action:pan-y}
+ .phrowx>*{min-width:0}
+ body.ph.ph-tall main>.mode>.panel{height:58dvh}
+ body.ph main>.mode>.panel.phdrag{transition:none}
+ body.ph-peek #phGrab i{animation:phbob .9s ease-in-out 3}
+ body.ph-peek main>.mode>.panel{animation:phpeek 1.4s ease-in-out 1 .3s}
+ @keyframes phbob{50%{transform:translateY(-4px)}}
+ @keyframes phpeek{40%,60%{height:calc(clamp(150px,26dvh,250px) + 60px)}}
  #phHead[hidden]{display:none}
  #phHead .phrow{display:flex;align-items:center;gap:8px;min-height:36px}
  #phHead h2{margin:0;font:700 16px/1.2 "Schibsted Grotesk",system-ui,sans-serif;flex:1;min-width:0}
@@ -3553,11 +3568,12 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phSkip{border:0!important;background:none;padding:0 4px;color:#3d3d3d;text-decoration:underline;font-weight:400!important;font-size:14px!important}
  #phNext{margin-left:auto;padding:0 20px;border:0;background:#141414;color:#fff}
  /* there's more below: a fade and a More button */
- #phMore{flex:0 0 0;height:0;position:relative;z-index:3}
+ #phMore{flex:0 0 auto}
  #phMore[hidden]{display:none}
- #phMore button{position:absolute;right:12px;bottom:8px;height:34px;padding:0 14px;border:1px solid #cfcfcd;border-radius:17px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;align-items:center;gap:4px;font:600 13px/1 inherit;font-family:inherit;color:#141414;cursor:pointer}
- #phMore svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4}
- body.ph main>.mode>.panel.phfade{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+ #phMore button{position:static;height:30px;padding:0 10px 0 12px;border:0;border-radius:15px;background:#e3eef8;display:flex;align-items:center;gap:3px;font:600 13px/1 inherit;font-family:inherit;color:#2f6a9c;cursor:pointer}
+ #phMore svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6}
+ /* no fade: a clean blue line marks where the moving panel ends and the fixed tool bar begins */
+ body.ph main>.mode>.panel{border-bottom:2px solid #a9cbe8!important}
  #phToSteps{height:40px;padding:0 6px;border:0;background:none;font:400 14px/1 inherit;font-family:inherit;color:#2f6a9c;text-decoration:underline;cursor:pointer}
  #phToSteps[hidden]{display:none}
  /* Adjust rows */
@@ -3583,6 +3599,10 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  #phNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  #phNav button[aria-pressed=true]{color:#141414;font-weight:700}
  #phNav button[aria-pressed=true] span{background:#a9cbe8}
+ /* Print it: the end of the row, in our blue */
+ #phNav button.phgo{color:#2f6a9c;font-weight:700}
+ #phNav button.phgo span{background:#2f6a9c;color:#fff;box-shadow:0 2px 6px rgba(47,106,156,.35)}
+ #phNav button.phgo[aria-pressed=true] span{background:#245a87}
  /* start screen and print shop scroll on their own */
  body.ph #startScr{overflow-y:auto}
  body.ph.ph-shop main>.mode:not([hidden]){overflow-y:auto;display:block!important}
@@ -3683,16 +3703,17 @@ function tag(){
 function show(p,g){document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&v!==g)})}
 /* the pieces we add */
 const head=document.createElement('div');head.id='phHead';head.className='phonly';head.hidden=true;
-head.innerHTML='<ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Cancel</button></div>';
+head.innerHTML='<button type="button" id="phGrab" aria-expanded="false" aria-label="Pull up to see more options"><svg viewBox="0 0 18 9" aria-hidden="true"><path d="m2 7 7-5 7 5"/></svg><i></i></button><ol id="phSteps" aria-label="Steps. Tap a step to go to it"></ol><div class="phrow"><h2 id="phTitle"></h2><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Cancel</button></div>';
 const more=document.createElement('div');more.id='phMore';more.className='phonly';more.hidden=true;more.innerHTML='<button type="button" aria-label="Scroll down for more options">More<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
 const foot=document.createElement('div');foot.id='phFoot';foot.className='phonly';foot.hidden=true;
 foot.innerHTML='<button type="button" id="phBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><button type="button" id="phSkip">All tools</button><button type="button" id="phNext">Next</button>';
 const nav=document.createElement('nav');nav.id='phNav';nav.className='phonly';nav.setAttribute('aria-label','Tools');nav.hidden=true;
-nav.innerHTML=['photos','layout','look','adjust','text'].map(k=>`<button type="button" data-t="${k}" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg></span>${NAME[k]}</button>`).join('');
+nav.innerHTML=['photos','layout','look','adjust','text'].map(k=>`<button type="button" data-t="${k}" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg></span>${NAME[k]}</button>`).join('')+
+ '<button type="button" class="phgo" id="phGo" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span>Print it</button>';
 const pr=document.createElement('button');pr.type='button';pr.id='phPrint';pr.className='phonly';pr.textContent='Print it';
 const sheet=document.createElement('div');sheet.id='phSheet';sheet.hidden=true;sheet.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="phSh"><span class="grab"></span><h2 id="phSh"></h2><p></p><button type="button" class="b1"></button><button type="button" class="b2"></button></div>';
 document.body.append(sheet,head,more,foot,nav);
-{const tr=$1('.top .tr')||$1('.top');tr.append(pr)}
+{$1('.top').append(pr)}
 /* sheet */
 window.tychSheet=(o)=>{sheet.querySelector('h2').textContent=o.title;sheet.querySelector('p').textContent=o.text;
  const b1=sheet.querySelector('.b1'),b2=sheet.querySelector('.b2');b1.textContent=o.yes;b2.textContent=o.no;b1.className='b1'+(o.blue?' blue':'');b2.className='b2'+(o.red?' red':'');
@@ -3711,7 +3732,7 @@ function render(){
  if(!work){head.hidden=foot.hidden=nav.hidden=true;return}
  const mode=$1(p==='layout'?'#mL':'#mB'),panel=mode.querySelector('.panel');
  if(head.parentNode!==mode||head.nextElementSibling!==panel)mode.insertBefore(head,panel);
- if(more.previousElementSibling!==panel)panel.after(more);if(foot.previousElementSibling!==more)more.after(foot);
+ {const rw=head.querySelector('.phrow'),h2=$1('#phTitle');if(h2.nextElementSibling!==more)h2.after(more)}if(foot.previousElementSibling!==panel)panel.after(foot);
  const vis=x=>{const e=$1(x);return !!e&&!e.hidden};const empty=p==='layout'?(!vis('#lBoard')||vis('#wTpl')):(!vis('#bView')||vis('#wBTpl'));
  document.body.classList.toggle('ph-empty',empty);
  let tool;
@@ -3723,7 +3744,7 @@ function render(){
   foot.hidden=false;nav.hidden=true;$1('#phToSteps').hidden=true;$1('#phReset').hidden=true}
  else{tool=st.tool[p];if(p==='border'&&tool==='layout')tool=st.tool[p]='photos';
   $1('#phSteps').hidden=true;$1('#phTitle').className='phtool';$1('#phTitle').textContent=NAME[tool];foot.hidden=true;nav.hidden=false;$1('#phToSteps').hidden=true;$1('#phReset').hidden=tool!=='adjust';
-  nav.querySelectorAll('button').forEach(b=>{b.hidden=p==='border'&&b.dataset.t==='layout';b.setAttribute('aria-pressed',b.dataset.t===tool)})}
+  nav.querySelectorAll('button').forEach(b=>{b.hidden=p==='border'&&b.dataset.t==='layout';b.setAttribute('aria-pressed',b.dataset.t===tool||(b.id==='phGo'&&tool==='print'))})}
  $1('#phCancel').setAttribute('aria-label',p==='layout'?'Cancel this layout':'Cancel these photos');
  head.hidden=false;show(p,tool);moreSync(panel);
  const nt=$1('#phTitle').textContent.trim().toLowerCase();document.querySelectorAll('.panel h3').forEach(h=>h.classList.toggle('phdup',h.textContent.trim().toLowerCase()===nt));
@@ -3733,7 +3754,7 @@ function moreSync(pn){if(!pn)return;const m=pn.scrollHeight-pn.clientHeight-pn.s
 more.addEventListener('click',()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollBy({top:pn.clientHeight*.7,behavior:'smooth'})});
 let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render()})};
 /* taps */
-nav.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const p=pg();st.tool[p]=b.dataset.t;render();const pn=$1(`#m${p==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0});
+nav.addEventListener('click',e=>{if(e.target.closest('#phGo')){pr.click();return}const b=e.target.closest('[data-t]');if(!b)return;const p=pg();st.tool[p]=b.dataset.t;render();const pn=$1(`#m${p==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0});
 head.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b||b.disabled)return;const p=pg();st.step[p]=+b.dataset.step;render();scrollTopPanel()});
 const scrollTopPanel=()=>{const pn=$1(`#m${pg()==='layout'?'L':'B'} .panel`);if(pn)pn.scrollTop=0};
 $1('#phBack').onclick=()=>{const p=pg();if(st.step[p]>0)st.step[p]--;render();scrollTopPanel()};
@@ -3742,12 +3763,33 @@ $1('#phReset').onclick=()=>{const r=$1('#resetBtn');if(r)r.click();setTimeout(()
 $1('#phToSteps').onclick=()=>{const p=pg();stepsOn[p]=true;st.step[p]=Math.max(0,STEPS[p].findIndex(x=>x[0]===st.tool[p]));render();scrollTopPanel()};
 $1('#phSkip').onclick=()=>{const p=pg();stepsOn[p]=false;setTimeout(scrollTopPanel,0);st.tool[p]=STEPS[p][st.step[p]][0]==='print'?'photos':STEPS[p][st.step[p]][0];setTimeout(render,0)};
 pr.onclick=()=>{const p=pg();if(p!=='layout'&&p!=='border')return;st.tool[p]='print';render();
- nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));scrollTopPanel()};
+ nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='phGo'));scrollTopPanel()};
 $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
  tychSheet({title:lay?'Cancel this layout?':'Cancel these photos?',text:(lay?'Your photos and choices for this layout will be cleared.':'Your photos will be taken off this page.')+' Prints already in your Print shop stay there.',
   yes:'Keep going',no:lay?'Cancel layout':'Cancel',red:true,onNo:()=>{
    try{if(lay)$1('#lClear').click();else{const c=$1('#bClear');if(c)c.click()}}catch(e){}
    st.step[p]=0;st.far[p]=0;st.tool[p]='photos';try{startScr.open()}catch(e){}render()}})};
+/* pull handle: drag up for a tall panel, down to shrink it; a tap toggles. Shown once with a little peek. */
+{const grab=$1('#phGrab'),curPanel=()=>$1(`#m${pg()==='layout'?'L':'B'} .panel`);
+ const setTall=t=>{document.body.classList.toggle('ph-tall',t);grab.setAttribute('aria-expanded',t);grab.setAttribute('aria-label',t?'Pull down to show more of your print':'Pull up to see more options');setTimeout(later,280)};
+ let d=null;
+ grab.addEventListener('pointerdown',e=>{const pn=curPanel();if(!pn)return;d={y:e.clientY,h:pn.getBoundingClientRect().height,pn,moved:false};grab.setPointerCapture(e.pointerId)});
+ grab.addEventListener('pointermove',e=>{if(!d)return;const dy=d.y-e.clientY;if(!d.moved&&Math.abs(dy)<6)return;d.moved=true;d.pn.classList.add('phdrag');
+  d.pn.style.height=Math.max(110,Math.min(innerHeight*.62,d.h+dy))+'px'});
+ const end=e=>{if(!d)return;const x=d;d=null;x.pn.classList.remove('phdrag');x.pn.style.height='';
+  if(!x.moved){setTall(!document.body.classList.contains('ph-tall'));return}
+  const dy=x.y-e.clientY;if(dy>30)setTall(true);else if(dy<-30)setTall(false);else later()};
+ grab.addEventListener('pointerup',end);grab.addEventListener('pointercancel',end);
+ grab.addEventListener('click',e=>{if(e.detail===0)setTall(!document.body.classList.contains('ph-tall'))});
+ let peeked=false;try{peeked=localStorage.getItem('tychPeek')==='1'}catch(e){}
+ const peek=()=>{if(peeked||!on||head.hidden||document.body.classList.contains('ph-empty'))return;peeked=true;try{localStorage.setItem('tychPeek','1')}catch(e){}
+  setTimeout(()=>{document.body.classList.add('ph-peek');setTimeout(()=>document.body.classList.remove('ph-peek'),2800)},900)};
+ new MutationObserver(peek).observe(head,{attributes:true,attributeFilter:['hidden']});new MutationObserver(peek).observe(document.body,{attributes:true,attributeFilter:['class']})}
+/* the panel never drifts under a thumb: no sideways movement, and no rubber-band pull when there's nothing more to scroll */
+{let sy=0;document.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!on)return;const pn=e.target.closest&&e.target.closest('main>.mode>.panel');if(!pn||e.target.closest('input[type=range]'))return;
+  const dy=e.touches[0].clientY-sy,top=pn.scrollTop<=0,bot=pn.scrollTop+pn.clientHeight>=pn.scrollHeight-1;
+  if((dy>0&&top)||(dy<0&&bot))e.preventDefault()},{passive:false})}
 /* keep in step with the page */
 mq.addEventListener('change',later);addEventListener('resize',()=>{if(on)later()});
 const mo=new MutationObserver(later);

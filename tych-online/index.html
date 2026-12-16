@@ -67,11 +67,25 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 .trio{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:clamp(14px,3vw,40px);aspect-ratio:16/9.6}
 .trio img{width:100%;height:100%;min-height:0;object-fit:cover}.trio img:first-child{grid-row:span 2}
 .hero .motto{margin:18px 0 0;font-size:clamp(20px,2.2vw,26px);line-height:1.3;color:var(--ink,#1b1b1a);max-width:34em}
+/* phones: show the example print straight away, right under the headline */
+.heropic{display:none}
+@media(max-width:700px){
+header .wrap{padding-top:16px;padding-bottom:14px}
+.hero{padding:14px 0 40px}
+.hero .kick{font-size:13px;margin-bottom:10px}
+.hero h1{font-size:clamp(44px,12.5vw,56px)}
+.heropic{display:block;margin:22px -24px 0;padding:18px 18px 14px;background:var(--easel)}
+.heropic .trio{padding:10px;gap:4px}
+.heropic p{margin:12px 0 0;text-align:center;font-size:13px;line-height:1.4;color:var(--caption)}
+.hero p.lede{margin-top:22px;font-size:18px}
+.band{display:none}
+}
 </style>
 <main>
 <section class="hero"><div class="wrap">
  <p class="kick">Make it online · We print, frame and post it</p>
  <h1 class="serif">Your photographs.<br><i>One frame.</i></h1>
+ <div class="heropic"><div class="trio mount" style="background:#f3e9dc"><img src="img/set-family-beach-run.webp" width="1600" height="1067" alt="A mother and child running into the waves at sunset"><img src="img/set-family-shore.webp" width="1200" height="800" alt="A family holding hands at the edge of the sea"><img src="img/set-family-heart.webp" width="1200" height="1200" alt="Two hands making a heart shape against a sunset"></div><p>One beach day, one print · 50 × 31 cm</p></div>
  <p class="lede">Put two, three or a whole wall of photographs together in your browser. Choose the border, the paper and the frame. We print it, frame it and send it to your door.</p>
  <p class="motto serif"><i>Tych doesn’t change your photographs. It changes how you present them.</i></p>
  <div class="cta"><a class="btn pri" href="make/">Start your print</a><a class="btn" href="#prints">See frames and prices</a></div>
