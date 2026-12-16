@@ -3816,18 +3816,6 @@ body.ph[data-phs=layout]{--sl:#e9b8b0;--sw:#f3dbd7;--sd:#8a4a40}
 body.ph[data-phs=look]{--sl:#a9bb94;--sw:#d9e2cf;--sd:#4f6340}
 body.ph[data-phs=adjust]{--sl:#a9cbe8;--sw:#e4eef7;--sd:#2c5a80}
 body.ph[data-phs=print]{--sl:#1c2a45;--sw:#e3e6ee;--sd:#1c2a45}
-body.ph .top #phSteps{gap:5px!important;margin:4px 0 8px!important}
-body.ph .top #phSteps button{min-height:32px!important;border-radius:16px!important;background:#efeee9!important;color:#8a8a88!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:12.5px!important;padding:0 2px!important;gap:0!important;white-space:nowrap}
-body.ph .top #phSteps button i{display:none!important}
-body.ph .top #phSteps button[data-k=photos]{--pl:#e0cfae;--pw:#f1e8d7;--pd:#7a6440}
-body.ph .top #phSteps button[data-k=layout]{--pl:#e9b8b0;--pw:#f3dbd7;--pd:#8a4a40}
-body.ph .top #phSteps button[data-k=look]{--pl:#a9bb94;--pw:#d9e2cf;--pd:#4f6340}
-body.ph .top #phSteps button[data-k=adjust]{--pl:#a9cbe8;--pw:#e4eef7;--pd:#2c5a80}
-body.ph .top #phSteps button[data-k=print]{--pl:#1c2a45;--pw:#e3e6ee;--pd:#1c2a45}
-body.ph .top #phSteps button.done{background:var(--pw)!important;color:var(--pd)!important;font-weight:500!important}
-body.ph .top #phSteps button.done span::before{content:"✓ "}
-body.ph .top #phSteps button[aria-current=step]{background:var(--pl)!important;color:#141414!important;font-weight:600!important}
-body.ph .top #phSteps button[data-k=print][aria-current=step]{color:#fff!important}
 body.ph.ph-guided #phHead{background:var(--sw)!important;border-top:0!important}
 body.ph.ph-guided main>.mode>.panel{background:var(--sw)!important}
 body.ph.ph-guided #phKick{color:var(--sd)!important}
@@ -3848,6 +3836,9 @@ body.ph.ph-shop #phShopPin .pimg>*{max-height:100%;max-width:100%}
 body.ph.ph-shop #phShopPin .pimg img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
 body.ph.ph-shop #phShopPin .phpinlbl{margin:0;font-size:13px;color:#5a5a5a}
 body:not(.ph) #phShopPin{display:none!important}
+
+/* Louis prefers the Adjust blue everywhere (16 Dec 2026): every step and every panel uses the sky blue wash */
+body.ph,body.ph[data-phs]{--sl:#a9cbe8!important;--sw:#e4eef7!important;--sd:#2c5a80!important}
 </style>
 <script>
 (()=>{
