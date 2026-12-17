@@ -3882,6 +3882,10 @@ body.ph.ph-guided #eShape .tile>.phblk{order:-1}
 
 /* Clear (start again) only on the Photos step, so it never sits beside Reset (Louis, 17 Dec 2026) */
 body.ph.ph-guided:not(.ph-photos) #phCancel{display:none!important}
+
+/* Fast taps never zoom the page (iPhone double-tap zoom off everywhere on phones; pinch on the print still works) (Louis, 17 Dec 2026) */
+html:has(body.ph),body.ph{touch-action:manipulation}
+body.ph button,body.ph a,body.ph input,body.ph label,body.ph select{touch-action:manipulation}
 </style>
 <script>
 (()=>{
@@ -4139,6 +4143,7 @@ const mo=new MutationObserver(later);
  setInterval(()=>{if(z>1.02&&!ok())reset()},400)}
 /* the shape hint calls it Original on phones, to match the card */
 {const h=$1('#lShapeHint');if(h)new MutationObserver(()=>{if(on&&/^Auto keeps/.test(h.textContent))h.textContent=h.textContent.replace(/^Auto keeps/,'Original keeps')}).observe(h,{childList:true,characterData:true,subtree:true})}
+{let lt=0;document.addEventListener('touchend',e=>{if(!on)return;const now=Date.now(),b=e.target.closest&&e.target.closest('button,[role=button],a');if(b&&now-lt<350){e.preventDefault();b.click()}lt=now},{passive:false})}
 /* Print shop on phones: the print you're changing stays in view at the top while the choices scroll under it, like the
    Layout and Border pages, so every change shows straight away (Louis, 16 Dec 2026) */
 {const wrap=$1('#mP .shopwrap'),list=$1('#pList');if(wrap&&list){
