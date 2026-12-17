@@ -1337,6 +1337,7 @@ function geom(){if(!L.root)return null;const g=L.gap,auto=L.ratio==='auto';let W
  place(L.root,ox,oy,cw,ch);return{W,H,cells,divs,cap}}
 
 window.tychOuter=v=>{const g0=geom();if(!g0||g0.bad||L.print){const el=$('#lAll');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));return}const b0=bpx(g0.W),cw0=g0.W-b0.l-b0.r,ch0=g0.H-b0.t-b0.b-(g0.cap?g0.cap.h:0);const el=$('#lAll');if(+v>+el.max)el.max=v;el.value=v;snap();allApply(el,L,['bt','br','bb','bl'],L.bunit);let W=cw0;for(let i=0;i<6;i++){const b=bpx(W);W=cw0+b.l+b.r}L.width=Math.max(200,Math.min(16000,Math.round(W)));if(L.ratio!=='auto'){const b=bpx(L.width),c=capMetrics(L.width);L.ratio=L.width+':'+Math.round(ch0+b.t+b.b+(c?c.h:0))}syncL();update()};
+window.tychTextInfo=()=>({capPos:L.capPos,capAlign:L.capAlign,capOn:L.capOn,lwm:L.wm,bwm:B.wm,bcap:B.cap,bAlign:B.capAlign,wm:S.W});
 window.tychOuterMax=()=>{const g=geom();if(!g||g.bad)return 0;const b=bpx(g.W),cw=g.W-b.l-b.r;return Math.max(L.bunit==='%'?30:L.bunit==='cm'?10:Math.round(cw/3),L.bt,L.br,L.bb,L.bl)};
 function rr(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
 /* how a photo sits in its cell, in layout pixels. Photo size over 100% zooms in, cropped to its own space. */
@@ -1464,6 +1465,7 @@ ov.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x0
  if(drag.kind==='pan'){const c=drag.c,q=ph(c),ex=c.w-q.dw,ey=c.h-q.dh;
   if(ex<-0.5)c.n.px=clamp(drag.px+(dx/sc)/ex,0,1);if(ey<-0.5)c.n.py=clamp(drag.py+(dy/sc)/ey,0,1);redraw()}
  else{$$('.cell.target').forEach(x=>x.classList.remove('target'));const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');if(t&&t!==drag.cell)t.classList.add('target')}});
+window.tychCancelDrag=()=>{if(!drag)return;const d=drag;drag=null;clearTimeout(d.hold);if(d.cell)d.cell.classList.remove('lift');if(d.kind==='pan'&&d.moved){d.c.n.px=d.px;d.c.n.py=d.py;requestAnimationFrame(update)}};
 const endDrag=e=>{if(!drag)return;const d=drag;drag=null;clearTimeout(d.hold);
  if(d.kind==='div'){update();return}
  if(!d.moved&&(d.kind==='swap'||d.kind==='pan')){d.cell.classList.remove('lift');selectCell(d.c.n);return}
@@ -3856,6 +3858,16 @@ body.ph #wLay .wwhole{display:none!important}
 /* Square corners and Tych blue for the page switch; Next in a darker blue (Louis, 16 Dec 2026) */
 body.ph .modes,body.ph .modes button{border-radius:0!important}
 #phNext{background:#2c5a80!important;color:#fff!important}
+
+/* Rearrange all (Mix / Row / Column / Grid) repeats the layout cards: off on phones (Louis, 16 Dec 2026) */
+body.ph .row:has(>.seg>[data-arr]),body.ph .row:has([data-arr]){display:none!important}
+
+/* pinch zoom */
+body.ph #lStage,body.ph #bStage{position:relative}
+body.ph main>.mode>.stage.phzoomed{overflow:hidden!important}
+.phzoomreset{position:absolute;top:8px;right:8px;z-index:8;height:34px;padding:0 12px;border:0;border-radius:4px;background:#2c5a80;color:#fff;font:500 14px/1 "Schibsted Grotesk",system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.phzoomreset[hidden]{display:none}
+body.ph #lStage,body.ph #bStage{touch-action:pan-x pan-y}
 </style>
 <script>
 (()=>{
@@ -3982,7 +3994,7 @@ function render(){
   $1('#phSteps').innerHTML=S.map((s,k)=>`<li><button type="button" data-step="${k}" data-k="${s[0]}" class="${k<i?'done':''}"${k===i?' aria-current="step"':''}><i></i><span>${s[1]}</span></button></li>`).join('');
   document.body.dataset.phs=S[i][0];$1('#phTitle').className='phserif';$1('#phTitle').innerHTML=S[i][2];$1('#phKick').textContent=`Step ${i+1} of ${S.length} · ${S[i][1]}`;
   $1('#phSteps').style.gridTemplateColumns=`repeat(${S.length},minmax(0,1fr))`;
-  $1('#phBack').hidden=i===0;$1('#phNext').hidden=i===S.length-1;$1('#phNext').textContent='Next: '+S[Math.min(i+1,S.length-1)][1];$1('#phReset').hidden=S[i][0]!=='adjust';document.body.classList.toggle('ph-adjust',S[i][0]==='adjust');document.body.classList.toggle('ph-photos',S[i][0]==='photos');if(p==='border'&&typeof paintB==='function')setTimeout(()=>{try{paintB()}catch(e){}},30);
+  $1('#phBack').hidden=i===0;$1('#phNext').hidden=i===S.length-1;$1('#phNext').textContent='Next: '+S[Math.min(i+1,S.length-1)][1];$1('#phReset').hidden=S[i][0]!=='adjust';document.body.classList.toggle('ph-adjust',S[i][0]==='adjust');document.body.classList.toggle('ph-photos',S[i][0]==='photos');if(window.phZoomReset&&document.body.dataset.phs!==S[i][0])setTimeout(()=>window.phZoomReset(),0);if(p==='border'&&typeof paintB==='function')setTimeout(()=>{try{paintB()}catch(e){}},30);
   foot.hidden=false;nav.hidden=true;$1('#phToSteps').hidden=true}
  else{tool=st.tool[p];if(p==='border'&&tool==='layout')tool=st.tool[p]='photos';
   $1('#phSteps').hidden=true;$1('#phTitle').className='phtool';$1('#phTitle').textContent=NAME[tool];foot.hidden=true;nav.hidden=false;$1('#phToSteps').hidden=true;$1('#phReset').hidden=tool!=='adjust';
@@ -4069,6 +4081,47 @@ $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
 mq.addEventListener('change',later);addEventListener('resize',()=>{if(on)later()});
 const mo=new MutationObserver(later);
 ['#mL','#mB','#mP','#wTpl','#wBTpl','#lBoard','#bView','#lEmpty','#bEmpty'].forEach(s=>{const e=$1(s);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})});
+/* Pinch to look closer (Louis, 16 Dec 2026): on every step after Photos, two fingers zoom and move the print; Reset puts it back.
+   It only changes the view, never the print. */
+{let z=1,tx=0,ty=0,st=null;
+ const tgt=()=>{const p=pg();return p==='layout'?$1('#lBoard'):p==='border'?$1('#bCv'):null};
+ const stg=()=>{const p=pg();return p==='layout'?$1('#lStage'):p==='border'?$1('#bStage'):null};
+ const ok=()=>on&&!['ph-photos','ph-shop','ph-empty','starting'].some(c=>document.body.classList.contains(c));
+ const btn=document.createElement('button');btn.type='button';btn.className='phzoomreset phonly';btn.hidden=true;btn.textContent='Reset view';
+ const apply=()=>{['#lBoard','#bCv'].forEach(q=>{const t=$1(q);if(t&&t!==tgt())t.style.transform=''});const t=tgt(),s=stg();if(!t)return;
+  const zoomed=z>1.02;t.style.transformOrigin='center center';t.style.transform=zoomed?`translate(${tx}px,${ty}px) scale(${z})`:'';
+  document.querySelectorAll('.phzoomed').forEach(x=>{if(x!==s)x.classList.remove('phzoomed')});if(s){s.classList.toggle('phzoomed',zoomed);if(btn.parentNode!==s)s.appendChild(btn)}btn.hidden=!zoomed};
+ const reset=()=>{z=1;tx=ty=0;st=null;apply()};window.phZoomReset=reset;
+ btn.addEventListener('click',e=>{e.stopPropagation();reset()});
+ const dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),mid=(a,b)=>[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2];
+ document.addEventListener('touchstart',e=>{if(e.touches.length!==2||!ok())return;const s=stg(),t=tgt();if(!s||!t||!s.contains(e.target))return;
+  if(window.tychCancelDrag)tychCancelDrag();const [a,b]=e.touches,r=t.getBoundingClientRect();
+  st={d:dist(a,b),m:mid(a,b),z,tx,ty,c:[r.left+r.width/2-tx,r.top+r.height/2-ty]};e.preventDefault();
+  /* the touch keeps its first target even if the print is redrawn under it, so listen there too */
+  [...e.touches].forEach(x=>{const el=x.target;if(el&&!el._phz){el._phz=1;el.addEventListener('touchmove',move,{passive:false});el.addEventListener('touchend',end)}})},{passive:false,capture:true});
+ let seen=0;const move=e=>{if(!st||e._phd)return;e._phd=1;if(e.touches.length<2){return}e.preventDefault();e.stopPropagation();
+  const [a,b]=e.touches,m=mid(a,b),nz=Math.max(1,Math.min(4,st.z*dist(a,b)/st.d)),C=st.c;
+  /* keep the spot that was under the fingers under them */
+  const qx=(st.m[0]-C[0]-st.tx)/st.z,qy=(st.m[1]-C[1]-st.ty)/st.z;tx=m[0]-C[0]-nz*qx;ty=m[1]-C[1]-nz*qy;z=nz;if(z<=1.02){tx=ty=0}apply()};
+ const end=e=>{if(e._phd)return;e._phd=1;if(st&&e.touches.length<2){st=null;if(z<=1.02)reset()}};
+ document.addEventListener('touchmove',move,{passive:false,capture:true});
+ document.addEventListener('touchend',end,{capture:true});
+ document.addEventListener('gesturestart',e=>{const s=stg();if(on&&s&&s.contains(e.target))e.preventDefault()},{passive:false});
+ /* Caption and Watermark: the print zooms in on the words while you set them up (Louis, 16 Dec 2026) */
+ const zoomTo=(fx,fy,zz)=>{const t=tgt(),s=stg();if(!t||!s)return;reset();const r=(pg()==='layout'?$1('#lCv'):t).getBoundingClientRect(),sr=s.getBoundingClientRect();
+  const C=[r.left+r.width/2,r.top+r.height/2],q=[(fx-.5)*r.width,(fy-.5)*r.height];let x=sr.left+sr.width/2-C[0]-zz*q[0],y=sr.top+sr.height/2-C[1]-zz*q[1];
+  /* keep the print's edge from coming into the middle of the screen */
+  const mx=Math.max(0,(r.width*zz-sr.width)/2),my=Math.max(0,(r.height*zz-sr.height)/2);const ox=sr.left+sr.width/2-C[0],oy=sr.top+sr.height/2-C[1];x=Math.max(ox-mx,Math.min(ox+mx,x));y=Math.max(oy-my,Math.min(oy+my,y));
+  z=zz;tx=x;ty=y;apply()};
+ const focusText=sec=>{if(!ok()||!window.tychTextInfo)return;const h=(sec.querySelector('h3')||{}).textContent||'',I=tychTextInfo(),p=pg();
+  if(/^Caption/.test(h.trim())){const on_=p==='layout'?I.capOn:(I.bcap&&I.bcap!=='off');if(!on_)return;const al=p==='layout'?I.capAlign:I.bAlign;
+   zoomTo(al==='right'?.78:al==='center'||al==='centre'?.5:.22,p==='layout'&&I.capPos==='above'?.06:.94,2.4)}
+  else if(/^Watermark/.test(h.trim())){const on_=p==='layout'?I.lwm:I.bwm,w=I.wm||{};if(!on_||w.tile)return;const ps=String(w.pos||'br');
+   zoomTo(/l/.test(ps)?.18:/r/.test(ps)?.82:.5,/t/.test(ps)?.12:/b/.test(ps)?.88:.5,2.4)}};
+ const hookText=e=>{const sec=e.target.closest&&e.target.closest('main>.mode>.panel [data-ph=text]');if(sec)setTimeout(()=>focusText(sec),120)};
+ document.addEventListener('change',hookText,true);document.addEventListener('focusin',hookText,true);
+ /* a new step, page or photo starts unzoomed */
+ setInterval(()=>{if(z>1.02&&!ok())reset()},400)}
 /* Print shop on phones: the print you're changing stays in view at the top while the choices scroll under it, like the
    Layout and Border pages, so every change shows straight away (Louis, 16 Dec 2026) */
 {const wrap=$1('#mP .shopwrap'),list=$1('#pList');if(wrap&&list){
