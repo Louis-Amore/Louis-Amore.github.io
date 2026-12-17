@@ -1479,7 +1479,7 @@ ov.addEventListener('wheel',e=>{if(L.ratio==='auto')return;const cell=e.target.c
 /* ---------- selected photo: size and position inside its own space ---------- */
 let selN=null;
 {const N={tl:'Top left',t:'Top',tr:'Top right',l:'Left',c:'Centre',r:'Right',bl:'Bottom left',b:'Bottom',br:'Bottom right'};$('#lSelPos').innerHTML=Object.keys(N).map(p=>`<button data-v="${p}" aria-label="${N[p]}" title="${N[p]}"></button>`).join('')}
-function selectCell(n){const changed=selN!==n;selN=n;if(changed&&/^lSelSn?$/.test(document.activeElement&&document.activeElement.id))document.activeElement.blur();overlay();lSelSync(changed);const sec=$('#lSel');if(sec.scrollIntoView)sec.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function selectCell(n){if(n&&window.tychPhone&&tychPhone()){if(selN){selN=null;overlay();lSelSync(true)}return}const changed=selN!==n;selN=n;if(changed&&/^lSelSn?$/.test(document.activeElement&&document.activeElement.id))document.activeElement.blur();overlay();lSelSync(changed);const sec=$('#lSel');if(sec.scrollIntoView)sec.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function lSelSync(force){const ok=selN&&L.root&&leaves(L.root).includes(selN);if(!ok)selN=null;$('#lSel').hidden=!selN;if(!selN)return;
  $('#lSelName').textContent=IM.get(selN.img)?.name||'';const v=Math.round((selN.s||1)*100);
  ['#lSelS','#lSelSn'].forEach(id=>{if(force||document.activeElement!==$(id))$(id).value=v});
@@ -3868,6 +3868,20 @@ body.ph main>.mode>.stage.phzoomed{overflow:hidden!important}
 .phzoomreset{position:absolute;top:8px;right:8px;z-index:8;height:34px;padding:0 12px;border:0;border-radius:4px;background:#2c5a80;color:#fff;font:500 14px/1 "Schibsted Grotesk",system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .phzoomreset[hidden]{display:none}
 body.ph #lStage,body.ph #bStage{touch-action:pan-x pan-y}
+
+/* Pick a shape looks like Pick a look: white cards, a coloured block in the shape, the name under it (Louis, 17 Dec 2026) */
+body.ph.ph-guided #eShape{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
+body.ph.ph-guided #eShape .tile{height:auto!important;min-height:0!important;padding:5px 2px!important;gap:3px!important;background:#fff!important;border:1px solid var(--line,#dcdcd9)!important;border-radius:var(--r,4px)!important;justify-content:flex-start!important;font-size:12.5px!important;line-height:1.15!important;color:#141414!important;box-shadow:none!important}
+body.ph.ph-guided #eShape .tile[aria-pressed=true]{border-color:#141414!important;box-shadow:inset 0 0 0 1px #141414!important}
+body.ph.ph-guided #eShape .tile svg{display:none!important}
+body.ph.ph-guided #eShape .phblk{display:flex;gap:2px;align-items:center;justify-content:center;height:32px;width:100%}
+body.ph.ph-guided #eShape .phblk b{display:block;background:#e9b8b0;box-shadow:0 2px 6px rgba(20,20,20,.16)}
+body.ph.ph-guided #eShape .phblk.orig b{width:12px;height:18px}
+body.ph.ph-guided #eShape .phblk.orig b+b{width:20px;height:13px;background:#1c2a45}
+body.ph.ph-guided #eShape .tile>.phblk{order:-1}
+
+/* Clear (start again) only on the Photos step, so it never sits beside Reset (Louis, 17 Dec 2026) */
+body.ph.ph-guided:not(.ph-photos) #phCancel{display:none!important}
 </style>
 <script>
 (()=>{
@@ -3929,7 +3943,8 @@ function tag(){
    [...cu.children].forEach(c=>{if(c.tagName==='SUMMARY')return;const t=(c.querySelector('h3')||{}).textContent||'';
     if(c.classList.contains('wkrow'))set(c,'off');
     else if(c.querySelector('[data-arr]'))set(c,'layout');
-    else if(/^Ratio/.test(t.trim())){set(c,'shape');c.querySelectorAll('[data-ratio=auto]').forEach(b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.nodeValue.trim()==='Auto')n.nodeValue=n.nodeValue.replace('Auto','Original')})}
+    else if(/^Ratio/.test(t.trim())){set(c,'shape');{const h=c.querySelector('#lShapeHint');if(h)h.textContent=h.textContent.replace(/^Auto keeps/,'Original keeps')}c.querySelectorAll('#eShape [data-ratio]').forEach(b=>{if(b.querySelector('.phblk'))return;const k=b.dataset.ratio,v=k==='auto'?null:k==='a4p'?[1,1.414]:k==='a4l'?[1.414,1]:k.split(':').map(Number);
+ const i=document.createElement('span');i.className='phblk';if(v){const r=v[0]/v[1];i.innerHTML=`<b style="width:${Math.round(r>=1?30:30*r)}px;height:${Math.round(r>=1?30/r:30)}px"></b>`}else{i.classList.add('orig');i.innerHTML='<b></b><b></b>'}b.prepend(i)});c.querySelectorAll('[data-ratio=auto]').forEach(b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.nodeValue.trim()==='Auto')n.nodeValue=n.nodeValue.replace('Auto','Original')})}
     else if(/^Border/.test(t.trim())){set(c,'off');c.before(adjRows('L'))}
     else if(/^Caption|^Watermark/.test(t.trim()))set(c,'text');
     else if(/^Saved settings/.test(t.trim()))set(c,'off');
@@ -3952,7 +3967,7 @@ function tag(){
 function show(p,g){setTimeout(()=>document.querySelectorAll('.phadj').forEach(b=>b._sync&&b._sync()),0);const ok=STEP_SHOWS[g]||[g];document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&!ok.includes(v))})}
 /* the pieces we add */
 const head=document.createElement('div');head.id='phHead';head.className='phonly';head.hidden=true;
-head.innerHTML='<div class="phrow"><div class="phhd"><p id="phKick"></p><h2 id="phTitle"></h2></div><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>';
+head.innerHTML='<div class="phrow"><div class="phhd"><p id="phKick"></p><h2 id="phTitle"></h2></div><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset border</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>';
 const more=document.createElement('div');more.id='phMore';more.className='phonly';more.hidden=true;more.innerHTML='<button type="button" aria-label="Scroll down for more options">More<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
 const foot=document.createElement('div');foot.id='phFoot';foot.className='phonly';foot.hidden=true;
 foot.innerHTML='<button type="button" id="phBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><button type="button" id="phNext">Next</button>';
@@ -4122,6 +4137,8 @@ const mo=new MutationObserver(later);
  document.addEventListener('change',hookText,true);document.addEventListener('focusin',hookText,true);
  /* a new step, page or photo starts unzoomed */
  setInterval(()=>{if(z>1.02&&!ok())reset()},400)}
+/* the shape hint calls it Original on phones, to match the card */
+{const h=$1('#lShapeHint');if(h)new MutationObserver(()=>{if(on&&/^Auto keeps/.test(h.textContent))h.textContent=h.textContent.replace(/^Auto keeps/,'Original keeps')}).observe(h,{childList:true,characterData:true,subtree:true})}
 /* Print shop on phones: the print you're changing stays in view at the top while the choices scroll under it, like the
    Layout and Border pages, so every change shows straight away (Louis, 16 Dec 2026) */
 {const wrap=$1('#mP .shopwrap'),list=$1('#pList');if(wrap&&list){
