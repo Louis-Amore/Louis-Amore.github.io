@@ -2881,13 +2881,13 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
   layout:[
    {el:()=>$('#lBoard'),t:'Welcome to Tych Online! Here’s your print: we’ve laid out your photos and picked a border colour from them.'},
    {el:()=>$('#wLay'),t:'Try another layout. Each one is shown with your own photos.'},
-   {el:()=>$('#wLook'),t:'Pick a look: border, spacing and colour in one tap.'},
+   {el:()=>$('#wLook'),t:'Pick a border: border, spacing and colour in one tap.'},
    {el:()=>$('#lCv'),t:'Drag one photo onto another to swap them. Drop new photos on an edge to add them.'},
    {el:()=>$('#lPanel details.cust>summary'),t:'Want more control? Everything else is under Customise.'},
    {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop to choose the size and the frame.'}],
   border:[
    {el:()=>$('#bCv'),t:'Welcome! Here’s your photo, with a border coloured from it.'},
-   {el:()=>$('#wBLook'),t:'Pick a look in one tap.'},
+   {el:()=>$('#wBLook'),t:'Pick a border in one tap.'},
    {el:()=>$('#bPick2'),t:'Add more photos to give them all the same border.'},
    {el:()=>$('#mB details.cust>summary'),t:'Fine-tune the sizes, colour and captions under Customise.'},
    {el:()=>$('#bShopOne'),t:'Send this photo, or all of them, to the Print shop.'}],
@@ -3630,7 +3630,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* the steps follow what is on the page: the layout cards, or a layout already picked and waiting for its photos */
  const HOW={pick:'<li><b>Pick a layout</b> on the left, or just choose your photos and Tych lays them out.</li><li><b>Click each empty box</b> to add a photo. Changed your mind? Click the photo to swap it, or press Remove.</li>',
   fill:'<li><b>Click each empty box</b> on your print to add a photo, or choose them all at once.</li><li><b>Changed your mind?</b> Click a photo to swap it for another, or press Remove. You can change the layout afterwards too.</li>'};
- const howDraw=k=>{if(how.dataset.k===k)return;how.dataset.k=k;how.innerHTML='<h3>How it works</h3><ol class="whow">'+HOW[k]+'<li><b>Add more photos wherever you like.</b> Each photo you add can go above, below, left or right of your print, or inside a box beside another photo: just click the + where you want it.</li><li><b>Pick a look:</b> border, spacing and colour, in one tap.</li><li><b>Send it to the Print shop.</b> We print it on fine art paper, mount or frame it, and post it to your door.</li></ol><p class="hint">Tip: you can drop photos straight onto the page.</p>'};
+ const howDraw=k=>{if(how.dataset.k===k)return;how.dataset.k=k;how.innerHTML='<h3>How it works</h3><ol class="whow">'+HOW[k]+'<li><b>Add more photos wherever you like.</b> Each photo you add can go above, below, left or right of your print, or inside a box beside another photo: just click the + where you want it.</li><li><b>Pick a border:</b> border, spacing and colour, in one tap.</li><li><b>Send it to the Print shop.</b> We print it on fine art paper, mount or frame it, and post it to your door.</li></ol><p class="hint">Tip: you can drop photos straight onto the page.</p>'};
  howDraw('pick');setInterval(()=>{const t=document.getElementById('wTpl'),f=document.getElementById('lFrameScr');howDraw((t&&!t.hidden)||(f&&!f.hidden)?'fill':'pick')},400);
  photosL.after(how);
  {const pr=[...lp.querySelectorAll(':scope>section')].find(x=>(x.querySelector(':scope>h3')||{}).textContent==='Print it');if(pr)pr.classList.add('wprint');
@@ -3644,9 +3644,10 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
    const h=document.createElement('p');h.className='wfh';h.textContent='Fine-tune';box.prepend(h);sLook.appendChild(box);bs.hidden=true;bs.style.display='none'/* kept empty: the phone layout puts its sliders where it was */}
   const sm=lp.querySelector('details.cust>summary small');if(sm)sm.textContent='Ratio, caption, watermark and more'}
  /* Print it: what we do with the file, and the biggest size this layout prints sharply (Louis, 21 Dec 2026) */
- {const pr=lp.querySelector('.wprint'),go=$('#lOrder');if(pr&&go){const n=document.createElement('div');n.className='wpro';
-   n.innerHTML='<p class="wpro-h">We take care of the print file</p><p class="wpro-s">Full resolution, up to 300 DPI, sRGB. <button type="button" class="wpro-i" aria-label="More about the print file" aria-expanded="false">i</button></p><ul><li>Made from your <b>full-resolution photos</b>, not the preview on screen.</li><li>Sized to the exact print you choose, at <b>up to 300 DPI</b>, the standard for fine art printing.</li><li>Colours sent in <b>sRGB</b>, the colour space our printer is set up for.</li><li>Only sizes your photos can print <b>sharply</b> are offered: nothing is stretched.</li></ul><p class="wpro-max" id="wMax"></p>';
-   go.before(n);n.querySelector('.wpro-i').onclick=e=>{const o=n.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
+ window.tychPro=withMax=>{const n=document.createElement('div');n.className='wpro';
+   n.innerHTML='<p class="wpro-h">We take care of the print file</p><p class="wpro-s">Full resolution, up to 300 DPI, sRGB. <button type="button" class="wpro-i" aria-label="More about the print file" aria-expanded="false">i</button></p><ul><li>Made from your <b>full-resolution photos</b>, not the preview on screen.</li><li>Sized to the exact print you choose, at <b>up to 300 DPI</b>, the standard for fine art printing.</li><li>Colours sent in <b>sRGB</b>, the colour space our printer is set up for.</li><li>Only sizes your photos can print <b>sharply</b> are offered: nothing is stretched.</li></ul>'+(withMax?'<p class="wpro-max" id="wMax"></p>':'');
+   n.querySelector('.wpro-i').onclick=e=>{const o=n.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};return n};
+ {const pr=lp.querySelector('.wprint'),go=$('#lOrder');if(pr&&go){go.before(window.tychPro(true));
    setInterval(()=>{const m=$('#wMax');if(!m)return;if(!G||G.bad||!L.root){m.textContent='';return}let j=0;try{j=maxSize({ratio:G.W/G.H,eff:effW(),finish:0,paper:0,style:0,glaze:0,mount:0,fit:'mount',size:0})}catch(e){m.textContent='';return}
     const z=P_STD[j],t=z[2]?z[2]:`${z[1]} × ${z[0]} cm`,v=`This layout prints sharply up to ${t}.`;if(m.dataset.v!==v){m.dataset.v=v;m.innerHTML=`This layout prints sharply up to <b>${t}</b>. You choose the size in the Print shop.`}},700)}}
  const lW=()=>L.print?lPaper()[0]:L.width;
@@ -3730,9 +3731,14 @@ body:not(.ph) #lStage{padding-bottom:46px!important;box-sizing:border-box}
 /* a frame waiting for a photo: no "Choose one more"; its Cancel becomes Remove photos */
 #lFrameScr [data-all]{display:none!important}
 #lFrameScr .frs{display:none!important}
-body.ph #wLook .wfine{display:none!important}
-#wLook .wfine{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-#wLook .wfine .wfh{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+/* the Border page's stage matches the Layout page: details bottom-left, Remove all photos centred under the print, a photo's own remove as a small × (Louis, 21 Dec 2026) */
+body:not(.ph) #bStage{position:relative;padding-bottom:46px!important;box-sizing:border-box}
+body:not(.ph) #bIbar{position:absolute;left:16px;right:16px;bottom:12px;text-align:left;pointer-events:none;justify-items:start}
+#bRemove{font-size:0!important;gap:0!important;width:34px;min-width:34px;padding:0!important;justify-content:center}
+#bRemove svg{margin:0!important}
+body.ph #wLook .wfine,body.ph #wBLook .wfine{display:none!important}
+#wBLook .wfine,#wLook .wfine{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+#wBLook .wfine .wfh,#wLook .wfine .wfh{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .wpro{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
 .wpro-h{margin:0 0 8px;font-weight:600;font-size:15px;color:var(--ink)}
 .wpro ul{margin:0;padding:0 0 0 18px;display:grid;gap:5px;font-size:13.5px;line-height:1.45;color:var(--ink)}
@@ -3860,8 +3866,14 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
 .stage.lbdark .tb,.stage.lbdark .bpp,.stage.lbdark .bl button,.stage.lbdark .mk,.stage.lbdark .spre button{--ink:#1b1b1a;--mute:#6b6b6b;color:#1b1b1a}`;document.head.appendChild(st)}
  /* ----- Border ----- */
  const bp=$('#mB .panel');if(bp){const photosB=[...bp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
-  const sB=sec('wBLook','Pick a look','Border and colour in one tap.');bp.insertBefore(sB,photosB?photosB.nextSibling:bp.firstChild);
+  const sB=sec('wBLook','Pick a border','Border and colour in one tap. Fine-tune it underneath.');bp.insertBefore(sB,photosB?photosB.nextSibling:bp.firstChild);
   wrapCust(bp,['Border','Film edges','Caption','Captions','Watermark','Saved settings','Size','Output size'],[bp.querySelector(':scope>.wkrow')]);
+  /* the same as the Layout page: Pick a border with Fine-tune under it, and the print note above the Print shop buttons (Louis, 21 Dec 2026) */
+  {const bs=[...bp.querySelectorAll('details.cust>section')].find(x=>(x.querySelector(':scope>h3')||{}).textContent==='Border');
+   if(bs){const keep=[...bs.children].filter(x=>!(x.matches('h3:not(.hx)')||x.classList.contains('tiles')));const box=document.createElement('div');box.className='wfine';keep.forEach(x=>box.appendChild(x));
+    const h=document.createElement('p');h.className='wfh';h.textContent='Fine-tune';box.prepend(h);sB.appendChild(box);bs.hidden=true;bs.style.display='none'}
+   const sm=bp.querySelector('details.cust>summary small');if(sm)sm.textContent='Film edges, caption, watermark and more';
+   const go=$('#bShopOne');if(go&&window.tychPro)go.before(window.tychPro(false))}
   const bColour=()=>{const c=$('#bCv');if(!c||!c.width)return '#f3efe8';return soft([[c,c.width*.25,c.height*.25,c.width*.5,c.height*.5]])};
   let bSrc='',bKey='';
   function bPaint(){if(!BF.length){sB.hidden=true;return}sB.hidden=false;const c=$('#bCv');if(!c||!c.width)return;
