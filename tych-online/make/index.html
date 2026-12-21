@@ -3161,7 +3161,7 @@ function closeUp(it){const fr=isFramed(it),mt=fr?it.fit!=='border':P_FINISH[it.f
  if(mt){const M=P_MOUNTS[it.mount|0]||P_MOUNTS[0],dark=(it.mount|0)===2;h+=`<figure><div class="mcorner" role="img" aria-label="${esc(m)} mount around your print, up close" style="--mb:${M[1]};--mc:${dark?'#f4f1ea':'#fffdf8'}"><span style="background-image:url(${it.img})"></span></div><figcaption>${esc(m)} mount, bevelled edge</figcaption></figure>`}
  return `<div class="pclose"><p class="kick">Up close</p><div>${h}</div></div>`}
 function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,sw=land?lo:sh,shh=land?sh:lo,fin=P_FINISH[it.finish],
- mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),b=mt?mountCm(lo):0,e=fin==='Print only'?1:mt?0:2,aw=sw-2*e,ah=shh-2*e,pw=Math.min(aw,ah*it.ratio);
+ mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),b=mt?mountCm(lo):0,e=fin==='Print only'?1:mt?(it.hb?1:0):2,aw=sw-2*e,ah=shh-2*e,pw=Math.min(aw,ah*it.ratio);
  return{fw:half(sw+2*b),fh:half(shh+2*b),sw,sh:shh,b,pw:half(pw),ph:half(pw/it.ratio)}}
 
 /* Prodigi's unframed mounted print (GLOBAL-MOUNTED-MINI): Enhanced Matte Art only, one snow white window mount, sizes 16x20 in
@@ -3309,10 +3309,12 @@ async function layoutFull(){const ids=[...new Set(G.cells.map(c=>c.n.img))],full
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
 async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
+/* A picture with a coloured border keeps the same 1 cm of border-coloured paper round it inside a mount as it has printed on its own,
+   so the border the customer chose still shows once it's mounted or framed (Louis, 21 Dec 2026) */
 /* A layout that isn't the shape of the paper leaves white paper round it (prints are never trimmed). paperFit says where, and the shape
    that would fill the paper exactly: the sheet, less the clear edge Print only (1 cm) or a printed white border (2 cm) keeps. */
 function paperFit(it){if(!it.src||it.src.type!=='L')return null;const f=frameFit(it,it.size),fin=P_FINISH[it.finish],mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),
-  e=fin==='Print only'?1:mt?0:2,aw=f.sw-2*e,ah=f.sh-2*e,t=aw/ah;if(Math.abs(it.ratio/t-1)<.03)return null;
+  e=fin==='Print only'?1:mt?(it.hb?1:0):2,aw=f.sw-2*e,ah=f.sh-2*e,t=aw/ah;if(Math.abs(it.ratio/t-1)<.03)return null;
  const n=v=>String(Math.round(v*10)/10);return{ratio:`${n(aw)}:${n(ah)}`,where:it.ratio>t?'above and below':'on the left and right',size:`${n(f.sw)} × ${n(f.sh)} cm`}}
 /* reshape the layout to the paper and send it straight back to its place in the Print shop */
 function shopFitPaper(i){const it=SHOP[i],q=it&&paperFit(it);if(!q)return;shopEdit(i);if(!(EDIT&&EDIT.type==='L'))return;
