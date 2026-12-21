@@ -3707,6 +3707,11 @@ body:not(.ph) #lPanel.lnone>details.cust,body:not(.ph) #lPanel.lnone>.wprint,bod
 #wHow ol.whow b{font-weight:600}
 /* Start from a frame opens its own empty frame: the start page's template frame steps aside meanwhile (they showed on top of each other) */
 #lStage.framing #wTpl{display:none!important}
+/* Rearrange all (Mix / Row / Column / Grid) is off online: Pick a layout does the same with pictures (Louis, 21 Dec 2026) */
+#lPanel .row:has([data-arr]){display:none!important}
+/* an empty box in a frame waiting for a photo says what to do, in the Guide's handwriting (Louis, 21 Dec 2026) */
+#lFrameScr .fbx:has(svg){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#lFrameScr .fbx:has(svg)::before{content:'Select an image';white-space:nowrap;font:500 clamp(17px,2vw,28px)/1 Caveat,"Segoe Print",cursive;color:#2f6a9c;pointer-events:none}
 @media (max-width:600px){#wTpl div.tp{--tw:min(88vw,calc(44vh * var(--ar)))}#wTpl .tt{font-size:26px!important}}
 #wTpl .tt{margin:0;font:500 30px/1.15 Caveat,"Segoe Print",cursive;color:var(--ink);text-align:center}
 #wTpl .tc{margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center}
