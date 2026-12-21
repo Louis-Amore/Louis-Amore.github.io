@@ -3116,7 +3116,7 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
  $('#pGo').disabled=!SHOP.length;$('#pMsg').textContent='';stageRender();
  const cu=$('#pCustoms');cu.hidden=!!C[3];cu.textContent=C[3]?'':`Your prints are made in our print partner’s nearest lab and posted to ${C[0]==='XX'?'you':C[1]} from abroad. Import duty or tax may be charged on delivery: the courier collects it from you, and it isn’t included in this price.`}
 $('#pList').addEventListener('change',e=>{const el=e.target,i=+el.closest('.pitem').dataset.i,k=el.dataset.k,it=SHOP[i];if(!it||!k)return;
- it[k]=(k==='frame'||k==='fit')?el.value:k==='qty'?Math.max(1,Math.min(20,parseInt(el.value)||1)):+el.value;if(k==='finish')fixPapers();if(k==='style')fixFrames();shopSave();shopRender()});
+ it[k]=(k==='frame'||k==='fit')?el.value:k==='qty'?Math.max(1,Math.min(20,parseInt(el.value)||1)):+el.value;if(k==='finish')fixPapers();if(k==='style')fixFrames();shopSave();setTimeout(shopRender,0)}); /* after the change event: re-drawing while the box still has focus makes Chrome throw */
 async function shopDownload(i,w){const it=SHOP[i],f=it&&FULL.get(it.id);if(!paid())return openLic();
  if(!f)return toast('That file isn’t open any more. Make it again in Layout or Border, then send it to the Print shop.');
  const base=f.name.replace(/\.[^.]+$/,'');
