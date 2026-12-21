@@ -3630,7 +3630,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* the steps follow what is on the page: the layout cards, or a layout already picked and waiting for its photos */
  const HOW={pick:'<li><b>Pick a layout</b> on the left, or just choose your photos and Tych lays them out.</li><li><b>Click each empty box</b> to add a photo. Drag a photo in its box to choose the part you want.</li>',
   fill:'<li><b>Click each empty box</b> on your print to add a photo, or choose them all at once.</li><li><b>Drag a photo</b> in its box to choose the part you want. You can change the layout afterwards.</li>'};
- const howDraw=k=>{if(how.dataset.k===k)return;how.dataset.k=k;how.innerHTML='<h3>How it works</h3><ol class="whow">'+HOW[k]+'<li><b>Pick a look:</b> border, spacing and colour, in one tap.</li><li><b>Send it to the Print shop.</b> We print it on fine art paper, mount or frame it, and post it to your door.</li></ol><p class="hint">Tip: you can drop photos straight onto the page.</p>'};
+ const howDraw=k=>{if(how.dataset.k===k)return;how.dataset.k=k;how.innerHTML='<h3>How it works</h3><ol class="whow">'+HOW[k]+'<li><b>Add more photos wherever you like.</b> Each photo you add can go above, below, left or right of your print, or inside a box beside another photo: just click the + where you want it.</li><li><b>Pick a look:</b> border, spacing and colour, in one tap.</li><li><b>Send it to the Print shop.</b> We print it on fine art paper, mount or frame it, and post it to your door.</li></ol><p class="hint">Tip: you can drop photos straight onto the page.</p>'};
  howDraw('pick');setInterval(()=>{const t=document.getElementById('wTpl'),f=document.getElementById('lFrameScr');howDraw((t&&!t.hidden)||(f&&!f.hidden)?'fill':'pick')},400);
  photosL.after(how);
  {const pr=[...lp.querySelectorAll(':scope>section')].find(x=>(x.querySelector(':scope>h3')||{}).textContent==='Print it');if(pr)pr.classList.add('wprint');
@@ -3751,6 +3751,11 @@ body:not(.ph) #lPanel.lnone>details.cust,body:not(.ph) #lPanel.lnone>.wprint,bod
   setTimeout(()=>{TPLSET=false},4000)}
  tv.addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(b){const i=+b.dataset.slot;pick(false,f=>tplFill(i,f));return}
   const x=e.target.closest('[data-tx]');if(!x)return;if(x.dataset.tx==='free'){tplClose();pick(false,f=>addFiles(null,'r',f))}else{tplClose();try{startScr.open()}catch(e){}}});
+ /* Remove photos (on the right, or Remove all photos under the print): one click clears them and goes back to the start page (Louis, 21 Dec 2026) */
+ ['#lClear','#lRmAll'].forEach(q=>{const b=$(q);if(b)b.addEventListener('click',()=>setTimeout(()=>{if(L.root)return;tplClose();try{startScr.open()}catch(e){}},0))});
+ /* while a picked layout waits for its photos, Add photos and Choose folder fill its empty boxes in order (they used to replace the layout) */
+ document.addEventListener('click',e=>{if(tv.hidden||!TK)return;const b=e.target.closest('#lAdd,#lDir2,#lPickBtn');if(!b)return;e.stopPropagation();e.preventDefault();
+  pick(b.id==='lDir2',f=>tplFill(Math.max(0,SLOTS.findIndex(s=>s==null)),f))},true);
  tv.addEventListener('dragover',e=>e.preventDefault());
  tv.addEventListener('drop',async e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('[data-slot]');const f=await filesFromDrop(e.dataTransfer);if(f.length)tplFill(b?+b.dataset.slot:Math.max(0,SLOTS.findIndex(s=>s==null)),f)},true);
  /* start page: a layout card opens its empty frame; a border card opens the photo picker with that look */
