@@ -3840,6 +3840,8 @@ body.ph.ph-shop #phShopPin .pimg>*{max-height:100%;max-width:100%}
 body.ph.ph-shop #phShopPin .pimg img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
 body.ph.ph-shop #phShopPin .phpinlbl{margin:0;font-size:13px;color:#5a5a5a}
 body:not(.ph) #phShopPin{display:none!important}
+/* Louis, 21 Dec 2026: no pinned preview in the Print shop; the shelf picture shows the print */
+html body #phShopPin{display:none!important}
 
 /* Louis prefers the Adjust blue everywhere (16 Dec 2026): every step and every panel uses the sky blue wash */
 body.ph,body.ph[data-phs]{--sl:#a9cbe8!important;--sw:#e4eef7!important;--sd:#2c5a80!important}
