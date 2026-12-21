@@ -3567,6 +3567,11 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  {const ss=document.createElement('style');ss.textContent=`
 #startScr .scard>svg,#startScr .scard .sx,#startScr .scard .st{display:none}
 #startScr .scard{grid-row:span 5}#startScr .scard .sb{min-height:0;align-self:end}
+/* big screens: the start page grows with the screen instead of sitting small in the middle (Louis, 21 Dec 2026) */
+#startScr>*{zoom:var(--sz,1)}
+@media (min-width:1600px) and (min-height:950px){#startScr{--sz:1.2}}
+@media (min-width:2000px) and (min-height:1100px){#startScr{--sz:1.4}}
+@media (min-width:2600px) and (min-height:1400px){#startScr{--sz:1.65}}
 .spre{--ph:92px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:420px;margin:4px 0 8px}
 .spre button{display:grid;gap:8px;justify-items:center;align-content:end;padding:14px 8px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 8px rgba(20,20,20,.06);transition:border-color .15s,box-shadow .15s,transform .15s}
 #lEmpty.wle,#bEmpty.wle{gap:14px}#lEmpty.wle>[hidden],#bEmpty.wle>[hidden]{display:none}#lEmpty.wle h2.mine,#bEmpty.wle h2.mine{margin:0;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(32px,3.4vw,44px);line-height:1.05;letter-spacing:-.01em}#lEmpty.wle h2.mine i,#bEmpty.wle h2.mine i{color:#a9cbe8}
