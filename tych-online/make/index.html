@@ -3628,8 +3628,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* with no photos yet the panel shows only Photos and How it works; everything else comes back with the first photos (Louis, 21 Dec 2026) */
  const how=document.createElement('section');how.id='wHow';
  /* the steps follow what is on the page: the layout cards, or a layout already picked and waiting for its photos */
- const HOW={pick:'<li><b>Pick a layout</b> on the left, or just choose your photos and Tych lays them out.</li><li><b>Click each empty box</b> to add a photo. Drag a photo in its box to choose the part you want.</li>',
-  fill:'<li><b>Click each empty box</b> on your print to add a photo, or choose them all at once.</li><li><b>Drag a photo</b> in its box to choose the part you want. You can change the layout afterwards.</li>'};
+ const HOW={pick:'<li><b>Pick a layout</b> on the left, or just choose your photos and Tych lays them out.</li><li><b>Click each empty box</b> to add a photo. Changed your mind? Click the photo to swap it, or press Remove.</li>',
+  fill:'<li><b>Click each empty box</b> on your print to add a photo, or choose them all at once.</li><li><b>Changed your mind?</b> Click a photo to swap it for another, or press Remove. You can change the layout afterwards too.</li>'};
  const howDraw=k=>{if(how.dataset.k===k)return;how.dataset.k=k;how.innerHTML='<h3>How it works</h3><ol class="whow">'+HOW[k]+'<li><b>Add more photos wherever you like.</b> Each photo you add can go above, below, left or right of your print, or inside a box beside another photo: just click the + where you want it.</li><li><b>Pick a look:</b> border, spacing and colour, in one tap.</li><li><b>Send it to the Print shop.</b> We print it on fine art paper, mount or frame it, and post it to your door.</li></ol><p class="hint">Tip: you can drop photos straight onto the page.</p>'};
  howDraw('pick');setInterval(()=>{const t=document.getElementById('wTpl'),f=document.getElementById('lFrameScr');howDraw((t&&!t.hidden)||(f&&!f.hidden)?'fill':'pick')},400);
  photosL.after(how);
@@ -3720,6 +3720,11 @@ body:not(.ph) #lPanel.lnone>details.cust,body:not(.ph) #lPanel.lnone>.wprint,bod
 #wTpl .tb span{position:absolute;bottom:8px;left:0;right:0;font-size:13px;color:var(--mute)}
 #wTpl .tgo{position:absolute;top:12%;left:0;right:0;font:500 24px/1 Caveat,"Segoe Print",cursive;font-style:normal;color:var(--ink)}
 #wTpl .tb.full{border:0;background:#ddd}#wTpl .tb.full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#wTpl .tb.full svg,#wTpl .tb.full span{display:none}
+#wTpl .tb .tbx{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.45));font-style:normal}
+#wTpl .tb .tbx span{position:static;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.94);color:#1d1d1c;font-size:13px;font-weight:500;cursor:pointer}
+#wTpl .tb .tbx span:hover{background:#fff}
+@media (max-width:600px){#wTpl .tb .tbx{gap:5px;padding:7px 4px}#wTpl .tb .tbx span{padding:5px 9px;font-size:12px}}
+#wTpl .tb.full .tbx span{display:inline-block}
 #wTpl .tl{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 #wTpl .tl button{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px}
 .wwhole{margin:12px 0 0}.wwhole[hidden]{display:none}
@@ -3730,15 +3735,15 @@ body:not(.ph) #lPanel.lnone>details.cust,body:not(.ph) #lPanel.lnone>.wprint,bod
  const tv=document.createElement('div');tv.id='wTpl';tv.hidden=true;stage.appendChild(tv);
  let TK=null,SLOTS=[],URLS=[];
  function tplDraw(){const t=TPL[TK],n=SLOTS.filter(Boolean).length;
-  tv.innerHTML=`<p class="tt">${n?'Lovely. Fill the rest of the boxes.':`Tap a box to select a photo or ${['','one','two','three','four'][t.k]}`}</p><p class="tc">${t.n} · ${n} of ${t.k} photos added</p>
-   <div class="tp" style="--ar:${t.ar};aspect-ratio:${t.ar};grid-template-columns:${t.cols};grid-template-rows:${t.rows}">${Array.from({length:t.k},(_,i)=>`<button type="button" class="tb${SLOTS[i]?' full':(i===SLOTS.findIndex(x=>x==null)?' next':'')}" data-slot="${i}"${t.span&&i===0?' style="grid-row:span 2"':''} aria-label="Add a photo to box ${i+1}">${SLOTS[i]?`<img src="${URLS[i]}" alt="">`:''}${!SLOTS[i]&&i===SLOTS.findIndex(x=>x==null)&&tGuide()?'<em class="tgo">Start here</em>':''}${PLUS}<span>Add a photo</span></button>`).join('')}</div>
+  tv.innerHTML=`<p class="tt">${n?'Lovely. Fill the rest of the boxes.':`Tap a box to select a photo or ${['','one','two','three','four'][t.k]}`}</p><p class="tc">${t.n} · ${n} of ${t.k} photos added${n?' · click a photo to change it':''}</p>
+   <div class="tp" style="--ar:${t.ar};aspect-ratio:${t.ar};grid-template-columns:${t.cols};grid-template-rows:${t.rows}">${Array.from({length:t.k},(_,i)=>`<button type="button" class="tb${SLOTS[i]?' full':(i===SLOTS.findIndex(x=>x==null)?' next':'')}" data-slot="${i}"${t.span&&i===0?' style="grid-row:span 2"':''} aria-label="Add a photo to box ${i+1}">${SLOTS[i]?`<img src="${URLS[i]}" alt=""><i class="tbx"><span role="button" data-tch="${i}">Change</span><span role="button" data-trm="${i}" aria-label="Remove this photo">Remove</span></i>`:''}${!SLOTS[i]&&i===SLOTS.findIndex(x=>x==null)&&tGuide()?'<em class="tgo">Start here</em>':''}${PLUS}<span>Add a photo</span></button>`).join('')}</div>
    <div class="tl"><button type="button" data-tx="other">Pick a different layout</button><button type="button" data-tx="free">Or choose photos and let Tych lay them out</button></div>`}
  const tGuide=()=>{try{return localStorage.getItem('tych.guide')!=='off'}catch(e){return true}};
  function tplOpen(k){TK=k;SLOTS=Array(TPL[k].k).fill(null);URLS.forEach(u=>u&&URL.revokeObjectURL(u));URLS=[];try{startScr.close()}catch(e){}setMode('layout');lEmpty.hidden=true;tv.hidden=false;tplDraw()}
  function tplClose(){tv.hidden=true;TK=null;if(!L.root)lEmpty.hidden=false}
  /* a layout made with Start from a frame replaces the start page's template frame */
  new MutationObserver(()=>{if(!stage.classList.contains('framing')&&!tv.hidden&&L.root&&leaves(L.root).length)tplClose()}).observe(stage,{attributes:true,attributeFilter:['class']});
- async function tplFill(i,files){files=nsort(files.filter(isImg));for(const f of files){let j=SLOTS[i]==null?i:SLOTS.findIndex(x=>x==null);if(j<0)break;SLOTS[j]=f;URLS[j]=URL.createObjectURL(f);i=j}
+ async function tplFill(i,files,swap){files=nsort(files.filter(isImg));let first=true;for(const f of files){let j=(swap&&first)||SLOTS[i]==null?i:SLOTS.findIndex(x=>x==null);first=false;if(j<0)break;if(URLS[j])URL.revokeObjectURL(URLS[j]);SLOTS[j]=f;URLS[j]=URL.createObjectURL(f);i=j}
   tplDraw();if(SLOTS.every(Boolean))await tplBuild()}
  async function tplBuild(){const t=TPL[TK],k=TK;tv.innerHTML='<p class="tc">Putting your print together…</p>';
   const ids=[];for(const f of SLOTS){try{ids.push(await loadImg(f))}catch(e){}}
@@ -3749,7 +3754,8 @@ body:not(.ph) #lPanel.lnone>details.cust,body:not(.ph) #lPanel.lnone>.wprint,bod
   else{const r1={t:'r',k:[lf[0],lf[1]],f:[1/A(lf[0]),1/A(lf[1])]},r2={t:'r',k:[lf[2],lf[3]],f:[1/A(lf[2]),1/A(lf[3])]};root={t:'c',k:[r1,r2],f:[A(r1),A(r2)]}}
   TPLSET=true;L.ratio=t.ratio;L.root=root;L.arr='w';L.arrShape=shapeOf(root);tv.hidden=true;TK=null;try{syncL()}catch(e){}update();
   setTimeout(()=>{TPLSET=false},4000)}
- tv.addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(b){const i=+b.dataset.slot;pick(false,f=>tplFill(i,f));return}
+ tv.addEventListener('click',e=>{const rm=e.target.closest('[data-trm]');if(rm){const i=+rm.dataset.trm;if(URLS[i])URL.revokeObjectURL(URLS[i]);SLOTS[i]=null;URLS[i]=null;tplDraw();return}
+  const b=e.target.closest('[data-slot]');if(b){const i=+b.dataset.slot,sw=!!SLOTS[i];pick(false,f=>tplFill(i,f,sw));return}
   const x=e.target.closest('[data-tx]');if(!x)return;if(x.dataset.tx==='free'){tplClose();pick(false,f=>addFiles(null,'r',f))}else{tplClose();try{startScr.open()}catch(e){}}});
  /* Remove photos (on the right, or Remove all photos under the print): one click clears them and goes back to the start page (Louis, 21 Dec 2026) */
  ['#lClear','#lRmAll'].forEach(q=>{const b=$(q);if(b)b.addEventListener('click',()=>setTimeout(()=>{if(L.root)return;tplClose();try{startScr.open()}catch(e){}},0))});
