@@ -3613,6 +3613,12 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  /* ----- Layout ----- */
  const lp=$('#lPanel');const photosL=[...lp.querySelectorAll(':scope>section')].find(s=>(s.querySelector(':scope>h3')||{}).textContent==='Photos');
  const sLay=sec('wLay','Pick a layout','Shown with your photos.'),sLook=sec('wLook','Pick a look','Border, spacing and colour in one tap.');
+ {const h=document.createElement('p');h.className='hint wplus';h.hidden=true;h.textContent='A layout with a + takes one more photo: tap it to add one.';sLay.appendChild(h)}
+ /* the + box in the previews: a stand-in photo while a preview is drawn, taken out straight after */
+ const PH='__tychplus';
+ function phIn(){if(IM.has(PH))return;const c=document.createElement('canvas');c.width=300;c.height=300;const x=c.getContext('2d');x.fillStyle='#ecebe7';x.fillRect(0,0,300,300);
+  x.strokeStyle='#8f8b84';x.lineWidth=14;x.lineCap='round';x.beginPath();x.moveTo(150,105);x.lineTo(150,195);x.moveTo(105,150);x.lineTo(195,150);x.stroke();IM.set(PH,{w:300,h:300,th:c})}
+ function phOut(){IM.delete(PH)}
  photosL.after(sLay);sLay.after(sLook);
  const arrRow=($('#lPanel [data-arr]')||{}).closest?$('#lPanel [data-arr]').closest('.row'):null;
  wrapCust(lp,['Ratio','Border','Caption','Watermark','Saved settings','Size'],[lp.querySelector(':scope>.wkrow'),arrRow]);
@@ -3621,29 +3627,42 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const lv=()=>leaves(L.root).map(l=>({...mk(l.img),s:l.s,ax:l.ax,ay:l.ay}));
  const lColour=()=>soft(leaves(L.root).map(l=>IM.get(l.img)).filter(Boolean).map(m=>[m.th]));
  function cands(n){const big=a=>({t:'r',k:[a[0],{t:'c',k:a.slice(1)}]});
-  if(n===2)return[['side','Side by side',a=>({t:'r',k:a})],['stack','Stacked',a=>({t:'c',k:a})]];
+  /* two photos: six choices (Louis, 21 Dec 2026). opt.fr: box sizes at a fixed ratio (opt.ratio); opt.need: the layout takes more photos,
+     shown with a + box, and tapping it asks for the extra photo first */
+  if(n===2)return[['side','Side by side',a=>({t:'r',k:a})],['stack','Stacked',a=>({t:'c',k:a})],
+   ['bigsm','Big and small',a=>({t:'r',k:a}),{ratio:'3:2',fr:[2,1]}],['bigtop','Big on top',a=>({t:'c',k:a}),{ratio:'4:5',fr:[1.7,1]}],
+   ['big3','One big, two small',a=>({t:'r',k:[a[0],{t:'c',k:[a[1],a[2]]}]}),{need:3,to:'big'}],['across3','Three across',a=>({t:'r',k:a}),{need:3,to:'across'}]];
   if(n===3)return[['across','Three across',a=>({t:'r',k:a})],['big','One big, two small',big],['top','Big on top',a=>({t:'c',k:[a[0],{t:'r',k:a.slice(1)}]})],['stack','Stacked',a=>({t:'c',k:a})]];
   if(n>=4)return[['grid','A grid',a=>gridTree(a)],['mix','Mixed sizes',a=>mixTree(a)],['big',n===4?'One big, three small':'One big, the rest small',big],['across','In a row',a=>({t:'r',k:a})]];
   return[]}
  const defArr=n=>n===2?'side':n===3?'big':'grid';
  function setLook(k,quiet){const o=WL[k],W=lW();if(!quiet)snap(true);[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.link=o[1].every(x=>x===o[1][0]);L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();L.wlook=k;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()}
- function setArr(k,quiet){const c=cands(leaves(L.root).length).find(x=>x[0]===k);if(!c)return;if(!quiet)snap(true);L.root=norm(c[2](lv()));L.arr=k==='grid'?'g':k==='mix'?'m':k==='across'||k==='side'?'r':k==='stack'?'c':'w';L.arrShape=shapeOf(L.root);update()}
+ function setArr(k,quiet){const n0=leaves(L.root).length,c=cands(n0).find(x=>x[0]===k);if(!c)return;const o=c[3]||{};
+  if(o.need&&n0<o.need){pick(false,async f=>{f=f.slice(0,o.need-n0);if(!f.length)return;try{await addFiles(null,'r',f)}catch(e){}
+    setTimeout(()=>{if(leaves(L.root).length>=o.need)setArr(o.to)},250)});return}
+  if(!quiet)snap(true);L.root=norm(c[2](lv()));L.warr=k;
+  if(o.fr){L.ratio=o.ratio;try{syncL()}catch(e){}const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}L.arr=k==='grid'?'g':k==='mix'?'m':k==='across'||k==='side'?'r':k==='stack'?'c':'w';L.arrShape=shapeOf(L.root);update()}
  /* on phones the little previews use plain colour blocks instead of the photos, so the shape reads at a glance (Louis, 16 Dec 2026) */
  const BLK=['#a9cbe8','#1c2a45','#5f8fba','#e8f1f9','#d9c7a3','#6b7a96','#c9dcef','#2c5a80'],blkCv={};
  const blk=c=>{if(!blkCv[c]){const k=document.createElement('canvas');k.width=k.height=8;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,8,8);blkCv[c]=k}return blkCv[c]};
  const phoneBlocks=()=>!!(window.tychPhone&&tychPhone());
- const shot=w=>{if(!G)return '';let get=id=>(IM.get(id)||{}).th;if(phoneBlocks()){const ids=[...new Set(leaves(L.root).map(l=>l.img))];get=id=>blk(BLK[Math.max(0,ids.indexOf(id))%BLK.length])}
+ const shot=w=>{if(!G)return '';let get=id=>(IM.get(id)||{}).th;if(phoneBlocks()){const ids=[...new Set(leaves(L.root).map(l=>l.img))];get=id=>id===PH?(IM.get(PH)||{}).th:blk(BLK[Math.max(0,ids.indexOf(id))%BLK.length])}
   const cv=renderAt(Math.min(1,w/Math.max(G.W,G.H)),get);return cv.toDataURL('image/jpeg',.82)};
  let key='',busy=false;
  function paintRows(){if(busy)return;const n=L.root?leaves(L.root).length:0;sLay.hidden=n<2;sLook.hidden=n<1;if(!n)return;
-  const k=JSON.stringify([shapeOf(L.root),leaves(L.root).map(l=>l.img),L.bt,L.br,L.bb,L.bl,L.gap,L.color,L.ratio,phoneBlocks()]);if(k===key)return;key=k;busy=true;
-  const keep={root:L.root,bt:L.bt,br:L.br,bb:L.bb,bl:L.bl,gap:L.gap,color:L.color,link:L.link};
+  const k=JSON.stringify([shapeOf(L.root),leaves(L.root).map(l=>l.img),L.bt,L.br,L.bb,L.bl,L.gap,L.color,L.ratio,phoneBlocks(),L.warr||'',L.root&&L.root.f]);if(k===key)return;key=k;busy=true;
+  const keep={root:L.root,bt:L.bt,br:L.br,bb:L.bb,bl:L.bl,gap:L.gap,color:L.color,link:L.link,ratio:L.ratio};
   try{const cur=shapeOf(L.root),a=lv();
-   const seen=new Set();sLay.querySelector('.wgrid').innerHTML=cands(n).map(([id,name,f])=>{L.root=norm(f(a));const sh=shapeOf(L.root);if(seen.has(sh)){L.root=keep.root;return ''}seen.add(sh);G=geom();const u=shot(220);L.root=keep.root;return card(id,name,u?`<img src="${u}" alt="">`:'',sh===cur)}).join('');
+   const seen=new Set(),hasW=cands(n).some(c=>c[0]===L.warr&&!(c[3]&&c[3].need));let plus=false;sLay.querySelector('.wgrid').innerHTML=cands(n).map(([id,name,f,o])=>{o=o||{};const a2=o.need&&n<o.need?(phIn(),a.concat(Array.from({length:o.need-n},()=>mk(PH)))):a;
+    L.root=norm(f(a2));const sh=shapeOf(L.root),sk=sh+(o.fr||o.need?id:'');if(seen.has(sk)){L.root=keep.root;return ''}seen.add(sk);
+    if(o.fr){L.ratio=o.ratio;const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}
+    G=geom();const u=shot(220);L.root=keep.root;L.ratio=keep.ratio;if(a2!==a)plus=true;
+    const on=!(o.need&&n<o.need)&&sh===cur&&(hasW?L.warr===id:!o.fr);return card(id,name,u?`<img src="${u}" alt="">`:'',on)}).join('');phOut();
+   const ph=sLay.querySelector('.wplus');if(ph)ph.hidden=!plus;
    G=geom();const W=lW();
    sLook.querySelector('.wgrid').innerHTML=Object.entries(WL).map(([id,o])=>{[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();G=geom();const u=shot(220);const on=L.wlook===id&&keep.color===L.color&&keep.bt===L.bt&&keep.bb===L.bb&&keep.gap===L.gap;
     Object.assign(L,{bt:keep.bt,br:keep.br,bb:keep.bb,bl:keep.bl,gap:keep.gap,color:keep.color});return card(id,o[0],u?`<img src="${u}" alt="">`:'',on)}).join('')}
-  finally{Object.assign(L,keep);G=geom();busy=false}}
+  finally{phOut();Object.assign(L,keep);G=geom();busy=false}}
  sLay.onclick=e=>{const b=e.target.closest('.wcard');if(b)setArr(b.dataset.w)};
  sLook.onclick=e=>{const b=e.target.closest('.wcard');if(b)setLook(b.dataset.w)};
  let lastN=L.root?leaves(L.root).length:0,tq=0;
@@ -3661,6 +3680,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  {const ts=document.createElement('style');ts.textContent=`
 #wTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:safe center;overflow:auto;gap:16px;padding:24px;background:var(--easel)}
 #wTpl[hidden]{display:none}
+/* Start from a frame opens its own empty frame: the start page's template frame steps aside meanwhile (they showed on top of each other) */
+#lStage.framing #wTpl{display:none!important}
 @media (max-width:600px){#wTpl div.tp{--tw:min(88vw,calc(44vh * var(--ar)))}#wTpl .tt{font-size:26px!important}}
 #wTpl .tt{margin:0;font:500 30px/1.15 Caveat,"Segoe Print",cursive;color:var(--ink);text-align:center}
 #wTpl .tc{margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center}
@@ -3690,6 +3711,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const tGuide=()=>{try{return localStorage.getItem('tych.guide')!=='off'}catch(e){return true}};
  function tplOpen(k){TK=k;SLOTS=Array(TPL[k].k).fill(null);URLS.forEach(u=>u&&URL.revokeObjectURL(u));URLS=[];try{startScr.close()}catch(e){}setMode('layout');lEmpty.hidden=true;tv.hidden=false;tplDraw()}
  function tplClose(){tv.hidden=true;TK=null;if(!L.root)lEmpty.hidden=false}
+ /* a layout made with Start from a frame replaces the start page's template frame */
+ new MutationObserver(()=>{if(!stage.classList.contains('framing')&&!tv.hidden&&L.root&&leaves(L.root).length)tplClose()}).observe(stage,{attributes:true,attributeFilter:['class']});
  async function tplFill(i,files){files=nsort(files.filter(isImg));for(const f of files){let j=SLOTS[i]==null?i:SLOTS.findIndex(x=>x==null);if(j<0)break;SLOTS[j]=f;URLS[j]=URL.createObjectURL(f);i=j}
   tplDraw();if(SLOTS.every(Boolean))await tplBuild()}
  async function tplBuild(){const t=TPL[TK],k=TK;tv.innerHTML='<p class="tc">Putting your print together…</p>';
