@@ -2532,7 +2532,7 @@ if(SIMPLE_PANEL){(function(){
   const WORD=['','one','two','three','four'];
   const frIcon=k=>{const[,ra,r]=FR[k],fw=ra>1?42:24,fh=ra>1?28:30,ox=(44-fw)/2,oy=(32-fh)/2;
    return `<svg class="ti fri" width="44" height="32" viewBox="0 0 44 32" aria-hidden="true">${r.map(([x,y,w,h])=>`<rect x="${(ox+x*fw+.8).toFixed(1)}" y="${(oy+y*fh+.8).toFixed(1)}" width="${(w*fw-1.6).toFixed(1)}" height="${(h*fh-1.6).toFixed(1)}" rx=".6"/>`).join('')}</svg>`};
-  const fs=document.createElement('section');fs.className='esec';setInterval(()=>{const w=document.getElementById('wLay'),on=!!(w&&w.offsetParent);if((fs.style.display==='none')!==on)fs.style.display=on?'none':''},300);
+  const fs=document.createElement('section');fs.className='esec';fs.hidden=true;fs.style.display='none';
   fs.innerHTML='<h3>Start from a frame</h3><div class="tiles t2" id="lFrames">'+Object.keys(FR).map(k=>`<button type="button" class="tile" data-frame="${k}">${frIcon(k)}${FR[k][0]}</button>`).join('')+'</div><p class="hint" style="margin:8px 0 0">Or just add photos and Tych lays them out for you.</p>';
   es.before(fs);
   const stg=$('#lStage'),scr=document.createElement('div');scr.id='lFrameScr';scr.hidden=true;stg.appendChild(scr);
@@ -3625,6 +3625,12 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   x.strokeStyle='#8f8b84';x.lineWidth=14;x.lineCap='round';x.beginPath();x.moveTo(150,105);x.lineTo(150,195);x.moveTo(105,150);x.lineTo(195,150);x.stroke();IM.set(PH,{w:300,h:300,th:c})}
  function phOut(){IM.delete(PH)}
  photosL.after(sLay);sLay.after(sLook);
+ /* with no photos yet the panel shows only Photos and How it works; everything else comes back with the first photos (Louis, 21 Dec 2026) */
+ const how=document.createElement('section');how.id='wHow';
+ how.innerHTML='<h3>How it works</h3><ol class="whow"><li><b>Pick a layout</b> on the left, or just choose your photos and Tych lays them out.</li><li><b>Click each empty box</b> to add a photo. Drag a photo in its box to choose the part you want.</li><li><b>Pick a look:</b> border, spacing and colour, in one tap.</li><li><b>Send it to the Print shop.</b> We print it on fine art paper, mount or frame it, and post it to your door.</li></ol><p class="hint">Tip: you can drop photos straight onto the page.</p>';
+ photosL.after(how);
+ {const pr=[...lp.querySelectorAll(':scope>section')].find(x=>(x.querySelector(':scope>h3')||{}).textContent==='Print it');if(pr)pr.classList.add('wprint');
+  const rm=[...photosL.querySelectorAll('button,a')].find(x=>/Remove photos/.test(x.textContent));if(rm)rm.classList.add('wrmall')}
  const arrRow=($('#lPanel [data-arr]')||{}).closest?$('#lPanel [data-arr]').closest('.row'):null;
  wrapCust(lp,['Ratio','Border','Caption','Watermark','Saved settings','Size'],[lp.querySelector(':scope>.wkrow'),arrRow]);
  const lW=()=>L.print?lPaper()[0]:L.width;
@@ -3656,7 +3662,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const shot=w=>{if(!G)return '';let get=id=>(IM.get(id)||{}).th;if(phoneBlocks()){const ids=[...new Set(leaves(L.root).map(l=>l.img))];get=id=>id===PH?(IM.get(PH)||{}).th:blk(BLK[Math.max(0,ids.indexOf(id))%BLK.length])}
   const cv=renderAt(Math.min(1,w/Math.max(G.W,G.H)),get);return cv.toDataURL('image/jpeg',.82)};
  let key='',busy=false;
- function paintRows(){if(busy)return;const n=L.root?leaves(L.root).length:0;sLay.hidden=n<2;sLook.hidden=n<1;if(!n)return;
+ function paintRows(){if(busy)return;const n=L.root?leaves(L.root).length:0;lp.classList.toggle('lnone',!n);sLay.hidden=n<2;sLook.hidden=n<1;if(!n)return;
   const k=JSON.stringify([shapeOf(L.root),leaves(L.root).map(l=>l.img),L.bt,L.br,L.bb,L.bl,L.gap,L.color,L.ratio,phoneBlocks(),L.warr||'',L.root&&L.root.f]);if(k===key)return;key=k;busy=true;
   const keep={root:L.root,bt:L.bt,br:L.br,bb:L.bb,bl:L.bl,gap:L.gap,color:L.color,link:L.link,ratio:L.ratio};
   try{const cur=shapeOf(L.root),a=lv();
@@ -3687,6 +3693,14 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  {const ts=document.createElement('style');ts.textContent=`
 #wTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:safe center;overflow:auto;gap:16px;padding:24px;background:var(--easel)}
 #wTpl[hidden]{display:none}
+/* the Layout panel before any photos: Photos and How it works only */
+#wHow{display:none}
+body:not(.ph) #lPanel.lnone #wHow{display:block}
+body:not(.ph) #lPanel.lnone>details.cust,body:not(.ph) #lPanel.lnone>.wprint,body:not(.ph) #lPanel.lnone .wrmall{display:none!important}
+#wHow ol.whow{list-style:none;counter-reset:w;margin:6px 0 14px;padding:0;display:grid;gap:14px}
+#wHow ol.whow li{counter-increment:w;position:relative;padding-left:40px;font-size:15px;line-height:1.45;color:var(--ink)}
+#wHow ol.whow li::before{content:counter(w);position:absolute;left:0;top:-1px;width:27px;height:27px;border-radius:50%;background:#a9cbe8;color:#1d1d1c;display:grid;place-items:center;font-weight:600;font-size:14px}
+#wHow ol.whow b{font-weight:600}
 /* Start from a frame opens its own empty frame: the start page's template frame steps aside meanwhile (they showed on top of each other) */
 #lStage.framing #wTpl{display:none!important}
 @media (max-width:600px){#wTpl div.tp{--tw:min(88vw,calc(44vh * var(--ar)))}#wTpl .tt{font-size:26px!important}}
