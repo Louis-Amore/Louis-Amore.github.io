@@ -3926,6 +3926,9 @@ html body.ph main>.mode>.stage{background:transparent!important}
 html body.ph #lCv,html body.ph #bCv{box-shadow:0 30px 50px -20px rgba(0,0,0,.65)!important}
 .phwall{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:italic 400 14px/1 "Instrument Serif",Georgia,serif;color:rgba(255,255,255,.7);pointer-events:none}
 body.ph-photos .phwall,body.ph-empty .phwall{display:none}
+/* Louis, 21 Dec 2026: a clear Start again button under Add photos instead of the small Clear link */
+html body.ph .phstart{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin:10px 0 0;border:1.5px solid #1c2a45;border-radius:0;background:#fff;color:#1c2a45;font:500 16px/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer}
+html body.ph.ph-photos #phCancel{display:none!important}
 html body.ph #bView .nav button{background:rgba(255,255,255,.12)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
 html body.ph #bCount{color:#fff!important}
 /* the drawer */
@@ -4019,6 +4022,8 @@ function tag(){
  const lp=$1('#mL .panel');if(lp){
   set($1('#lSel'),'adjust');/* a selected photo's size and position are adjustments: they live on Adjust */const ls=$1('#lAdd')&&$1('#lAdd').closest('section');set(ls,'photos');
   if(ls&&!ls.querySelector('.phhint')){const h=document.createElement('p');h.className='hint phhint phonly';h.textContent='To swap two photos, hold one until it lifts, then drag it onto the other. A quick drag moves a photo inside its box.';ls.appendChild(h)}
+  {const a=$1('#bPick2');if(a&&!$1('#phStartB')){const b=document.createElement('button');b.type='button';b.id='phStartB';b.className='phstart phonly';b.textContent='Start again';b.onclick=()=>$1('#phCancel').click();(a.closest('.row')||a).after(b)}}
+  {const a=$1('#lAdd');if(a&&!$1('#phStartL')){const b=document.createElement('button');b.type='button';b.id='phStartL';b.className='phstart phonly';b.textContent='Start again';b.onclick=()=>$1('#phCancel').click();(a.closest('.row')||a).after(b)}}
   set($1('#wLay'),'layout');set($1('#wLook'),'look');
   const cu=lp.querySelector('details.cust');if(cu){cu.open=true;set(cu,'*');
    [...cu.children].forEach(c=>{if(c.tagName==='SUMMARY')return;const t=(c.querySelector('h3')||{}).textContent||'';
@@ -4120,8 +4125,8 @@ $1('#phToSteps').onclick=()=>{const p=pg();stepsOn[p]=true;st.step[p]=Math.max(0
 pr.onclick=()=>{const p=pg();if(p!=='layout'&&p!=='border')return;st.tool[p]='print';render();
  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id==='phGo'));scrollTopPanel()};
 $1('#phCancel').onclick=()=>{const p=pg(),lay=p==='layout';
- tychSheet({title:lay?'Clear this layout?':'Clear these photos?',text:(lay?'Your photos and choices for this layout will be cleared.':'Your photos will be taken off this page.')+' Prints already in your Print shop stay there.',
-  yes:'Keep going',no:lay?'Clear layout':'Clear photos',red:true,onNo:()=>{
+ tychSheet({title:'Start again?',text:(lay?'Your photos and choices for this layout will be cleared.':'Your photos will be taken off this page.')+' Prints already in your Print shop stay there.',
+  yes:'Keep going',no:'Start again',red:true,onNo:()=>{
    try{if(lay)$1('#lClear').click();else{const c=$1('#bClear');if(c)c.click()}}catch(e){}
    st.step[p]=0;st.far[p]=0;st.tool[p]='photos';try{startScr.open()}catch(e){}render()}})};
 /* the panel never drifts under a thumb: no sideways movement, and no rubber-band pull when there's nothing more to scroll */
