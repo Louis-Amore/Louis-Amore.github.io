@@ -3665,6 +3665,9 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const defArr=n=>n===2?'side':n===3?'big':'grid';
  function setLook(k,quiet){const o=WL[k],W=lW();if(!quiet)snap(true);[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.link=o[1].every(x=>x===o[1][0]);L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();L.wlook=k;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()}
  function setArr(k,quiet){const n0=leaves(L.root).length,c=cands(n0).find(x=>x[0]===k);if(!c)return;const o=c[3]||{};
+  const fr=$('#lStage')&&$('#lStage').classList.contains('framing');
+  if(fr&&!(o.need&&n0<o.need)){const x=$('#lFrameScr [data-x]');window.__wKeep=1;if(x)x.click();window.__wKeep=0;window.__wFr=''}
+  if(o.need&&n0<o.need)window.__wFr=k;
   /* a layout that takes more photos opens as a frame on the print: their photos in place, the empty box waiting to be clicked (Louis, 21 Dec 2026) */
   if(o.need&&n0<o.need){const t=o.frame&&document.querySelector(`#lFrames [data-frame="${o.frame}"]`);if(t){t.click();return}
    pick(false,async f=>{f=f.slice(0,o.need-n0);if(!f.length)return;try{await addFiles(null,'r',f)}catch(e){}
@@ -3679,14 +3682,14 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   const cv=renderAt(Math.min(1,w/Math.max(G.W,G.H)),get);return cv.toDataURL('image/jpeg',.82)};
  let key='',busy=false;
  function paintRows(){if(busy)return;const n=L.root?leaves(L.root).length:0;lp.classList.toggle('lnone',!n);sLay.hidden=n<2;sLook.hidden=n<1;if(!n)return;
-  const k=JSON.stringify([shapeOf(L.root),leaves(L.root).map(l=>l.img),L.bt,L.br,L.bb,L.bl,L.gap,L.color,L.ratio,phoneBlocks(),L.warr||'',L.root&&L.root.f]);if(k===key)return;key=k;busy=true;
+  const frm=!!($('#lStage')&&$('#lStage').classList.contains('framing')),k=JSON.stringify([shapeOf(L.root),leaves(L.root).map(l=>l.img),L.bt,L.br,L.bb,L.bl,L.gap,L.color,L.ratio,phoneBlocks(),L.warr||'',L.root&&L.root.f,frm,frm?window.__wFr:'']);if(k===key)return;key=k;busy=true;
   const keep={root:L.root,bt:L.bt,br:L.br,bb:L.bb,bl:L.bl,gap:L.gap,color:L.color,link:L.link,ratio:L.ratio};
   try{const cur=shapeOf(L.root),a=lv();
    const seen=new Set(),hasW=cands(n).some(c=>c[0]===L.warr&&!(c[3]&&c[3].need));let plus=false;sLay.querySelector('.wgrid').innerHTML=cands(n).map(([id,name,f,o])=>{o=o||{};const a2=o.need&&n<o.need?(phIn(),a.concat(Array.from({length:o.need-n},()=>mk(PH)))):a;
     L.root=norm(f(a2));const sh=shapeOf(L.root),sk=sh+(o.fr||o.need?id:'');if(seen.has(sk)){L.root=keep.root;return ''}seen.add(sk);
     if(o.fr){L.ratio=o.ratio;const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}
     G=geom();const u=shot(220);L.root=keep.root;L.ratio=keep.ratio;if(a2!==a)plus=true;
-    const on=!(o.need&&n<o.need)&&sh===cur&&(hasW?L.warr===id:!o.fr);return card(id,name,u?`<img src="${u}" alt="">`:'',on)}).join('');phOut();
+    const on=frm?window.__wFr===id:!(o.need&&n<o.need)&&sh===cur&&(hasW?L.warr===id:!o.fr);return card(id,name,u?`<img src="${u}" alt="">`:'',on)}).join('');phOut();
    const ph=sLay.querySelector('.wplus');if(ph)ph.hidden=!plus;
    G=geom();const W=lW();
    sLook.querySelector('.wgrid').innerHTML=Object.entries(WL).map(([id,o])=>{[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();G=geom();const u=shot(220);const on=L.wlook===id&&keep.color===L.color&&keep.bt===L.bt&&keep.bb===L.bb&&keep.gap===L.gap;
@@ -3721,6 +3724,12 @@ body:not(.ph) #lPanel.lnone>details.cust,body:not(.ph) #lPanel.lnone>.wprint,bod
 #lStage.framing #wTpl{display:none!important}
 /* Rearrange all (Mix / Row / Column / Grid) is off online: Pick a layout does the same with pictures (Louis, 21 Dec 2026) */
 #lPanel .row:has([data-arr]){display:none!important}
+/* Remove photos lives only under the print (Louis, 21 Dec 2026): the panel's own Remove photos is gone, and the stage keeps room at the bottom so a big print can't push it off the screen */
+#lClear,#bClear{display:none!important}
+body:not(.ph) #lStage{padding-bottom:46px!important;box-sizing:border-box}
+/* a frame waiting for a photo: no "Choose one more"; its Cancel becomes Remove photos */
+#lFrameScr [data-all]{display:none!important}
+#lFrameScr .frs{display:none!important}
 body.ph #wLook .wfine{display:none!important}
 #wLook .wfine{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 #wLook .wfine .wfh{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
@@ -3775,7 +3784,7 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
  function tplOpen(k){TK=k;SLOTS=Array(TPL[k].k).fill(null);URLS.forEach(u=>u&&URL.revokeObjectURL(u));URLS=[];try{startScr.close()}catch(e){}setMode('layout');lEmpty.hidden=true;tv.hidden=false;tplDraw()}
  function tplClose(){tv.hidden=true;TK=null;if(!L.root)lEmpty.hidden=false}
  /* a layout made with Start from a frame replaces the start page's template frame */
- new MutationObserver(()=>{if(!stage.classList.contains('framing')&&!tv.hidden&&L.root&&leaves(L.root).length)tplClose()}).observe(stage,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(!stage.classList.contains('framing')){window.__wFr='';if(!tv.hidden&&L.root&&leaves(L.root).length)tplClose()}try{paintRows()}catch(e){}}).observe(stage,{attributes:true,attributeFilter:['class']});
  async function tplFill(i,files,swap){files=nsort(files.filter(isImg));let first=true;for(const f of files){let j=(swap&&first)||SLOTS[i]==null?i:SLOTS.findIndex(x=>x==null);first=false;if(j<0)break;if(URLS[j])URL.revokeObjectURL(URLS[j]);SLOTS[j]=f;URLS[j]=URL.createObjectURL(f);i=j}
   tplDraw();if(SLOTS.every(Boolean))await tplBuild()}
  async function tplBuild(){const t=TPL[TK],k=TK;tv.innerHTML='<p class="tc">Putting your print together…</p>';
@@ -3791,6 +3800,8 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
   const b=e.target.closest('[data-slot]');if(b){const i=+b.dataset.slot,sw=!!SLOTS[i];pick(false,f=>tplFill(i,f,sw));return}
   const x=e.target.closest('[data-tx]');if(!x)return;if(x.dataset.tx==='free'){tplClose();pick(false,f=>addFiles(null,'r',f))}else{tplClose();try{startScr.open()}catch(e){}}});
  /* Remove photos (on the right, or Remove all photos under the print): one click clears them and goes back to the start page (Louis, 21 Dec 2026) */
+{const fs=$('#lFrameScr');if(fs){const fix=()=>{const x=fs.querySelector('[data-x]');if(x&&!x.dataset.rm){x.dataset.rm=1;x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-3px"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>Remove photos';x.title='Takes every photo off and starts again. Undo brings them back.'}};
+  new MutationObserver(fix).observe(fs,{childList:true,subtree:true});fs.addEventListener('click',e=>{if(e.target.closest('[data-x]')&&!window.__wKeep)setTimeout(()=>{const r=$('#lRmAll');if(r)r.click()},0)})}}
  ['#lClear','#lRmAll'].forEach(q=>{const b=$(q);if(b)b.addEventListener('click',()=>setTimeout(()=>{if(L.root)return;tplClose();try{startScr.open()}catch(e){}},0))});
  /* while a picked layout waits for its photos, Add photos and Choose folder fill its empty boxes in order (they used to replace the layout) */
  document.addEventListener('click',e=>{if(tv.hidden||!TK)return;const b=e.target.closest('#lAdd,#lDir2,#lPickBtn');if(!b)return;e.stopPropagation();e.preventDefault();
