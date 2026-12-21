@@ -1270,7 +1270,9 @@ function setDpi(u,dpi,png){dpi=Math.round(dpi);
 /* downloads: Claude artifact capability when hosted there, normal download elsewhere */
 let DL;
 (async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();
-async function saveFile(name,blob){
+/* Order a print borrows the next save: the finished file is handed to it instead of being written to disk */
+let saveHook=null;
+async function saveFile(name,blob){if(saveHook){const h=saveHook;saveHook=null;h(name,blob);return true}
  if(DL){try{await DL.save({filename:name,data:blob});return true}
   catch(e){const c=e&&e.code;
    if(c==='rejected_extension'&&!/\.zip$/i.test(name)){const data=new Uint8Array(await blob.arrayBuffer());return saveFile(name.replace(/\.[^.]+$/,'')+'.zip',makeZip([{name,data}]))}
@@ -2756,19 +2758,37 @@ function pageTip(m){if(APP_GUIDE)return;const t=TIPS[m];if(!t||tourBox||!seenGet
    b.setAttribute('aria-label',`${n} photo${n===1?'':'s'}`)})};
  setInterval(tick,600);tick()}
 
-/* ---------- Order a print: save a full-size JPEG, then open the Tych Online Print shop at its "Print a finished image" step ----------
-   Buttons #lOrder (Layout) and #bOrder (Border). The shop needs at least 150 pixels per inch: 1,754 px on the long edge for A4. */
-{/* app Order a print: left out online */}
-if(0){const SHOP='';
+/* ---------- Order a print: send the finished picture to the Tych Online Print shop ----------
+   Buttons #lOrder (Layout) and #bOrder (Border). The shop needs at least 150 pixels per inch: 1,754 px on the long edge for A4.
+   In a browser: the shop opens at #print-file, and the full-size JPEG is handed straight to it with postMessage
+   (it answers 'tych-shop-ready', gets {type:'tych-print-file',name,blob,width,height}, answers 'tych-print-got').
+   If the shop doesn't answer in time, or in the desktop app (which opens the computer's own browser and can't talk to it),
+   the JPEG is saved instead and the person drops it into the shop. */
+/* app Order a print: left out online */if(0){const SHOP_ORIGIN='https://louis-amore.github.io',SHOP=SHOP_ORIGIN+'/tych-online/make/#print-file';
  const SZ=[['A4',1754],['30 × 40 cm',2362],['A3',2480],['40 × 50 cm',2953],['A2',3508],['50 × 70 cm',4134],['A1',4967],['70 × 100 cm',5906],['A0',7022]];
- const openShop=()=>{const a=document.createElement('a');a.href=SHOP;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
- const order=async(kind)=>{const o=kind==='layout'?L:B,dims=kind==='layout'?(G&&!G.bad?[G.W,G.H]:null):bLastWH;if(!dims)return;
-  const long=Math.max(...dims),fit=SZ.filter(x=>x[1]<=long),big=fit.length?fit[fit.length-1][0]:null;
-  const was={fmt:o.fmt,out:o.out,q:o.q};o.fmt='jpg';o.q=100;if(o.out==='web')o.out='full';
+ const desktop=!!window.__TAURI__;
+ const openLink=()=>{const a=document.createElement('a');a.href=SHOP;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+ const render=async(kind)=>{const o=kind==='layout'?L:B,was={fmt:o.fmt,out:o.out,q:o.q};o.fmt='jpg';o.q=100;if(o.out==='web')o.out='full';
+  let got=null;saveHook=(name,blob)=>{got={name,blob}};
   try{if(kind==='layout'){syncL();await $('#lExport').onclick()}else{syncB();await exportB(false)}}
-  finally{o.fmt=was.fmt;o.out=was.out;o.q=was.q;try{kind==='layout'?syncL():syncB()}catch(e){}}
-  openShop();
-  toast(big?`Saved. In the Print shop, drop in the image you just saved. It prints sharply up to ${big}.`:`Saved, but at ${long.toLocaleString()} px it will look soft even at A4. Make it bigger under Size for a sharper print.`)};
+  finally{saveHook=null;o.fmt=was.fmt;o.out=was.out;o.q=was.q;try{kind==='layout'?syncL():syncB()}catch(e){}}
+  return got};
+ const order=async(kind)=>{const dims=kind==='layout'?(G&&!G.bad?[G.W,G.H]:null):bLastWH;if(!dims)return;
+  const long=Math.max(...dims),fit=SZ.filter(x=>x[1]<=long),big=fit.length?fit[fit.length-1][0]:null;
+  const sharp=big?` It prints sharply up to ${big}.`:` At ${long.toLocaleString()} px it will look soft even at A4: make it bigger under Size for a sharper print.`;
+  /* the shop's tab is opened right away, while it still counts as the click, so the browser doesn't block it */
+  let w=null;if(!desktop){try{w=window.open(SHOP,'_blank')}catch(e){w=null}}else openLink();
+  const f=await render(kind);if(!f)return;
+  const saveCopy=async msg=>{await saveFile(f.name,f.blob);toast(msg+sharp,'Open Print shop',openLink)};
+  if(!w){await saveCopy('Saved. In the Print shop, drop in the image you just saved.');return}
+  toast('Sending your picture to the Print shop…');
+  let done=false;const msg={type:'tych-print-file',name:f.name,blob:f.blob,width:dims[0],height:dims[1]};
+  const send=()=>{try{w.postMessage(msg,SHOP_ORIGIN)}catch(e){}};
+  const onMsg=e=>{if(e.source!==w||e.origin!==SHOP_ORIGIN||!e.data)return;if(e.data.type==='tych-shop-ready')send();
+   if(e.data.type==='tych-print-got'&&!done){done=true;removeEventListener('message',onMsg);toast('Your picture is in the Print shop.'+sharp)}};
+  addEventListener('message',onMsg);
+  for(let t=0;t<30&&!done;t++){send();await new Promise(r=>setTimeout(r,500))}
+  if(!done){removeEventListener('message',onMsg);await saveCopy('The Print shop didn’t pick it up, so it’s saved instead. Drop the image you just saved into the Print shop.')}};
  $('#lOrder').onclick=()=>order('layout');$('#bOrder').onclick=()=>order('border');
  setInterval(()=>{$('#lOrder').disabled=!(L.root&&G&&!G.bad);$('#bOrder').disabled=!BF.length},700)}
 
@@ -3219,10 +3239,10 @@ async function addFinished(file){const msg=$('#pFileMsg'),say=(t,w)=>{if(msg){ms
  say('Opening your image…');let bm;try{bm=await createImageBitmap(file)}catch(e){say('That picture couldn’t be opened. Please try saving it again as a JPEG.',1);return}
  const k=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bm.width*k));cv.height=Math.max(1,Math.round(bm.height*k));
  const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,cv.width,cv.height);const bg=edgeOf(bm),W=bm.width,H=bm.height;bm.close&&bm.close();
- const name=(file.name||'Your image').replace(/\.[a-z0-9]+$/i,'').slice(0,80)||'Your image',id=shopAdd('Finished image',name,cv,file,null);cv.width=cv.height=0;if(!id)return;
+ const name=(file.name||'Your image').replace(/\.[a-z0-9]+$/i,'').slice(0,80)||'Your image',id=shopAdd('Finished image',name,cv,file,null);cv.width=cv.height=0;if(!id)return false;
  const it=SHOP.find(v=>v.id===id);if(it){it.bg=bg;it.px=[W,H];shopSave()}
  say(Math.max(W,H)<1754?`Added. It is quite small (${W} × ${H} pixels), so it may look soft even at A4.`:`Added: ${W} × ${H} pixels. Choose the size and finish above.`,Math.max(W,H)<1754);
- const z=$('#pFile');z&&z.classList.remove('hl');try{shopRender()}catch(e){}setTimeout(()=>{const a=document.querySelector(`.pitem[data-i="${SHOP.findIndex(v=>v.id===id)}"]`);a&&a.scrollIntoView({behavior:'smooth',block:'start'})},80)}
+ const z=$('#pFile');z&&z.classList.remove('hl');try{shopRender()}catch(e){}setTimeout(()=>{const a=document.querySelector(`.pitem[data-i="${SHOP.findIndex(v=>v.id===id)}"]`);a&&a.scrollIntoView({behavior:'smooth',block:'start'})},80);return true}
 /* the print file's pixel size, so the Print shop only offers sizes the photos are sharp enough for */
 async function measure(id,full){try{const b=await createImageBitmap(full.blob||full),it=SHOP.find(x=>x.id===id);if(it){it.px=[b.width,b.height];shopSave();if(document.body.dataset.mode==='shop'||$('#pList'))shopRender()}b.close&&b.close()}catch(e){}}
 /* MIN_PPI: below this many pixels per inch of picture a print starts to look soft. Bigger sizes are simply not offered (A4 always is). */
@@ -3373,6 +3393,13 @@ const TK_ANIM=`<div class="tklogo hinge" aria-hidden="true"><svg viewBox="0 0 28
 (()=>{const z=$('#pFile'),inp=$('#pFileIn');if(!z||!inp)return;$('#pFileBtn').addEventListener('click',()=>inp.click());inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];inp.value='';addFinished(f)});
  const st=$('#mP');['dragenter','dragover'].forEach(t=>st.addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();z.classList.add('over')}}));
  st.addEventListener('dragleave',e=>{if(!st.contains(e.relatedTarget))z.classList.remove('over')});st.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();z.classList.remove('over');addFinished(e.dataTransfer.files[0])});
+ /* The Tych app opens this page with window.open and sends the picture: {type:'tych-print-file',name,blob,width,height}. Any origin (a file, a
+    sandbox, the desktop app), but only from the window that opened this tab, only on #print-file, and only the first one (the app repeats). */
+ let took=false;addEventListener('message',async e=>{const d=e.data;if(!d||d.type!=='tych-print-file'||took||location.hash!=='#print-file')return;
+  if(!window.opener||e.source!==window.opener)return;const b=d.blob;if(!(b instanceof Blob)||!b.size||b.size>300*1024*1024||(b.type&&!['image/jpeg','image/png','image/webp'].includes(b.type)))return;
+  took=true;const nm=String(d.name||'Tych print.jpg').split('/').pop().slice(0,100)||'Tych print.jpg';
+  const ok=await addFinished(new File([b],nm,{type:b.type||'image/jpeg'}));if(ok)try{e.source.postMessage({type:'tych-print-got'},'*')}catch(_){}});
+ if(location.hash==='#print-file'&&window.opener)try{window.opener.postMessage({type:'tych-shop-ready'},'*')}catch(e){}
  const open=()=>{if(location.hash!=='#print-file')return;setTimeout(()=>{try{startScr.close()}catch(e){}try{setMode('shop')}catch(e){}z.classList.add('hl');z.scrollIntoView({block:'center'})},60)};open();addEventListener('hashchange',open)})();
 (()=>{const q=new URLSearchParams(location.search);if(q.get('paid')||q.get('unpaid')||location.hash!=='#shop'||!SHOP.length)return;
  setTimeout(()=>{try{startScr.close()}catch(e){}try{setMode('shop')}catch(e){}},50)})();
