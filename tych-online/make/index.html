@@ -3627,7 +3627,11 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  photosL.after(sLay);sLay.after(sLook);
  /* with no photos yet the panel shows only Photos and How it works; everything else comes back with the first photos (Louis, 21 Dec 2026) */
  const how=document.createElement('section');how.id='wHow';
- how.innerHTML='<h3>How it works</h3><ol class="whow"><li><b>Pick a layout</b> on the left, or just choose your photos and Tych lays them out.</li><li><b>Click each empty box</b> to add a photo. Drag a photo in its box to choose the part you want.</li><li><b>Pick a look:</b> border, spacing and colour, in one tap.</li><li><b>Send it to the Print shop.</b> We print it on fine art paper, mount or frame it, and post it to your door.</li></ol><p class="hint">Tip: you can drop photos straight onto the page.</p>';
+ /* the steps follow what is on the page: the layout cards, or a layout already picked and waiting for its photos */
+ const HOW={pick:'<li><b>Pick a layout</b> on the left, or just choose your photos and Tych lays them out.</li><li><b>Click each empty box</b> to add a photo. Drag a photo in its box to choose the part you want.</li>',
+  fill:'<li><b>Click each empty box</b> on your print to add a photo, or choose them all at once.</li><li><b>Drag a photo</b> in its box to choose the part you want. You can change the layout afterwards.</li>'};
+ const howDraw=k=>{if(how.dataset.k===k)return;how.dataset.k=k;how.innerHTML='<h3>How it works</h3><ol class="whow">'+HOW[k]+'<li><b>Pick a look:</b> border, spacing and colour, in one tap.</li><li><b>Send it to the Print shop.</b> We print it on fine art paper, mount or frame it, and post it to your door.</li></ol><p class="hint">Tip: you can drop photos straight onto the page.</p>'};
+ howDraw('pick');setInterval(()=>{const t=document.getElementById('wTpl'),f=document.getElementById('lFrameScr');howDraw((t&&!t.hidden)||(f&&!f.hidden)?'fill':'pick')},400);
  photosL.after(how);
  {const pr=[...lp.querySelectorAll(':scope>section')].find(x=>(x.querySelector(':scope>h3')||{}).textContent==='Print it');if(pr)pr.classList.add('wprint');
   const rm=[...photosL.querySelectorAll('button,a')].find(x=>/Remove photos/.test(x.textContent));if(rm)rm.classList.add('wrmall')}
