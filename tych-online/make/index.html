@@ -1103,7 +1103,7 @@ const DEF=JSON.parse(JSON.stringify(S));DEF.L.wm=DEF.B.wm=DEF.C.wm=DEF.K.wm=fals
 const DEFV={B:2,L:2,K:2,C:2};let defNew={};try{defNew=JSON.parse(localStorage.getItem('tych.defv')||'{}')}catch(e){}
 try{if(!localStorage.getItem('tych.q100')){const o=JSON.parse(localStorage.getItem('tych.settings')||'null');if(o){if(o.B&&o.B.q===95)o.B.q=100;if(o.C&&o.C.q===92)o.C.q=100;localStorage.setItem('tych.settings',JSON.stringify(o))}localStorage.setItem('tych.q100','1')}}catch(e){}
 try{const sv=JSON.parse(localStorage.getItem('tych.settings')||'null');if(sv){if((defNew.L||0)>=DEFV.L)Object.assign(S.L,sv.L);S.L.root=null;if((defNew.B||0)>=DEFV.B)Object.assign(S.B,sv.B);if(sv.C&&(defNew.C||0)>=DEFV.C)S.C=Object.assign(S.C||{},sv.C);if(sv.K&&(defNew.K||0)>=DEFV.K)S.K=Object.assign(S.K,sv.K)}}catch(e){}
-S.W={type:'text',text:'Watermark',font:'sans',color:'#ffffff',op:60,size:22,pos:'br',margin:3,shadow:true,tile:false};S.L.wm=S.L.wm||false;S.B.wm=S.B.wm||false;
+S.W={type:'text',text:'',font:'sans',color:'#ffffff',op:60,size:22,pos:'br',margin:3,shadow:true,tile:false};S.L.wm=S.L.wm||false;S.B.wm=S.B.wm||false;
 try{const w=JSON.parse(localStorage.getItem('tych.wm')||'null');if(w)Object.assign(S.W,w)}catch(e){}
 [[S.L,'fdpi'],[S.L,'dpi'],[S.B,'fdpi'],[S.B,'dpi'],[S.C,'fdpi'],[S.K,'dpi']].forEach(([o,k])=>{if(o&&o[k]>300)o[k]=300});// 360 dpi was removed
 try{localStorage.setItem('tych.defv',JSON.stringify(DEFV))}catch(e){}
@@ -1556,7 +1556,7 @@ function lCapSync(){$('#lCapOn').checked=!!L.capOn;$('#lCapBox').hidden=!L.capOn
  if(document.activeElement!==$('#lCapTitle'))$('#lCapTitle').value=L.capTitle||'';if(document.activeElement!==$('#lCapSub'))$('#lCapSub').value=L.capSub||'';
  if(!CAPF[L.capFont])L.capFont='serif';$$('#lCapFont button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===L.capFont));$$('#lCapAlign button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===L.capAlign));
  $$('#lCapPos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===L.capPos));$('#lCapSize').value=L.capSize||100;$('#lCapSizeO').textContent=(L.capSize||100)+'%'}
-$('#lCapOn').onchange=e=>{snap(true);L.capOn=e.target.checked;if(L.capOn&&!L.capTitle&&!L.capSub){L.capTitle='Title';L.capSub='Place · Date · Your name'}lCapSync();update();if(L.capOn)setTimeout(()=>{$('#lCapTitle').focus();$('#lCapTitle').select()},30)};
+$('#lCapOn').onchange=e=>{snap(true);L.capOn=e.target.checked;lCapSync();update();if(L.capOn)setTimeout(()=>{$('#lCapTitle').focus();$('#lCapTitle').select()},30)};
 ['Title','Sub'].forEach(k=>{const el=$('#lCap'+k);el.addEventListener('focus',()=>{snap(true)});el.addEventListener('input',e=>{L['cap'+k]=e.target.value;update()})});
 [['#lCapFont','capFont'],['#lCapAlign','capAlign'],['#lCapPos','capPos']].forEach(([id,k])=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;snap(true);L[k]=b.dataset.v;lCapSync();update()});
 $('#lCapSize').addEventListener('pointerdown',()=>snap(true));$('#lCapSize').oninput=e=>{L.capSize=Math.min(150,+e.target.value);lCapSync();update()};
@@ -1897,7 +1897,7 @@ $('#bRv2').addEventListener('change',e=>{B.rv2=clamp(Math.round(num(e.target.val
 $('#bFilm').onclick=e=>{const b=e.target.closest('button');if(!b)return;B.film=b.dataset.film;filmSync();paintB()};
 $('#bFilmText').addEventListener('input',e=>{B.filmText=e.target.value;paintB()});
 $('#bFilmNo').addEventListener('input',e=>{B.filmNo=clamp(Math.round(num(e.target.value,1)),0,999);paintB()});
-$('#bCap').onclick=e=>{const b=e.target.closest('button');if(!b)return;B.cap=b.dataset.cap;if(B.cap==='title'&&!B.capTitle&&!B.capSub&&!B.capFile){B.capTitle='Title';B.capSub='Place · Date · Your name'}capSync();paintB()};
+$('#bCap').onclick=e=>{const b=e.target.closest('button');if(!b)return;B.cap=b.dataset.cap;capSync();paintB()};
 $('#bCapTitle').addEventListener('input',e=>{B.capTitle=e.target.value;paintB()});$('#bCapSub').addEventListener('input',e=>{B.capSub=e.target.value;paintB()});
 $('#bCapTitle').addEventListener('focus',e=>e.target.select());$('#bCapSub').addEventListener('focus',e=>e.target.select());
 $('#bCapFile').onchange=e=>{B.capFile=e.target.checked;capSync();paintB()};
@@ -1964,7 +1964,7 @@ $('#bExportAll').onclick=()=>exportB(true);$('#bExportOne').onclick=()=>exportB(
 /* =====================================================================
    WATERMARK (shared by both pages)
    ===================================================================== */
-if(S.W&&S.W.text==='\u00a9 Your name')S.W.text='Watermark';
+if(S.W&&(S.W.text==='\u00a9 Your name'||S.W.text==='Watermark'))S.W.text='';[S.L,S.B].forEach(X=>{if(X&&X.capTitle==='Title')X.capTitle='';if(X&&X.capSub==='Place · Date · Your name')X.capSub=''});
 const W=S.W,WFONT={sans:['500','"Schibsted Grotesk",sans-serif','Clean'],bold:['700','"Schibsted Grotesk",sans-serif','Bold'],bebas:['400','"Bebas Neue",sans-serif','Bebas'],serif:['italic 400','Georgia,"Times New Roman",serif','Serif']};
 let wLogo=null;
 function loadLogo(url){if(!url){wLogo=null;return}const im=new Image();im.onload=()=>{wLogo=im;wmRepaint()};im.src=url}
