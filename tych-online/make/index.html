@@ -2752,7 +2752,7 @@ function pageTip(m){if(APP_GUIDE)return;const t=TIPS[m];if(!t||tourBox||!seenGet
 
 /* ---------- Tab counts: a small number on a tab while that page holds photos you're not looking at ----------
    A span.pcount.wcount inside each .modes tab (the same classes Tych Online uses, so the two never double up). */
-{const cnt={layout:()=>leaves(L.root).length,border:()=>BF.length,carousel:()=>CF.length,contact:()=>KF.length};
+{const cnt={layout:()=>L.root&&leaves(L.root).length?1:0,border:()=>BF.length,carousel:()=>CF.length,contact:()=>KF.length};
  const tick=()=>{const cur=($('.modes [aria-selected=true]')||{}).dataset?.mode,start=document.body.classList.contains('starting');
   $$('.modes button[data-mode]').forEach(t=>{const f=cnt[t.dataset.mode];if(!f)return;let n=0;try{n=f()}catch(e){}
    let b=t.querySelector('.wcount');if(!b){b=document.createElement('span');b.className='pcount wcount';t.append(b)}
