@@ -3645,8 +3645,8 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   const sm=lp.querySelector('details.cust>summary small');if(sm)sm.textContent='Ratio, caption, watermark and more'}
  /* Print it: what we do with the file, and the biggest size this layout prints sharply (Louis, 21 Dec 2026) */
  {const pr=lp.querySelector('.wprint'),go=$('#lOrder');if(pr&&go){const n=document.createElement('div');n.className='wpro';
-   n.innerHTML='<p class="wpro-h">We take care of the print file</p><ul><li>Made from your <b>full-resolution photos</b>, not the preview on screen.</li><li>Sized to the exact print you choose, at <b>up to 300 DPI</b>, the standard for fine art printing.</li><li>Colours sent in <b>sRGB</b>, the colour space our printer is set up for.</li><li>Only sizes your photos can print <b>sharply</b> are offered: nothing is stretched.</li></ul><p class="wpro-max" id="wMax"></p>';
-   go.before(n);
+   n.innerHTML='<p class="wpro-h">We take care of the print file</p><p class="wpro-s">Full resolution, up to 300 DPI, sRGB. <button type="button" class="wpro-i" aria-label="More about the print file" aria-expanded="false">i</button></p><ul><li>Made from your <b>full-resolution photos</b>, not the preview on screen.</li><li>Sized to the exact print you choose, at <b>up to 300 DPI</b>, the standard for fine art printing.</li><li>Colours sent in <b>sRGB</b>, the colour space our printer is set up for.</li><li>Only sizes your photos can print <b>sharply</b> are offered: nothing is stretched.</li></ul><p class="wpro-max" id="wMax"></p>';
+   go.before(n);n.querySelector('.wpro-i').onclick=e=>{const o=n.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
    setInterval(()=>{const m=$('#wMax');if(!m)return;if(!G||G.bad||!L.root){m.textContent='';return}let j=0;try{j=maxSize({ratio:G.W/G.H,eff:effW(),finish:0,paper:0,style:0,glaze:0,mount:0,fit:'mount',size:0})}catch(e){m.textContent='';return}
     const z=P_STD[j],t=z[2]?z[2]:`${z[1]} × ${z[0]} cm`,v=`This layout prints sharply up to ${t}.`;if(m.dataset.v!==v){m.dataset.v=v;m.innerHTML=`This layout prints sharply up to <b>${t}</b>. You choose the size in the Print shop.`}},700)}}
  const lW=()=>L.print?lPaper()[0]:L.width;
@@ -3728,6 +3728,15 @@ body.ph #wLook .wfine{display:none!important}
 .wpro-h{margin:0 0 8px;font-weight:600;font-size:15px;color:var(--ink)}
 .wpro ul{margin:0;padding:0 0 0 18px;display:grid;gap:5px;font-size:13.5px;line-height:1.45;color:var(--ink)}
 .wpro b{font-weight:600}
+.wpro-s{display:none}
+/* phones: one short line, the full list behind the i, so Send to Print shop stays in view */
+body.ph .wpro{padding:12px 14px}
+body.ph .wpro-h{display:inline;margin:0;font-size:14px}body.ph .wpro-h::after{content:': '}
+body.ph .wpro-s{display:inline;margin:0;font-size:14px;color:var(--ink)}
+body.ph .wpro ul{display:none;margin-top:10px}body.ph .wpro.open ul{display:grid}
+.wpro-i{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:4px;padding:0;border:1.5px solid #2f6a9c;border-radius:50%;background:#fff;color:#2f6a9c;font:italic 600 13px/1 Georgia,serif;vertical-align:middle;cursor:pointer}
+.wpro.open .wpro-i{background:#2f6a9c;color:#fff}
+body.ph .wpro-max{margin-top:8px;font-size:13px}
 .wpro-max{margin:10px 0 0;font-size:13.5px;color:#2f6a9c}.wpro-max:empty{display:none}
 /* an empty box in a frame waiting for a photo says what to do, in the Guide's handwriting (Louis, 21 Dec 2026) */
 #lFrameScr .fbx:has(svg){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px}
