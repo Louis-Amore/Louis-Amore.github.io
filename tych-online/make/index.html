@@ -2760,14 +2760,22 @@ function pageTip(m){if(APP_GUIDE)return;const t=TIPS[m];if(!t||tourBox||!seenGet
 
 /* ---------- Order a print: send the finished picture to the Tych Online Print shop ----------
    Buttons #lOrder (Layout) and #bOrder (Border). The shop needs at least 150 pixels per inch: 1,754 px on the long edge for A4.
+   Desktop app: the JPEG is uploaded to the Tych Online server and the shop opens in the computer's browser with a private link to it.
    In a browser: the shop opens at #print-file, and the full-size JPEG is handed straight to it with postMessage
    (it answers 'tych-shop-ready', gets {type:'tych-print-file',name,blob,width,height}, answers 'tych-print-got').
    If the shop doesn't answer in time, or in the desktop app (which opens the computer's own browser and can't talk to it),
    the JPEG is saved instead and the person drops it into the shop. */
 /* app Order a print: left out online */if(0){const SHOP_ORIGIN='https://louis-amore.github.io',SHOP=SHOP_ORIGIN+'/tych-online/make/#print-file';
  const SZ=[['A4',1754],['30 × 40 cm',2362],['A3',2480],['40 × 50 cm',2953],['A2',3508],['50 × 70 cm',4134],['A1',4967],['70 × 100 cm',5906],['A0',7022]];
- const desktop=!!window.__TAURI__;
- const openLink=()=>{const a=document.createElement('a');a.href=SHOP;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+ const desktop=!!window.__TAURI__,API='https://tych-checkout.louis-amore.workers.dev';
+ /* desktop: opens a page in the computer's own browser (Tauri opener), else a normal new-tab link */
+ const openUrl=u=>{const op=desktop&&window.__TAURI__.opener;if(op&&op.openUrl)return op.openUrl(u).catch(()=>{});const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+ /* desktop hand-off: the picture goes up to the Tych Online server, and the shop opens with a private link to it
+    (POST /api/handoff → {id,key}; shop page ?handoff=id.key#print-file fetches GET /api/handoff/id?k=key) */
+ const upload=async(f,dims)=>{const hf=window.__TAURI__.http&&window.__TAURI__.http.fetch;if(!hf)return null;
+  try{const q=new URLSearchParams({name:f.name,w:dims[0],h:dims[1]});const r=await hf(API+'/api/handoff?'+q,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:new Uint8Array(await f.blob.arrayBuffer())});
+   if(!r.ok)return null;const j=await r.json();return j&&/^[A-Za-z0-9-]+$/.test(j.id||'')&&/^[A-Za-z0-9]+$/.test(j.key||'')?j:null}catch(e){return null}};
+ const openLink=()=>openUrl(SHOP);
  const render=async(kind)=>{const o=kind==='layout'?L:B,was={fmt:o.fmt,out:o.out,q:o.q};o.fmt='jpg';o.q=100;if(o.out==='web')o.out='full';
   let got=null;saveHook=(name,blob)=>{got={name,blob}};
   try{if(kind==='layout'){syncL();await $('#lExport').onclick()}else{syncB();await exportB(false)}}
@@ -2777,9 +2785,12 @@ function pageTip(m){if(APP_GUIDE)return;const t=TIPS[m];if(!t||tourBox||!seenGet
   const long=Math.max(...dims),fit=SZ.filter(x=>x[1]<=long),big=fit.length?fit[fit.length-1][0]:null;
   const sharp=big?` It prints sharply up to ${big}.`:` At ${long.toLocaleString()} px it will look soft even at A4: make it bigger under Size for a sharper print.`;
   /* the shop's tab is opened right away, while it still counts as the click, so the browser doesn't block it */
-  let w=null;if(!desktop){try{w=window.open(SHOP,'_blank')}catch(e){w=null}}else openLink();
+  let w=null;if(!desktop){try{w=window.open(SHOP,'_blank')}catch(e){w=null}}
   const f=await render(kind);if(!f)return;
   const saveCopy=async msg=>{await saveFile(f.name,f.blob);toast(msg+sharp,'Open Print shop',openLink)};
+  if(desktop){toast('Sending your picture to the Print shop…');const h=await upload(f,dims);
+   if(h){await openUrl(SHOP_ORIGIN+'/tych-online/make/?handoff='+h.id+'.'+h.key+'#print-file');toast('Your picture is on its way to the Print shop in your browser.'+sharp);return}
+   openLink();await saveCopy('Couldn’t send it from here, so it’s saved instead. In the Print shop, drop in the image you just saved.');return}
   if(!w){await saveCopy('Saved. In the Print shop, drop in the image you just saved.');return}
   toast('Sending your picture to the Print shop…');
   let done=false;const msg={type:'tych-print-file',name:f.name,blob:f.blob,width:dims[0],height:dims[1]};
@@ -3400,6 +3411,16 @@ const TK_ANIM=`<div class="tklogo hinge" aria-hidden="true"><svg viewBox="0 0 28
   took=true;const nm=String(d.name||'Tych print.jpg').split('/').pop().slice(0,100)||'Tych print.jpg';
   const ok=await addFinished(new File([b],nm,{type:b.type||'image/jpeg'}));if(ok)try{e.source.postMessage({type:'tych-print-got'},'*')}catch(_){}});
  if(location.hash==='#print-file'&&window.opener)try{window.opener.postMessage({type:'tych-shop-ready'},'*')}catch(e){}
+ /* The Tych desktop app posts the picture to the checkout server and opens …/make/?handoff=<id>.<key>#print-file: fetch it, put it in the shop,
+    then take the link off the address so a refresh or a shared link doesn't add it again. Pictures there are deleted after 2 days. */
+ {const hq=new URLSearchParams(location.search).get('handoff');if(hq&&location.hash==='#print-file'){
+  const m=/^(H-[A-Z0-9]{8})\.([a-f0-9]{32})$/.exec(hq),msg=$('#pFileMsg'),say=(t,w)=>{if(msg){msg.textContent=t;msg.classList.toggle('warn',!!w)}},clear=()=>{try{history.replaceState(null,'',location.pathname+'#print-file')}catch(e){}};
+  if(!m){clear();say('That picture link isn’t right. Drop the image from Tych here instead.',1)}
+  else (async()=>{say('Fetching your picture from Tych…');let r=null;try{r=await fetch(`${CHECKOUT_API}/api/handoff/${m[1]}?k=${m[2]}`,{cache:'no-store'})}catch(e){}
+   if(!r||!r.ok){clear();say(r?'That picture has expired. Drop the image from Tych here instead.':'Couldn’t reach the Print shop to fetch your picture. Check your connection, then reload this page, or drop the image from Tych here.',1);return}
+   let nm='Tych print.jpg';try{nm=decodeURIComponent(r.headers.get('X-Name')||'')||nm}catch(e){}
+   let b=null;try{b=await r.blob()}catch(e){}if(!b){say('Couldn’t fetch your picture. Reload this page, or drop the image from Tych here.',1);return}
+   clear();await addFinished(new File([b],nm,{type:'image/jpeg'}))})()}}
  const open=()=>{if(location.hash!=='#print-file')return;setTimeout(()=>{try{startScr.close()}catch(e){}try{setMode('shop')}catch(e){}z.classList.add('hl');z.scrollIntoView({block:'center'})},60)};open();addEventListener('hashchange',open)})();
 (()=>{const q=new URLSearchParams(location.search);if(q.get('paid')||q.get('unpaid')||location.hash!=='#shop'||!SHOP.length)return;
  setTimeout(()=>{try{startScr.close()}catch(e){}try{setMode('shop')}catch(e){}},50)})();
