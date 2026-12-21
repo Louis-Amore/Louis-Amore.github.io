@@ -566,6 +566,8 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pitem .prm{background:none;border:0;padding:8px 0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 .pitem .prm:hover{color:var(--ink)}
+/* one way to remove a print: the Remove this print button under its picture; the small Remove link by the price is gone (Louis, 21 Dec 2026) */
+.pitem .prm{display:none!important}
 .pleft{display:grid;gap:18px;justify-items:center}.pedit{width:100%;justify-content:center;min-height:50px;font-weight:600;font-size:15px}.pleft .pedit.ghost{background:var(--acc);border-color:var(--acc);color:#1b1b1a}.pleft .pedit.ghost:hover{filter:brightness(.95)}.pleft{row-gap:12px}.pleft .pedit{justify-content:center;padding:0 16px;gap:12px;font-size:15px;font-weight:600;letter-spacing:0}.pleft .pedit svg{flex:0 0 18px}.pleft .pedit .plbl{display:inline-block;text-align:left}.pitem .pleft .pedit{grid-column:1/-1;width:100%;white-space:nowrap}.pleft .ponwall{margin-bottom:6px}.pedit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.pnoed{margin:0;font-size:13px;line-height:1.45;color:var(--mute);text-align:center}
 .pempty{text-align:center;padding:48px 24px;border-top:1px solid var(--ink)}
 .pfile{text-align:center;padding:26px 24px 22px;margin-top:22px;border:1.5px dashed #b9b9b6;border-radius:6px;transition:background .15s,border-color .15s}
