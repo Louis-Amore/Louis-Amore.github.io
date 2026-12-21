@@ -169,11 +169,17 @@ input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-rad
 .oadd{position:absolute;border:1px dashed light-dark(#8c8c8a,#68686c);background:transparent;color:var(--mute);border-radius:8px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0}
 .oadd svg{width:14px;height:14px}
 .oadd:hover{border-style:solid;border-color:var(--acc);color:var(--acc2)}
+/* the outer + bars in the app's blue so they're easy to see: deeper blue on cream, Pastel Sky on dark grey and black */
+.oadd{border:1.5px dashed #3d76a6;color:#3d76a6;background:transparent;font-weight:500;font-size:12.5px}
+.oadd:hover{border-style:solid;border-color:#3d76a6;background:rgba(169,203,232,.35);color:#2c5a80}
+.stage.lbdark .oadd{border-color:#a9cbe8;color:#a9cbe8;background:transparent}
+.stage.lbdark .oadd:hover{background:rgba(169,203,232,.22);color:#d4e5f4;border-color:#a9cbe8}
 .oadd.t,.oadd.b{left:38px;right:38px;height:26px}.oadd.t{top:6px}.oadd.b{bottom:6px}
 .oadd.l,.oadd.r{top:38px;bottom:38px;width:26px;writing-mode:vertical-rl}.oadd.l{left:6px}.oadd.r{right:6px}
 /* Remove all photos, centred just under the layout */
 .lrm{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;min-height:32px;height:32px;padding:0 12px;font-size:13px;gap:6px;color:var(--mute);background:none;border-color:transparent;white-space:nowrap}
-.lrm:hover{color:var(--ink);border-color:var(--line);background:var(--field)}.lrm svg{width:15px;height:15px}
+.lrm:hover{color:var(--ink);border-color:var(--line);background:var(--field)}.lrm.crm{position:static;transform:none;margin:4px auto 0;justify-self:center}
+.ordbtn{width:100%;justify-content:center;border-color:light-dark(#a9cbe8,#4e6a84);color:light-dark(#3d76a6,#a9cbe8)}.ordbtn:hover:not(:disabled){background:light-dark(rgba(169,203,232,.25),rgba(169,203,232,.12))}.lrm svg{width:15px;height:15px}
 /* the Guide shows one photo's + strips while it points at them */
 .cell.gshow .add{opacity:1}
 .ibar{position:absolute;left:16px;right:16px;bottom:12px;font-size:13px;line-height:1.5;color:var(--mute);pointer-events:none;display:grid;gap:1px}
@@ -303,7 +309,7 @@ select{background:var(--field);border:1px solid var(--line);border-radius:7px;pa
 #startScr .sdrop{margin:24px 0 auto;font-size:14px;color:var(--mute)}
 body.starting .modes button[aria-selected=true]{color:var(--mute);font-weight:400;border-bottom-color:transparent}
 /* tabs centred over the cards where there's room; the trial badge keeps its place on the right */
-@media(min-width:1360px){body.starting .modes{position:fixed;top:0;height:56px;align-items:center;left:50%;transform:translateX(-50%);z-index:41}body.starting .tl>#licBtn{grid-column:3;justify-self:end}}
+@media(min-width:1720px){body.starting .modes{position:fixed;top:0;height:56px;align-items:center;left:50%;transform:translateX(-50%);z-index:41}body.starting .tl>#licBtn{grid-column:3;justify-self:end}}
 .scard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 22px 26px;background:light-dark(#faf9f6,#232323);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .scard:hover,.scard.over{border-color:var(--ink);box-shadow:0 10px 30px rgba(20,20,20,.08)}
 .scard svg{width:140px;height:70px;fill:none;stroke:var(--ink);stroke-width:2;opacity:.75;margin-bottom:6px}
@@ -328,7 +334,25 @@ body.starting .modes button[aria-selected=true]{color:var(--mute);font-weight:40
 .wk .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wk .acts button{min-height:32px;font-size:13px;padding:4px 8px;justify-content:center}.wk .acts .go{grid-column:1/-1;width:100%}
 .wkempty{grid-column:1/-1;color:var(--mute);font-size:14px;padding:18px 0}
 /* Essentials first: pictures for the common choices, everything precise inside Fine-tune */
-.tiles{display:grid;gap:8px}.tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.modes .pcount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--ink);color:var(--panel);font-size:11.5px;font-weight:500;line-height:1;vertical-align:1px}.modes .pcount[hidden]{display:none}
+.tiles{display:grid;gap:8px}.tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Don't crop my photos */
+.nocrop{width:100%;min-height:44px;border-radius:var(--r);border:0;background:#a9cbe8;color:#1d1d1c;font-weight:600;font-size:14.5px;cursor:pointer}
+.nocrop:hover{background:#9cc1e2}.nocrop.on{background:transparent;color:var(--ink);border:1px solid var(--ink)}.nocrop.on:hover{background:var(--field)}
+/* Start from a frame: frame shapes in the panel, the empty frame on the stage */
+.tile svg.fri rect{fill:var(--mute);stroke:none;opacity:.75}
+#lStage.framing #lEmpty,#lStage.framing #lBoard,#lStage.framing .lrm{display:none!important}
+#lFrameScr{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px}
+#lFrameScr[hidden]{display:none}
+#lFrameScr .frh{margin:0 0 6px;font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+#lFrameScr .frs{margin:0 0 22px;font-size:14px;color:var(--mute)}
+#lFrameScr .frm{position:relative;background:#fff;box-shadow:0 10px 30px rgba(20,20,20,.14)}
+.fbx{position:absolute;padding:0;margin:0;border:0;border-radius:0;min-height:0;background:#e6e4df center/cover no-repeat;display:grid;place-items:center;cursor:pointer;color:#8a877f}
+.fbx:hover{background-color:#dcdad4}.fbx svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.5}
+.fbx.next{outline:2px solid #a9cbe8;outline-offset:-2px;animation:frpulse 1.4s ease-in-out infinite}
+@keyframes frpulse{0%,100%{box-shadow:inset 0 0 0 0 rgba(169,203,232,0)}50%{box-shadow:inset 0 0 0 6px rgba(169,203,232,.6)}}
+@media (prefers-reduced-motion:reduce){.fbx.next{animation:none}}
+#lFrameScr .frb{display:flex;gap:10px;margin-top:22px}#lFrameScr .frb .go{width:auto;padding:0 20px}
 .tile{height:72px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:12px;padding:0;cursor:pointer;transition:border-color .12s,box-shadow .12s}
 .tile:hover{border-color:var(--ink)}.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .tile svg.ti{display:block;width:auto;height:auto;fill:none;stroke:none}
@@ -372,6 +396,13 @@ body.starting .modes button[aria-selected=true]{color:var(--mute);font-weight:40
 .panel section{padding:18px 0 20px}
 .panel h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#3d76a6,var(--acc));margin:0 0 12px}
 .panel h3::before{display:none}
+/* Outer border: an important control, labelled like a section heading */
+.panel .ohd{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:light-dark(#3d76a6,var(--acc))}
+/* the work area follows its own background, not the app's light/dark setting: cream is always drawn light */
+.stage:not(.lbdark){color-scheme:light;--ink:#1d1d1c;--mute:#6f6d68;--line:#dcdbd6;--field:#ffffff;--segbg:#ebeae6;--selbg:#ffffff;--selc:#1d1d1c;--pri:#1d1d1c;--pric:#ffffff;--panel:#f6f5f2;color:#1d1d1c}
+.stage.lbdark .ghost,.stage.lbdark kbd,.stage.lbdark .placebar,.stage.lbdark .tile,.stage.lbdark .tools,.stage.lbdark .pbox,.stage.lbdark .seg{color-scheme:light;--field:#ffffff;--segbg:#ebeae6;--selbg:#ffffff;--selc:#1d1d1c;--panel:#f6f5f2}
+/* tab counts shrink to a dot on phones so the four tabs still fit */
+@media(max-width:600px){.modes .pcount{min-width:7px;width:7px;height:7px;padding:0;margin-left:4px;font-size:0;vertical-align:2px}}
 .esec h3 .more{letter-spacing:0;text-transform:none;font-size:12px}
 .empty h2{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.01em}
 /* buttons and fields: 4px corners */
@@ -414,6 +445,19 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 #toast{border-radius:var(--r)}
 .fine{border-top:0;margin-top:0}
 .sides{gap:5px}.sides input{padding:5px 6px;font-size:13px}
+/* top bar: light/dark, Guide and Reset sit left of the trial badge; Undo and Redo are proper buttons in blue,
+   lined up over Save work and Saved work */
+.tl .tlr{display:flex;align-items:center;gap:4px;justify-self:end;min-width:0}
+.tr{padding:0 20px;gap:8px;justify-content:stretch}
+.top .tr #undo,.top .tr #redo{flex:1;width:auto;min-width:0;height:34px;min-height:34px;margin:0;padding:0 10px;font-size:14px;font-weight:500;gap:7px;justify-content:center;
+ border:1px solid light-dark(#a9cbe8,#4e6a84);background:light-dark(rgba(169,203,232,.16),rgba(169,203,232,.08));color:light-dark(#3d76a6,#a9cbe8)}
+.top .tr #undo svg,.top .tr #redo svg{width:16px;height:16px}
+.top .tr #undo:hover:not(:disabled),.top .tr #redo:hover:not(:disabled){background:light-dark(rgba(169,203,232,.38),rgba(169,203,232,.2));border-color:#a9cbe8}
+.top .tr #undo:disabled,.top .tr #redo:disabled{opacity:.45}
+@media(min-width:1720px){body.starting .tl>.tlr{grid-column:3;justify-self:end}}
+@media(max-width:1399px) and (min-width:761px){.tl{grid-template-columns:auto minmax(0,1fr) auto}.tl .modes{justify-self:center}}
+@media(max-width:1000px) and (min-width:761px){.tl{gap:6px;padding:0 10px}.tl .modes button{padding-left:7px;padding-right:7px}.tl .modes{gap:12px}.tl .modes button{white-space:nowrap;font-size:13.5px}.tl .brand .bw{font-size:22px}.tl .tlr{gap:0}#licBtn .lp,#licBtn .lt{display:none}}
+@media(max-width:1150px){#guideBtn{font-size:0;gap:0;padding:0 6px}}
 /* end studio look */
 .empty .tray{border-radius:6px;border-width:1.5px}
 
@@ -524,6 +568,11 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .pitem .prm:hover{color:var(--ink)}
 .pleft{display:grid;gap:18px;justify-items:center}.pedit{width:100%;justify-content:center;min-height:50px;font-weight:600;font-size:15px}.pleft .pedit.ghost{background:var(--acc);border-color:var(--acc);color:#1b1b1a}.pleft .pedit.ghost:hover{filter:brightness(.95)}.pleft{row-gap:12px}.pleft .pedit{justify-content:center;padding:0 16px;gap:12px;font-size:15px;font-weight:600;letter-spacing:0}.pleft .pedit svg{flex:0 0 18px}.pleft .pedit .plbl{display:inline-block;text-align:left}.pitem .pleft .pedit{grid-column:1/-1;width:100%;white-space:nowrap}.pleft .ponwall{margin-bottom:6px}.pedit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.pnoed{margin:0;font-size:13px;line-height:1.45;color:var(--mute);text-align:center}
 .pempty{text-align:center;padding:48px 24px;border-top:1px solid var(--ink)}
+.pfile{text-align:center;padding:26px 24px 22px;margin-top:22px;border:1.5px dashed #b9b9b6;border-radius:6px;transition:background .15s,border-color .15s}
+.pfile.over,.pfile.hl{border-color:#2f6a9c;background:#f2f7fb}
+.pfile-h{margin:0 0 4px;font-family:"Instrument Serif",Georgia,serif;font-size:26px;color:var(--ink)}
+.pfile-t{margin:0 0 14px;font-size:15px;color:#555}
+.pfile-msg{margin:10px 0 0;min-height:1em}.pfile-msg.warn{color:#a33}
 .pempty p{margin:0 0 18px;font-size:17px;color:var(--ink)}
 .psum{font-size:15px;margin-bottom:18px;border-top:1px solid var(--ink)}
 .psum div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -646,7 +695,7 @@ body.paid .pdl{display:none!important}
     <label>Left<input type="number" min="0" max="20000" data-k="bl"></label>
     <button class="link" data-link="L" aria-pressed="true" title="Link all sides"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
    </div>
-   <label class="f" style="margin-top:10px">Outer border<input type="range" min="0" max="100" step="0.5" id="lAll"><span></span></label>
+   <label class="f" style="margin-top:18px"><span class="ohd">Outer border</span><input type="range" min="0" max="100" step="0.5" id="lAll"><span></span></label>
    <p class="hint" style="margin:12px 0 6px">Quick looks</p>
    <div class="seg" id="lLooks"><button data-look="none">None</button><button data-look="thin">Thin</button><button data-look="even">Even</button><button data-look="wide">Wide</button><button data-look="gallery">Gallery</button><button data-look="polaroid">Polaroid</button></div>
    <label class="f" style="margin-top:14px">Corners<input type="range" min="0" max="200" data-k="radius"><input type="number" min="0" max="2000" data-k="radius"></label>
@@ -711,6 +760,7 @@ body.paid .pdl{display:none!important}
    <p class="hint" style="margin:14px 0 6px">File name</p>
    <div class="fname"><input type="text" id="lName" aria-label="File name" maxlength="120" spellcheck="false"><span id="lExt">.jpg</span></div>
    <div class="row" style="margin-top:12px;display:grid"><button class="go" id="lOrder" disabled>Send to Print shop</button><button class="ghost" id="lExport" disabled style="justify-content:center">Download your file</button></div>
+   <div class="row" style="margin-top:8px"></div>
    <div class="prog" id="lProg" hidden><i></i></div>
    <p class="hint sendh">Send the finished layout to</p>
    <div class="row"><button class="ghost" data-send="L>border"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Border</button><button class="ghost" data-send="L>carousel"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Carousel</button></div>
@@ -732,6 +782,7 @@ body.paid .pdl{display:none!important}
   <div class="bview" id="bView" hidden>
    <canvas id="bCv"></canvas>
    <div class="nav"><button class="ghost" id="bPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span id="bCount"></span><button class="ghost" id="bNext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><span class="nm" id="bName"></span><button class="ghost" id="bRemove" title="Remove this photo from the list (Delete key). Your file is not touched."><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Remove</button></div>
+   <button type="button" class="ghost lrm crm" id="bRmAll" title="Takes every photo off this page. Undo brings them back."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Remove all photos</button>
    <div class="ibar2" id="bIbar"></div>
   </div>
  </div>
@@ -759,7 +810,7 @@ body.paid .pdl{display:none!important}
     <label>Left<input type="number" min="0" step="0.5" data-b="l"></label>
     <button class="link" data-link="B" aria-pressed="true" title="Link all sides"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
    </div>
-   <label class="f" style="margin-top:10px">Outer border<input type="range" min="0" max="30" step="0.5" id="bAll"><span></span></label>
+   <label class="f" style="margin-top:18px"><span class="ohd">Outer border</span><input type="range" min="0" max="30" step="0.5" id="bAll"><span></span></label>
    <div class="row" style="margin-top:10px"><button class="ghost" id="bZero"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>No border</button></div>
    <p class="hint" style="margin:12px 0 6px">Quick looks</p>
    <div class="seg" id="bLooks"><button data-look="thin">Thin</button><button data-look="even">Even</button><button data-look="wide">Wide</button><button data-look="gallery">Gallery</button><button data-look="polaroid">Polaroid</button></div>
@@ -847,6 +898,7 @@ body.paid .pdl{display:none!important}
    <label class="check" style="margin-top:12px"><input type="checkbox" id="bMeta"> <span>Keep camera info, copyright and colour profile (JPEG)</span></label>
    <div class="row" style="margin-top:14px"><button class="go" id="bExportAll" disabled>Download all</button></div>
    <div class="row" style="margin-top:8px"><button class="ghost" id="bExportOne" disabled style="width:100%;justify-content:center">Download just this photo</button></div>
+   <div class="row" style="margin-top:8px"></div>
    <div class="prog" id="bProg" hidden><i></i></div>
    <div class="info" id="bProgTxt"></div>
    <div class="row psend" style="margin-top:14px;display:grid;gap:8px"><button class="go" id="bShopOne" disabled>Send this photo to Print shop</button><button class="ghost" id="bShopAll" disabled style="justify-content:center">Send all photos to Print shop</button></div>
@@ -871,6 +923,7 @@ body.paid .pdl{display:none!important}
   <div class="bview" id="kView" hidden>
    <canvas id="kCv"></canvas>
    <div class="nav"><button class="ghost" id="kPrev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span id="kCount"></span><button class="ghost" id="kNext" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><span class="nm" id="kLoad"></span><span class="nm" id="kSelName">Click a frame to select it</span><button class="ghost" id="kRemove" disabled title="Remove the selected frame from the sheet (Delete key). Your file is not touched."><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Remove</button></div>
+   <button type="button" class="ghost lrm crm" id="kRmAll" title="Takes every photo off the contact sheet. Undo brings them back."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Remove all photos</button>
   </div>
  </div>
  <aside class="panel" id="kPanel">
@@ -944,6 +997,7 @@ body.paid .pdl{display:none!important}
    <canvas id="cCv"></canvas>
    <div class="ibar2" id="cInfo"></div>
    <div class="row" style="justify-content:center"><button class="ghost" id="cSwipe"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Swipe preview</button></div>
+   <button type="button" class="ghost lrm crm" id="cRmAll" title="Takes every photo off the carousel. Undo brings them back."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Remove all photos</button>
   </div>
   <div class="phone" id="cPhone" hidden>
    <div class="pbox"><div class="pbar"><b>Preview</b><button class="ghost" id="cPhoneX" aria-label="Close preview">×</button></div>
@@ -1019,6 +1073,8 @@ body.paid .pdl{display:none!important}
    <div id="pList"></div>
    <div class="pempty" id="pEmpty"><p>Nothing here yet. Make a layout, or put borders on your photos, then press <b>Send to Print shop</b>.</p>
     <div class="row" style="justify-content:center"><button class="ghost" data-goto="layout">Make a layout</button><button class="ghost" data-goto="border">Add borders</button></div></div>
+   <div class="pfile" id="pFile"><p class="pfile-h">Print a finished image</p><p class="pfile-t">Drop the image you just saved from Tych here, or any finished picture: a JPEG or PNG.</p>
+    <div class="row" style="justify-content:center"><button type="button" class="ghost" id="pFileBtn">Choose file</button></div><input type="file" id="pFileIn" accept="image/jpeg,image/png,image/webp" hidden><p class="hint pfile-msg" id="pFileMsg" role="status"></p></div>
   </div>
  </div>
  <aside class="panel" id="pPanel">
@@ -1094,6 +1150,18 @@ const ratioVal=k=>k==='a4p'?1/Math.SQRT2:k==='a4l'?Math.SQRT2:(([a,b])=>a/b)(k.s
 const WIDTHS=[[1080,'1080 social'],[2048,'2048'],[4000,'4000'],[6000,'6000 print']];
 const isSafari=/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 
+/* ---------- while testing: every new version starts from the default settings ----------
+   Each build is recognised by a fingerprint of its own code. When it changes, the remembered settings, look and guide progress
+   are cleared, so what you see is always the new defaults. Kept: the licence, the trial, Saved work, Saved settings and the watermark.
+   Set RESET_ON_UPDATE to false before the public release, so customers keep their settings between updates. */
+const RESET_ON_UPDATE=false;
+if(RESET_ON_UPDATE)try{const src=(document.currentScript?document.currentScript.textContent:'')+[...document.querySelectorAll('style')].map(x=>x.textContent).join('');
+ let h=2166136261;for(let i=0;i<src.length;i++){h^=src.charCodeAt(i);h=Math.imul(h,16777619)}const fp=(h>>>0).toString(36)+'.'+src.length.toString(36);
+ const was=localStorage.getItem('tych.build');
+ if(was!==fp){const keep=/^tych\.(trial|licence|styles|wm|logo)/;
+  Object.keys(localStorage).filter(k=>k.startsWith('tych.')&&!keep.test(k)).forEach(k=>localStorage.removeItem(k));
+  try{localStorage.removeItem('tychweb.lb')}catch(e){}
+  localStorage.setItem('tych.build',fp)}}catch(e){}
 /* ---------- state ---------- */
 /* US and Canada default to US Letter paper, everywhere else A4 */
 const PAPER0=/^en-(US|CA)\b|^es-US\b|^fr-CA\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'letter':'a4';
@@ -1851,6 +1919,8 @@ async function addB(files){const f=nsort(files.filter(isImg));if(!f.length)retur
 $('#bDirBtn').onclick=$('#bDir2').onclick=()=>pick(true,addB);
 $('#bPickBtn').onclick=$('#bPick2').onclick=()=>pick(false,addB);
 $('#bClear').onclick=()=>{BF=[];thumbs.clear();bi=0;paintB()};
+/* Remove all photos under the photo: straight away, Undo in the message brings them back */
+$('#bRmAll').onclick=()=>{if(!BF.length)return;const was=BF.slice(),at=bi;BF=[];bi=0;paintB();toast('Photos removed.','Undo',()=>{BF=was;bi=at;paintB()})};
 $('#bPrev').onclick=()=>{bi=(bi-1+BF.length)%BF.length;paintB()};
 $('#bRemove').onclick=()=>{if(!BF.length)return;const gone=BF[bi].name;BF.splice(bi,1);thumbs.clear();if(bi>=BF.length)bi=Math.max(0,BF.length-1);paintB();
  toast(BF.length?`Removed ${gone}. ${BF.length} photo${BF.length>1?'s':''} left.`:`Removed ${gone}.`)};
@@ -2072,7 +2142,8 @@ async function showIbar(){const box=$('#lIbar');if(!G||!L.root){box.innerHTML=''
  box.innerHTML=head;const x=await readExif(f);if(tok!==ibarTok)return;const el=exifLine(x);if(el)box.innerHTML=head+`<span>${esc(el)}</span>`}
 ov.addEventListener('pointerover',e=>{const cell=e.target.closest('.cell');const n=cell?G.cells[+cell.dataset.i]?.n:null;if(n&&n!==ibarCell){ibarCell=n;showIbar()}});
 ov.addEventListener('pointerleave',()=>{ibarCell=null;showIbar()});
-async function bDetails(f,w,h,W,H){const box=$('#bIbar'),tok=++ibarTok;
+let bLastWH=null;
+async function bDetails(f,w,h,W,H){bLastWH=[W,H];const box=$('#bIbar'),tok=++ibarTok;
  const head=`<span>${w.toLocaleString()} × ${h.toLocaleString()} px · ${mb(f.size)} · ${esc(ftype(f))} → prints at ${W.toLocaleString()} × ${H.toLocaleString()} px</span>`;
  box.innerHTML=head;const x=await readExif(f);if(tok!==ibarTok)return;const el=exifLine(x);if(el)box.innerHTML=head+`<span>${esc(el)}</span>`}
 /* original size: the width at which no photo is shrunk or enlarged beyond its own pixels */
@@ -2187,6 +2258,8 @@ $$('[data-c]').forEach(i=>i.addEventListener('input',()=>{C[i.dataset.c]=Math.ma
 const cSyncC=colorUI($('[data-colors=C]'),()=>C.color,c=>{C.color=c;paintC()});
 $('#cPickBtn').onclick=$('#cAdd').onclick=()=>pick(false,addC);$('#cDir2').onclick=()=>pick(true,addC);
 $('#cClear').onclick=()=>{CF=[];paintC()};
+/* Remove all photos under the carousel: straight away, like Layout, with Undo in the message to bring them back */
+$('#cRmAll').onclick=()=>{if(!CF.length)return;const was=CF.slice();$('#cClear').click();toast('Photos removed.','Undo',()=>{CF=was;paintC()})};
 dropZone($('#cStage'),addC);
 /* drag to position, scroll to zoom */
 let cdrag=null;const ccv=$('#cCv');
@@ -2321,6 +2394,8 @@ $('#kFields').addEventListener('change',()=>{K.fields=$$('#kFields input').filte
 $('#kPageNo').onchange=e=>{K.pageNo=e.target.checked;paintK()};
 $('#kDirBtn').onclick=$('#kDir2').onclick=()=>pick(true,addK);$('#kPickBtn').onclick=$('#kPick2').onclick=()=>pick(false,addK);
 $('#kClear').onclick=()=>{KF=[];kPage=0;kSel=-1;paintK()};
+/* Remove all photos under the contact sheet: straight away, Undo in the message brings them back */
+$('#kRmAll').onclick=()=>{if(!KF.length)return;const was=KF.slice(),pg=kPage;$('#kClear').click();toast('Photos removed.','Undo',()=>{KF=was;kPage=pg;paintK()})};
 $('#kPrev').onclick=()=>{const n=kGeom().pages;kPage=(kPage-1+n)%n;paintK()};$('#kNext').onclick=()=>{kPage=(kPage+1)%kGeom().pages;paintK()};
 dropZone($('#kStage'),addK);
 function loadJsPdf(){if(window.jspdf)return Promise.resolve(window.jspdf);return new Promise((res,rej)=>{const sc=document.createElement('script');
@@ -2439,6 +2514,62 @@ if(SIMPLE_PANEL){(function(){
  {const top=SH.map(x=>x[0]);$$('#lRatio [data-ratio]').forEach(b=>{if(top.includes(b.dataset.ratio))b.hidden=true});
   const r=shapeS.querySelector('#lRatio');r.hidden=true;es.appendChild(r);const hn=shapeS.querySelector('#lShapeHint');if(hn)es.appendChild(hn);shapeS.remove()}
  es.querySelector('#eShape').onclick=e=>{const b=e.target.closest('[data-ratio]');if(b){const o=$(`#lRatio button[data-ratio="${b.dataset.ratio}"]`);if(o)o.click()}};
+ /* ---- Don't crop my photos: a plain-words switch above the ratio tiles (#lNoCrop). It picks Auto; pressed again it goes back to the ratio before. ---- */
+ {const h=es.querySelector(':scope>h3'),nb=document.createElement('button');nb.type='button';nb.id='lNoCrop';nb.className='nocrop';
+  const nh=document.createElement('p');nh.className='hint';nh.id='lNoCropHint';nh.style.margin='8px 0 12px';h.after(nb);nb.after(nh);
+  let prevR=L.ratio!=='auto'?L.ratio:'4:5';
+  const nm=r=>{const t=SH.find(x=>x[0]===r);return t?t[1]:r};
+  const sync=()=>{const auto=L.ratio==='auto';if(!auto)prevR=L.ratio;nb.classList.toggle('on',auto);
+   nb.textContent=auto?'Crop to fill the boxes':'Keep original size';
+   nh.textContent=auto?`Goes back to ${nm(prevR)}, the ratio you had before.`:'The boxes change shape to fit each photo.'};
+  nb.onclick=()=>{const r=L.ratio==='auto'?prevR:'auto',o=$(`#lRatio button[data-ratio="${r}"]`);if(o)o.click();setTimeout(sync,0)};
+  new MutationObserver(sync).observe($('#lRatio'),{subtree:true,attributes:true,attributeFilter:['aria-pressed']});sync()}
+ /* ---- Start from a frame: pick a shape, then fill its boxes one by one. Panel tiles #lFrames [data-frame]; the frame shows in #lFrameScr on the stage. ---- */
+ {const FR={side:['Side by side',1.5,[[0,0,.5,1],[.5,0,.5,1]],'3:2'],three:['Three across',1.5,[[0,0,1/3,1],[1/3,0,1/3,1],[2/3,0,1/3,1]],'3:2'],
+   big:['One big, two small',1.5,[[0,0,.6,1],[.6,0,.4,.5],[.6,.5,.4,.5]],'3:2'],grid:['A grid of four',.8,[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]],'4:5']};
+  const WORD=['','one','two','three','four'];
+  const frIcon=k=>{const[,ra,r]=FR[k],fw=ra>1?42:24,fh=ra>1?28:30,ox=(44-fw)/2,oy=(32-fh)/2;
+   return `<svg class="ti fri" width="44" height="32" viewBox="0 0 44 32" aria-hidden="true">${r.map(([x,y,w,h])=>`<rect x="${(ox+x*fw+.8).toFixed(1)}" y="${(oy+y*fh+.8).toFixed(1)}" width="${(w*fw-1.6).toFixed(1)}" height="${(h*fh-1.6).toFixed(1)}" rx=".6"/>`).join('')}</svg>`};
+  const fs=document.createElement('section');fs.className='esec';
+  fs.innerHTML='<h3>Start from a frame</h3><div class="tiles t2" id="lFrames">'+Object.keys(FR).map(k=>`<button type="button" class="tile" data-frame="${k}">${frIcon(k)}${FR[k][0]}</button>`).join('')+'</div><p class="hint" style="margin:8px 0 0">Or just add photos and Tych lays them out for you.</p>';
+  es.before(fs);
+  const stg=$('#lStage'),scr=document.createElement('div');scr.id='lFrameScr';scr.hidden=true;stg.appendChild(scr);
+  let F=null;
+  const end=()=>{if(F)F.urls.forEach(u=>u&&URL.revokeObjectURL(u));F=null;scr.hidden=true;scr.innerHTML='';stg.classList.remove('framing')};
+  const draw=()=>{const[,ra,r]=FR[F.k],n=r.length,left=F.ids.filter(x=>!x).length,next=F.ids.findIndex(x=>!x);
+   const R=stg.getBoundingClientRect(),maxW=Math.max(240,R.width-80),maxH=Math.max(200,R.height-230);let H=Math.min(maxH,ra>1?520:590),W=H*ra;if(W>maxW){W=maxW;H=W/ra}
+   const pad=Math.round(W*.022),g=Math.max(4,Math.round(W*.007)),iw=W-2*pad,ih=H-2*pad;
+   scr.innerHTML=`<p class="frh">${left===n?'Click a box to choose a photo':'Click the next box to choose its photo'}</p><p class="frs">Or choose ${left===n?WORD[n]+' photos':WORD[left]+' more'} at once and they fill the boxes in order.</p>`+
+    `<div class="frm" style="width:${W}px;height:${H}px">`+r.map(([x,y,w,h],i)=>{const L0=x*iw+(x>0?g/2:0),T0=y*ih+(y>0?g/2:0),Wd=w*iw-(x>0?g/2:0)-(x+w<.999?g/2:0),Ht=h*ih-(y>0?g/2:0)-(y+h<.999?g/2:0),u=F.urls[i];
+     return `<button type="button" class="fbx${i===next?' next':''}" data-i="${i}" style="left:${pad+L0}px;top:${pad+T0}px;width:${Wd}px;height:${Ht}px${u?`;background-image:url(${u})`:''}" aria-label="${u?'Change photo '+(i+1):'Choose a photo for box '+(i+1)}">${u?'':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 4l16 16M20 4L4 20"/></svg>'}</button>`}).join('')+`</div>`+
+    `<div class="frb"><button type="button" class="go" data-all>Choose ${left===n?WORD[n]+' photos':WORD[left]+' more'}</button><button type="button" class="ghost" data-x>Cancel</button></div>`};
+  const fill=async(i,files)=>{files=files.filter(isImg);if(!files.length||!F)return;const k=F.k,ids=await loadMany(files);if(!F||F.k!==k)return;
+   /* the first photo goes in the box clicked, the rest fill the empty boxes in order */
+   const tg=[i,...F.ids.map((x,q)=>q).filter(q=>q!==i&&!F.ids[q])];ids.forEach((id,m)=>{const j=tg[m];if(j==null)return;if(F.urls[j])URL.revokeObjectURL(F.urls[j]);F.ids[j]=id;F.urls[j]=URL.createObjectURL(files[m])});
+   if(F.ids.every(Boolean))build();else draw()};
+  const build=()=>{const[,ra,r,rat]=FR[F.k],k=F.k,had=!!L.root,lv=F.ids.map(mk);let root;
+   if(F.k==='grid')root={t:'c',k:[{t:'r',k:[lv[0],lv[1]]},{t:'r',k:[lv[2],lv[3]]}]};
+   else if(F.k==='big')root={t:'r',k:[lv[0],{t:'c',k:[lv[1],lv[2]]}]};else root={t:'r',k:lv};
+   snap(true);L.root=root;const o=$(`#lRatio button[data-ratio="${rat}"]`);if(o)o.click();L.ratio=rat;
+   /* the boxes keep the frame's shapes whatever the photos' shapes */
+   const g=L.gap,fit=(n,fr)=>{const ms=n.k.map(c=>meas(c,g));n.f=fr.map((v,j)=>v/(n.t==='r'?ms[j].A:1/ms[j].A))};
+   if(F.k==='side')fit(root,[1,1]);else if(F.k==='three')fit(root,[1,1,1]);else if(F.k==='big'){fit(root.k[1],[1,1]);fit(root,[.6,.4])}else{root.k.forEach(x=>fit(x,[1,1]));fit(root,[1,1])}
+   end();update();toast(had?`Your photos are now in the ${FR[k][0].toLowerCase()} frame. Undo goes back.`:'Your layout is ready. Drag a photo to move it in its box.')};
+  scr.addEventListener('click',e=>{const b=e.target.closest('.fbx');if(b){const i=+b.dataset.i;pick(false,f=>fill(i,f));return}
+   if(e.target.closest('[data-all]')){const i=F.ids.findIndex(x=>!x);pick(false,f=>fill(i,f));return}if(e.target.closest('[data-x]'))end()});
+  scr.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation()});
+  scr.addEventListener('drop',async e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('.fbx'),f=await filesFromDrop(e.dataTransfer);if(f.length&&F)fill(b?+b.dataset.i:F.ids.findIndex(x=>!x),f)});
+  addEventListener('resize',()=>{if(F)draw()});
+  $('#lFrames').onclick=e=>{const b=e.target.closest('[data-frame]');if(!b)return;const k=b.dataset.frame;if(F)end();
+   /* photos already on the layout go into the frame's boxes, in order; nothing is ever dropped */
+   const have=leaves(L.root).map(l=>l.img),n=FR[k][2].length;
+   if(have.length>n){const x=have.length-n;toast(`This frame holds ${WORD[n]} photos and your layout has ${have.length}. Remove ${x===1?'one photo':x+' photos'} first, or pick a frame with more boxes.`);return}
+   F={k,ids:FR[k][2].map((_,i)=>have[i]||null),urls:FR[k][2].map((_,i)=>{const m=have[i]&&IM.get(have[i]);return m&&m.file?URL.createObjectURL(m.file):null})};
+   if(have.length===n){build();return}
+   stg.classList.add('framing');scr.hidden=false;draw();
+   $$('#lFrames [data-frame]').forEach(x=>x.setAttribute('aria-pressed',x===b));setTimeout(()=>$$('#lFrames [data-frame]').forEach(x=>x.setAttribute('aria-pressed','false')),1200)};
+  document.addEventListener('keydown',e=>{if(F&&e.key==='Escape')end()});
+  $$('.modes button').forEach(b=>b.addEventListener('click',()=>{if(F&&b.dataset.mode!=='layout')end()}))}
  eb.querySelector('#eLook').onclick=e=>{const b=e.target.closest('[data-look]');if(b){const o=$(`#lLooks button[data-look="${b.dataset.look}"]`);if(o)o.click()}};
  const setP=(b,v)=>{v=String(!!v);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)};
  const mirror=()=>{$$('#eShape [data-ratio]').forEach(b=>setP(b,b.dataset.ratio===L.ratio));
@@ -2615,6 +2746,32 @@ function pageTip(m){if(APP_GUIDE)return;const t=TIPS[m];if(!t||tourBox||!seenGet
 
 
 
+/* ---------- Tab counts: a small number on a tab while that page holds photos you're not looking at ----------
+   A span.pcount.wcount inside each .modes tab (the same classes Tych Online uses, so the two never double up). */
+{const cnt={layout:()=>leaves(L.root).length,border:()=>BF.length,carousel:()=>CF.length,contact:()=>KF.length};
+ const tick=()=>{const cur=($('.modes [aria-selected=true]')||{}).dataset?.mode,start=document.body.classList.contains('starting');
+  $$('.modes button[data-mode]').forEach(t=>{const f=cnt[t.dataset.mode];if(!f)return;let n=0;try{n=f()}catch(e){}
+   let b=t.querySelector('.wcount');if(!b){b=document.createElement('span');b.className='pcount wcount';t.append(b)}
+   const show=n>0&&(start||t.dataset.mode!==cur);if(b.hidden===show)b.hidden=!show;const v=String(n);if(b.textContent!==v)b.textContent=v;
+   b.setAttribute('aria-label',`${n} photo${n===1?'':'s'}`)})};
+ setInterval(tick,600);tick()}
+
+/* ---------- Order a print: save a full-size JPEG, then open the Tych Online Print shop at its "Print a finished image" step ----------
+   Buttons #lOrder (Layout) and #bOrder (Border). The shop needs at least 150 pixels per inch: 1,754 px on the long edge for A4. */
+{/* app Order a print: left out online */}
+if(0){const SHOP='';
+ const SZ=[['A4',1754],['30 × 40 cm',2362],['A3',2480],['40 × 50 cm',2953],['A2',3508],['50 × 70 cm',4134],['A1',4967],['70 × 100 cm',5906],['A0',7022]];
+ const openShop=()=>{const a=document.createElement('a');a.href=SHOP;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+ const order=async(kind)=>{const o=kind==='layout'?L:B,dims=kind==='layout'?(G&&!G.bad?[G.W,G.H]:null):bLastWH;if(!dims)return;
+  const long=Math.max(...dims),fit=SZ.filter(x=>x[1]<=long),big=fit.length?fit[fit.length-1][0]:null;
+  const was={fmt:o.fmt,out:o.out,q:o.q};o.fmt='jpg';o.q=100;if(o.out==='web')o.out='full';
+  try{if(kind==='layout'){syncL();await $('#lExport').onclick()}else{syncB();await exportB(false)}}
+  finally{o.fmt=was.fmt;o.out=was.out;o.q=was.q;try{kind==='layout'?syncL():syncB()}catch(e){}}
+  openShop();
+  toast(big?`Saved. In the Print shop, drop in the image you just saved. It prints sharply up to ${big}.`:`Saved, but at ${long.toLocaleString()} px it will look soft even at A4. Make it bigger under Size for a sharper print.`)};
+ $('#lOrder').onclick=()=>order('layout');$('#bOrder').onclick=()=>order('border');
+ setInterval(()=>{$('#lOrder').disabled=!(L.root&&G&&!G.bad);$('#bOrder').disabled=!BF.length},700)}
+
 /* ---------- Background squares: cream, dark grey or black behind the work area ----------
    On every page's work area (#lStage, #bStage, #cStage, #kStage), top right: .lbsw with buttons [data-lb=cream|grey|black].
    Screen only, nothing changes on the export. Dark ones add .lbdark to the stage. Remembered as tych.lb. */
@@ -2759,6 +2916,10 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
  tb.onclick=()=>setOn(!isOn());lbl(isOn());
  const u=$('#undo');u.parentElement.insertBefore(tb,u)}
 
+
+/* top bar: light/dark, Guide and Reset move left of the trial badge (the app only; Tych Online keeps its own bar) */
+if(SIMPLE_PANEL){const lic=$('#licBtn'),w=document.createElement('div');w.className='tlr';lic.before(w);
+ ['#themeBtn','#guideBtn','#resetBtn'].forEach(sel=>{const e=$(sel);if(e)w.appendChild(e)});w.appendChild(lic)}
 document.addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
  if((e.ctrlKey||e.metaKey)&&!typing&&(e.key.toLowerCase()==='z'||e.key.toLowerCase()==='y')){e.preventDefault();if(e.key.toLowerCase()==='y'||e.shiftKey)doRedo();else doUndo()}
  if(e.key==='Escape'&&swapFrom)cancelSwap();else if(e.key==='Escape'&&selN&&mode==='layout')$('#lSelDone').click();
@@ -3046,6 +3207,22 @@ function shopFull(){if(Date.now()-shopFullAt<4000)return;shopFullAt=Date.now();c
  if(window.tychSheet)tychSheet({title:'Your Print shop is full',text:`You can send up to ${SHOP_MAX} different prints in one order, with as many copies of each as you like. Check out these first, or remove one to make room. Nothing you’ve made is lost.`,yes:`Go to Print shop (${SHOP.length})`,blue:true,no:'Not now',onYes:go});
  else toast(`Your Print shop is full: up to ${SHOP_MAX} different prints per order.`,'Go to Print shop',go)}
 function shopAdd(kind,name,cv,full,src){if(!cv||!cv.width)return false;if(SHOP.length>=SHOP_MAX){shopFull();return false}const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:cv.width/cv.height,bg:edgeColour(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?effW():0});keepPhotos(id,src);if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
+/* A finished image (for example one exported from the Tych app) goes into the shop as it is: the shop fits it on the paper like any other print.
+   Opened as …/make/#print-file, the page goes straight to this step. */
+function edgeOf(bm){try{const c=document.createElement('canvas'),n=64;c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,n,n);const d=x.getImageData(0,0,n,n).data;
+ let r=0,g=0,b=0,k=0,q=[];for(let y=0;y<n;y++)for(let X=0;X<n;X++){if(y>1&&y<n-2&&X>1&&X<n-2)continue;const o=(y*n+X)*4;r+=d[o];g+=d[o+1];b+=d[o+2];k++;q.push([d[o],d[o+1],d[o+2]])}
+ r/=k;g/=k;b/=k;const sp=q.reduce((m,p)=>Math.max(m,Math.abs(p[0]-r)+Math.abs(p[1]-g)+Math.abs(p[2]-b)),0);if(sp>60)return null;
+ const hx=v=>Math.round(v).toString(16).padStart(2,'0'),c2='#'+hx(r)+hx(g)+hx(b);return /^#(f[a-f]){3}$/i.test(c2)?null:c2}catch(e){return null}}
+async function addFinished(file){const msg=$('#pFileMsg'),say=(t,w)=>{if(msg){msg.textContent=t;msg.classList.toggle('warn',!!w)}};
+ if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)&&!/\.(jpe?g|png|webp)$/i.test(file.name||'')){say('That file isn’t a JPEG or PNG picture. Please choose the image you saved.',1);return}
+ if(SHOP.length>=SHOP_MAX){shopFull();return}
+ say('Opening your image…');let bm;try{bm=await createImageBitmap(file)}catch(e){say('That picture couldn’t be opened. Please try saving it again as a JPEG.',1);return}
+ const k=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bm.width*k));cv.height=Math.max(1,Math.round(bm.height*k));
+ const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,cv.width,cv.height);const bg=edgeOf(bm),W=bm.width,H=bm.height;bm.close&&bm.close();
+ const name=(file.name||'Your image').replace(/\.[a-z0-9]+$/i,'').slice(0,80)||'Your image',id=shopAdd('Finished image',name,cv,file,null);cv.width=cv.height=0;if(!id)return;
+ const it=SHOP.find(v=>v.id===id);if(it){it.bg=bg;it.px=[W,H];shopSave()}
+ say(Math.max(W,H)<1754?`Added. It is quite small (${W} × ${H} pixels), so it may look soft even at A4.`:`Added: ${W} × ${H} pixels. Choose the size and finish above.`,Math.max(W,H)<1754);
+ const z=$('#pFile');z&&z.classList.remove('hl');try{shopRender()}catch(e){}setTimeout(()=>{const a=document.querySelector(`.pitem[data-i="${SHOP.findIndex(v=>v.id===id)}"]`);a&&a.scrollIntoView({behavior:'smooth',block:'start'})},80)}
 /* the print file's pixel size, so the Print shop only offers sizes the photos are sharp enough for */
 async function measure(id,full){try{const b=await createImageBitmap(full.blob||full),it=SHOP.find(x=>x.id===id);if(it){it.px=[b.width,b.height];shopSave();if(document.body.dataset.mode==='shop'||$('#pList'))shopRender()}b.close&&b.close()}catch(e){}}
 /* MIN_PPI: below this many pixels per inch of picture a print starts to look soft. Bigger sizes are simply not offered (A4 always is). */
@@ -3093,7 +3270,7 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
  L_.innerHTML=SHOP.map((it,i)=>{const [w,h]=dims(it,P_SIZES[it.size]),fr=isFramed(it),f=frameFit(it,it.size);
   const pic=fr?`<div class="pimg framed" data-pick="${i}" title="Put it on the wall">${frameArt(it,f,'')}</div>`:isMounted(it)?`<div class="pimg mounted" data-pick="${i}" title="Put it on the wall">${pieceOf(it).html}</div>`:`<div class="pimg" data-pick="${i}" title="Put it on the wall"><img src="${it.img}" alt="${esc(it.name)}"></div>`;
   const edl=it.src&&it.src.type==='B'?'Edit this border':'Edit this layout',canEd=editable(it);
-  return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<p class="ponwall">On the wall</p>${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="plbl">${edl}</span></button>`:`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`}<button type="button" class="ghost pedit prmb" data-rm="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="plbl">Remove this print</span></button></div><div>
+  return `<article class="pitem" data-i="${i}"><div class="pleft">${pic}<p class="ponwall">On the wall</p>${canEd?`<button type="button" class="ghost pedit" data-edit="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span class="plbl">${edl}</span></button>`:(it.kind==='Finished image'?(FULL.has(it.id)?'':`<p class="pnoed">This image was closed when the page reloaded. Drop it in again below, then remove this one.</p>`):`<p class="pnoed">The photos for this print were closed when the page reloaded. To change it, make it again and remove this one.</p>`)}<button type="button" class="ghost pedit prmb" data-rm="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="plbl">Remove this print</span></button></div><div>
   <h4>${esc(it.kind)}</h4><p class="meta">${esc(it.name)}</p>${(()=>{const q=paperFit(it);return q&&canEd?`<div class="pfit"><p>White paper will show ${q.where} your picture, because your layout isn’t the same shape as the ${q.size} paper.</p><button type="button" class="ghost" data-pfit="${i}">Make my layout fit the paper</button></div>`:''})()}
   <div class="pfins" role="radiogroup" aria-label="Finish">${P_FINISH.map((f,j)=>{const d=unitAt({...it,finish:j,paper:j===it.finish?it.paper:0,style:0,glaze:0},it.size)-unitAt({...it,finish:0,paper:0},it.size);return `<label class="pfin f${j}${j===it.finish?' on':''}" style="--fc:${P_FRAME[it.frame]||'#1d1d1c'}"><input type="radio" name="fin${it.id}" value="${j}" data-k="finish"${j===it.finish?' checked':''}><span class="pfa"><span class="pfp"><img src="${it.img}" alt=""></span></span><span class="pfn">${f}</span><span class="pfc">${j?'+'+gbp(d):gbp(unitAt({...it,finish:0,paper:0},it.size))}</span></label>`}).join('')}</div>
   <div class="pf"><label>Print size<select data-k="size">${P_SIZES.map((l,j)=>{if(!sizeOK(it,j)||(j>maxSize(it)&&!(isMounted(it)&&j===it.size)))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select>${(()=>{if(!(it.px||it.eff))return '';const lay=it.eff&&(!it.px||it.eff<it.px[0]),who=lay?'one of the photos is':'the photo is';if(ppiAt(it,0)<100)return `<small class="psharp warn">This will look soft even at A4: ${who} quite small. Use a larger copy if you have one.</small>`;return maxSize(it)<P_STD.length-1?`<small class="psharp">Bigger sizes are hidden: ${who} too small to print larger and stay sharp.</small>`:''})()}</label>
@@ -3106,7 +3283,7 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>${closeUp(it)}
   <p class="ppaper">${fr?esc(styleOf(it).about)+' ':''}${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
   ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it sits on a standard print with white paper above and below (or either side). To fill the print, go back and pick a ratio like 3:2 or 4:5: the print comes out of the Print shop while you change it.</p><div class="row">${canEd?`<button type="button" class="ghost" data-golay="${i}">${it.src&&it.src.type==='B'?'Back to Border':'Back to Layout'}</button>`:''}</div></div>`:''}
-  <div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>
+  ${it.kind==='Finished image'?'':`<div class="pdown"><button type="button" class="ghost" data-dl="${i}" data-w="full">Download full size</button><button type="button" class="ghost" data-dl="${i}" data-w="web">Download for web</button></div>`}
   <div class="prow"><span>${`Print ${sizeText(it,it.size,true)}, picture ${f.pw} × ${f.ph} cm`}${it.bg?', border colour to the edge of the paper':''}${f.b?`, in a ${mountText(it,f)}`:it.bg?'':fr?', white border printed on':', white paper edge'}${fr?`, framed about ${f.fw} × ${f.fh} cm`:f.b?`, ${f.fw} × ${f.fh} cm with the mount`:''} · <b>${gbp(unit(it)*it.qty)}</b>${it.qty>1?` (${gbp(unit(it))} each)`:''}</span><button type="button" class="prm" data-rm="${i}">Remove</button></div></div></article>`}).join('');
  const n=SHOP.reduce((a,it)=>a+it.qty,0);
  qtNeed();const uQ=(it,i)=>QT.units&&QT.units[i]!=null?Math.max(unit(it),QT.units[i]/100):unit(it);
@@ -3193,6 +3370,10 @@ const IG_URL='https://www.instagram.com/tychdiptychs/'; /* Tych's Instagram: cha
 const FB_URL='https://www.facebook.com/profile.php?id=61598083341506'; /* Tych Online on Facebook */
 const TK_ANIM=`<div class="tklogo hinge" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="#a9cbe8" stroke-width="2.4"><rect class="h1" x="2.5" y="5" width="10" height="18" rx="1.5"/><rect class="h2" x="15.5" y="5" width="10" height="18" rx="1.5"/></svg><span class="bw tkw">TYCH</span><i class="bw tko">Online</i></div>`;
 /* back from Stripe's page with the browser's Back button: the prints are still in the Print shop, so open it (Louis, 21 Dec 2026) */
+(()=>{const z=$('#pFile'),inp=$('#pFileIn');if(!z||!inp)return;$('#pFileBtn').addEventListener('click',()=>inp.click());inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];inp.value='';addFinished(f)});
+ const st=$('#mP');['dragenter','dragover'].forEach(t=>st.addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();z.classList.add('over')}}));
+ st.addEventListener('dragleave',e=>{if(!st.contains(e.relatedTarget))z.classList.remove('over')});st.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();z.classList.remove('over');addFinished(e.dataTransfer.files[0])});
+ const open=()=>{if(location.hash!=='#print-file')return;setTimeout(()=>{try{startScr.close()}catch(e){}try{setMode('shop')}catch(e){}z.classList.add('hl');z.scrollIntoView({block:'center'})},60)};open();addEventListener('hashchange',open)})();
 (()=>{const q=new URLSearchParams(location.search);if(q.get('paid')||q.get('unpaid')||location.hash!=='#shop'||!SHOP.length)return;
  setTimeout(()=>{try{startScr.close()}catch(e){}try{setMode('shop')}catch(e){}},50)})();
 addEventListener('pageshow',e=>{if(e.persisted){const b=$('#pGo');if(b){b.disabled=!SHOP.length;b.textContent='Go to checkout'}}});
