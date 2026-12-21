@@ -2532,7 +2532,7 @@ if(SIMPLE_PANEL){(function(){
   const WORD=['','one','two','three','four'];
   const frIcon=k=>{const[,ra,r]=FR[k],fw=ra>1?42:24,fh=ra>1?28:30,ox=(44-fw)/2,oy=(32-fh)/2;
    return `<svg class="ti fri" width="44" height="32" viewBox="0 0 44 32" aria-hidden="true">${r.map(([x,y,w,h])=>`<rect x="${(ox+x*fw+.8).toFixed(1)}" y="${(oy+y*fh+.8).toFixed(1)}" width="${(w*fw-1.6).toFixed(1)}" height="${(h*fh-1.6).toFixed(1)}" rx=".6"/>`).join('')}</svg>`};
-  const fs=document.createElement('section');fs.className='esec';
+  const fs=document.createElement('section');fs.className='esec';setInterval(()=>{const w=document.getElementById('wLay'),on=!!(w&&w.offsetParent);if((fs.style.display==='none')!==on)fs.style.display=on?'none':''},300);
   fs.innerHTML='<h3>Start from a frame</h3><div class="tiles t2" id="lFrames">'+Object.keys(FR).map(k=>`<button type="button" class="tile" data-frame="${k}">${frIcon(k)}${FR[k][0]}</button>`).join('')+'</div><p class="hint" style="margin:8px 0 0">Or just add photos and Tych lays them out for you.</p>';
   es.before(fs);
   const stg=$('#lStage'),scr=document.createElement('div');scr.id='lFrameScr';scr.hidden=true;stg.appendChild(scr);
@@ -2776,17 +2776,29 @@ function pageTip(m){if(APP_GUIDE)return;const t=TIPS[m];if(!t||tourBox||!seenGet
   try{const q=new URLSearchParams({name:f.name,w:dims[0],h:dims[1]});const r=await hf(API+'/api/handoff?'+q,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:new Uint8Array(await f.blob.arrayBuffer())});
    if(!r.ok)return null;const j=await r.json();return j&&/^[A-Za-z0-9-]+$/.test(j.id||'')&&/^[A-Za-z0-9]+$/.test(j.key||'')?j:null}catch(e){return null}};
  const openLink=()=>openUrl(SHOP);
- const render=async(kind)=>{const o=kind==='layout'?L:B,was={fmt:o.fmt,out:o.out,q:o.q};o.fmt='jpg';o.q=100;if(o.out==='web')o.out='full';
+ /* JPEG width and height, read from its header */
+ const jpegWH=async blob=>{const v=new DataView(await blob.slice(0,Math.min(blob.size,262144)).arrayBuffer());let i=2;
+  while(i+9<v.byteLength){if(v.getUint8(i)!==0xFF){i++;continue}const m=v.getUint8(i+1);if(m===0xD8||(m>=0xD0&&m<=0xD7)||m===0x01){i+=2;continue}
+   if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return[v.getUint16(i+7),v.getUint16(i+5)];i+=2+v.getUint16(i+2)}return null};
+ /* The print goes out as big as the photos allow: Layout at Original size (capped at 12,000 px on the long edge and 100 megapixels),
+    Border at the photo's own full size unless a print size or exact size was chosen. Only for this export; the person's settings stay. */
+ const render=async(kind)=>{const o=kind==='layout'?L:B,was={fmt:o.fmt,out:o.out,q:o.q,width:L.width,rz:B.rz};o.fmt='jpg';o.q=100;if(o.out==='web')o.out='full';
+  if(kind==='layout'){let n=Math.max(L.width,nativeWidth()||0);L.width=n;let g=geom();
+   if(g&&!g.bad){const k=Math.min(1,12000/Math.max(g.W,g.H),Math.sqrt(100e6/(g.W*g.H)));if(k<1){L.width=Math.floor(n*k);g=geom()}
+    if(g&&!g.bad&&g.W*g.H>40e6)o.q=94}else L.width=was.width}
+  else if(B.size==='orig'&&B.rz&&B.rz!=='none'&&B.rz!=='exact')B.rz='none';
   let got=null;saveHook=(name,blob)=>{got={name,blob}};
-  try{if(kind==='layout'){syncL();await $('#lExport').onclick()}else{syncB();await exportB(false)}}
-  finally{saveHook=null;o.fmt=was.fmt;o.out=was.out;o.q=was.q;try{kind==='layout'?syncL():syncB()}catch(e){}}
+  try{if(kind==='layout'){syncL();update();await $('#lExport').onclick()}else{syncB();await exportB(false)}}
+  finally{saveHook=null;o.fmt=was.fmt;o.out=was.out;o.q=was.q;if(kind==='layout')L.width=was.width;else B.rz=was.rz;try{kind==='layout'?(syncL(),update()):syncB()}catch(e){}}
+  if(got)try{got.dims=await jpegWH(got.blob)}catch(e){}
   return got};
- const order=async(kind)=>{const dims=kind==='layout'?(G&&!G.bad?[G.W,G.H]:null):bLastWH;if(!dims)return;
-  const long=Math.max(...dims),fit=SZ.filter(x=>x[1]<=long),big=fit.length?fit[fit.length-1][0]:null;
-  const sharp=big?` It prints sharply up to ${big}.`:` At ${long.toLocaleString()} px it will look soft even at A4: make it bigger under Size for a sharper print.`;
+ const order=async(kind)=>{if(kind==='layout'?!(G&&!G.bad):!bLastWH)return;
   /* the shop's tab is opened right away, while it still counts as the click, so the browser doesn't block it */
   let w=null;if(!desktop){try{w=window.open(SHOP,'_blank')}catch(e){w=null}}
-  const f=await render(kind);if(!f)return;
+  const f=await render(kind);if(!f){try{w&&w.close()}catch(e){}return}
+  const dims=f.dims||(kind==='layout'?[G.W,G.H]:bLastWH);
+  const long=Math.max(...dims),fit=SZ.filter(x=>x[1]<=long),big=fit.length?fit[fit.length-1][0]:null;
+  const sharp=big?` It prints sharply up to ${big}.`:` At ${long.toLocaleString()} px it will look soft even at A4: use bigger photos for a sharper print.`;
   const saveCopy=async msg=>{await saveFile(f.name,f.blob);toast(msg+sharp,'Open Print shop',openLink)};
   if(desktop){toast('Sending your picture to the Print shop…');const h=await upload(f,dims);
    if(h){await openUrl(SHOP_ORIGIN+'/tych-online/make/?handoff='+h.id+'.'+h.key+'#print-file');toast('Your picture is on its way to the Print shop in your browser.'+sharp);return}
@@ -4158,7 +4170,15 @@ html body.ph #lAdd,html body.ph #bPick2{background:#1c2a45!important;border-colo
 /* ===== Studio look (Louis chose it, 17 Dec 2026): navy studio wall around the print, butter drawer, serif names ===== */
 html body.ph .top{background:#1c2a45!important;color:#fff!important;border-bottom:0!important;padding:10px 14px 8px!important}
 html body.ph .top .brand,html body.ph .top .brand *{color:#fff!important}
-html body.ph .top #undo,html body.ph .top #redo{color:#fff!important}html body.ph .top #undo:disabled,html body.ph .top #redo:disabled{opacity:.35}
+html body.ph .top #undo,html body.ph .top #redo{color:#fff!important}
+/* Undo and Redo on phones: small white icons beside the logo (the app's new wide blue buttons sat on top of the page tabs); not shown on the start screen */
+html body.ph .top .brand{order:0!important}
+html body.ph .top #undo,html body.ph .top #redo{order:1!important;flex:0 0 28px!important;width:28px!important;min-width:28px!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0!important;font-size:0!important;gap:0!important;background:none!important;border:0!important;box-shadow:none!important;justify-content:center!important}
+html body.ph .top #undo{margin-left:4px!important}
+@media (max-width:379px){html body.ph .top #redo{display:none!important}}
+html body.ph .top #undo svg,html body.ph .top #redo svg{width:19px!important;height:19px!important}
+html body.ph.starting .top #undo,html body.ph.starting .top #redo{display:none!important}
+html body.ph .modes{gap:10px!important}html body.ph .top #undo:disabled,html body.ph .top #redo:disabled{opacity:.35}
 html body.ph .top svg{stroke:currentColor}
 html body.ph .modes{order:2!important;width:auto!important;margin:0 0 0 auto!important;padding:0!important;background:none!important;gap:12px!important;border-radius:0!important}
 html body.ph .modes button{height:28px!important;padding:0!important;background:none!important;font:400 14px/1 "Bebas Neue",sans-serif!important;letter-spacing:.12em;color:rgba(255,255,255,.45)!important;box-shadow:none!important}
