@@ -154,6 +154,35 @@ img{-webkit-user-drag:none}
 .l4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:1}
 .ls{grid-template-rows:1fr 1fr;aspect-ratio:3/4;width:70%!important}
 </style>
+<style>
+/* For portfolios: one small section */
+.pf .lead{margin:18px 0 0;max-width:640px;font-size:18px;line-height:1.6;color:var(--body)}
+.pf .desk{margin-top:36px;background:var(--easel);padding:clamp(22px,4vw,48px) clamp(14px,3vw,40px)}
+.pf .sheets{display:flex;gap:clamp(12px,2.4vw,28px);max-width:1000px;margin:0 auto}
+.pf .sheet{flex:1 1 0;aspect-ratio:297/210;background:#fff;box-shadow:0 18px 40px rgba(20,20,20,.16),0 2px 6px rgba(20,20,20,.08);padding:4.4%;display:flex;flex-direction:column;overflow:hidden}
+.pf .sh{display:flex;justify-content:space-between;font-size:clamp(6px,.75vw,9px);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.pf .ph{display:grid;gap:clamp(2px,.4vw,5px);margin:auto 0;flex:none;min-height:0;overflow:hidden;align-self:center}
+.pf .ph img{width:100%;height:100%;min-height:0;object-fit:cover}
+.pf .tri{grid-template-columns:repeat(3,minmax(0,1fr));aspect-ratio:2/1;width:100%}
+.pf .g4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));aspect-ratio:3/2;width:75%}
+.pf .sc{margin-top:auto;font-size:clamp(7px,.85vw,11px);line-height:1.4;color:var(--body)}
+.pf .sc b{display:block;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(12px,1.6vw,20px);color:var(--ink)}
+.pf .cap{margin:20px 0 0;text-align:center;font-size:15px;color:var(--caption)}
+.pf .ways{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;font-size:15px;color:var(--caption)}
+.pf .ways b{color:var(--ink);font-weight:500}
+@media(max-width:700px){.pf .sheets{flex-direction:column}.pf .sheet{flex:none;width:100%}}
+</style>
+<section class="sec pf" id="portfolios"><div class="wrap">
+ <p class="kick">For portfolios, CVs and applications</p>
+ <h2 class="serif">Tych started with a CV.<br><i>Your work deserves to be seen properly.</i></h2>
+ <p class="lead">Lining pictures up by hand in Photoshop for every CV, portfolio and PDF took whole evenings. So we made Tych. Pair your work into clean pages for a printed portfolio, a PDF, an application or an open call.</p>
+ <div class="desk"><div class="sheets">
+  <div class="sheet"><div class="ph tri"><img src="img/pf-branches.webp" width="1066" height="1600" alt="A blond model in a pale blue shirt among tree branches" loading="lazy"><img src="img/pf-street.webp" width="1066" height="1600" alt="A model in a pale blue jacket sitting on a stone block in a London street" loading="lazy"><img src="img/pf-night.webp" width="1064" height="1600" alt="A young man in a leather jacket leaning towards the camera under coloured night lights" loading="lazy"></div></div>
+  <div class="sheet"><div class="ph g4"><img src="img/pf-bw-1.webp" width="1400" height="933" alt="Three young women sitting on a beach under a tree, in black and white" loading="lazy"><img src="img/pf-bw-2.webp" width="1400" height="934" alt="A man in a cap standing by a roadside stall, in black and white" loading="lazy"><img src="img/pf-bw-3.webp" width="1400" height="934" alt="A man shielding himself with an umbrella in the wind, in black and white" loading="lazy"><img src="img/pf-bw-4.webp" width="1400" height="934" alt="A woman lying in a hammock under a tree, in black and white" loading="lazy"></div></div>
+ </div><p class="cap">Two portfolio pages: fashion, and Sri Lanka and Bali in black and white.</p></div>
+ <div class="ways"><span><b>Printed portfolio pages:</b> make them here, printed from A4 up, file included.</span><span><b>PDF portfolios and CVs:</b> <a href="../tych/">the Tych app</a>, from January.</span></div>
+</div></section>
+
 <section class="sec" id="layouts" style="padding-top:88px"><div class="wrap">
  <p class="kick">Two photographs, or ten</p>
  <h2 class="serif">Pick a few photographs.<br><i>Tych lays them out.</i></h2>
