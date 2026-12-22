@@ -587,6 +587,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .pctl select,.pctl input{min-height:42px;border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:6px 10px;font-size:15px;color:var(--ink);width:100%}
 .pcode{display:flex;gap:8px}.pcode input{text-transform:uppercase}.pcode .ghost{flex:none;min-height:42px}
 #pCodeMsg{margin:0}#pCodeMsg:empty{display:none}
+.plaunch{margin:0 0 10px;font-size:14px;color:#3d76a6;line-height:1.45}.plaunch b{font-weight:600}.plaunch button{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:2px}.plaunch button:focus-visible{outline:2px solid #3d76a6;outline-offset:2px}
 .pf label.ppap{flex:2 1 250px}.ppaper{margin:10px 0 0;font-size:13px;color:var(--mute)}.pcustoms{margin:-8px 0 16px;font-size:13px}
 .psum .disc span{color:var(--acc)}
 .pmsg{color:var(--mute)!important}
@@ -1087,6 +1088,7 @@ body.paid .pdl{display:none!important}
    <h3>Your order</h3>
    <label class="pctl">Deliver to<select id="pZone"></select></label>
    <p class="hint pcustoms" id="pCustoms" hidden></p>
+   <p class="plaunch" id="pLaunch" hidden><b>Launch offer:</b> 10% off your prints with code <button type="button" id="pLaunchBtn">WELCOME10</button></p>
    <details class="pctl pcodew"><summary>Have a discount code?</summary><label for="pCode" class="vh">Discount code</label><div class="pcode"><input type="text" id="pCode" autocomplete="off" spellcheck="false" maxlength="30"><button type="button" class="ghost" id="pApply">Apply</button></div><p class="hint" id="pCodeMsg" role="status"></p></details>
    <div id="pSum" class="psum"></div>
    <button class="go" id="pGo" disabled>Go to checkout</button>
@@ -3074,7 +3076,7 @@ const P_PRICE=[[22,30,32,40,45,55,72,95,130],[38,48,50,62,68,82,110,145,195],[49
 const P_ZONES=[['uk','United Kingdom',4.95,9.95],['eu','Europe',7.95,12.95],['na','USA and Canada',11.95,24.95],['row','Rest of the world',19.95,49.95]];
 /* Discount codes: percent off the prints (not delivery). WELCOME10 is an example: change or remove before launch.
    At checkout the code must be checked again by the server, as anything in the page can be read. */
-const P_CODES={WELCOME10:{pct:10,label:'10% off your prints'}};
+const P_CODES={WELCOME10:{pct:10,label:'10% off your prints',until:'2027-01-01T00:00:00Z'}};/* until: the code stops working at that moment (midnight 31 Dec in London) */
 /* Papers, printed by Prodigi. Enhanced Matte Art is the standard; the others add to the price by size (long edge 40, 50, 60, 80, 100, 120 cm).
    The extra amounts are starting guesses: set them from Prodigi's trade prices.
    framed: the countries where that paper can be framed ('all' or a list). Framed Photo Rag is made in the UK only;
@@ -3375,7 +3377,10 @@ $('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]')
 $('#pScene').addEventListener('click',()=>{const i=selIdx();if(i>=0)viewWall(i)});
 $('#pRoomSeg').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM_I=+b.dataset.room;try{localStorage.setItem('tychweb.room',ROOM_I)}catch(x){}stageRender()});
 {const v=$('#fView'),close=()=>{v.hidden=true};v.querySelector('.fx').onclick=close;v.addEventListener('click',e=>{if(e.target===v)close()});v.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
-const codeUI=()=>{const c=P_CODES[PSET.code];$('#pCode').value=PSET.code;$('#pCodeMsg').textContent=c?`Applied: ${c.label}.`:''};
+for(const k in P_CODES)if(P_CODES[k].until&&Date.now()>=Date.parse(P_CODES[k].until))delete P_CODES[k];/* an ended offer is gone */
+if(PSET.code&&!P_CODES[PSET.code]){PSET.code='';psetSave()}
+const codeUI=()=>{const c=P_CODES[PSET.code];$('#pCode').value=PSET.code;$('#pCodeMsg').textContent=c?`Applied: ${c.label}.`:'';$('#pLaunch').hidden=!P_CODES.WELCOME10||PSET.code==='WELCOME10'};
+$('#pLaunchBtn').onclick=()=>{$('#pCode').value='WELCOME10';$('#pApply').click()};
 $('#pApply').onclick=()=>{const v=$('#pCode').value.trim().toUpperCase();if(!v){PSET.code='';psetSave();codeUI();shopRender();return}
  if(P_CODES[v]){PSET.code=v;psetSave();codeUI();shopRender()}else{PSET.code='';psetSave();shopRender();$('#pCodeMsg').textContent='That code isn’t valid. Check the spelling and try again.'}};
 $('#pCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#pApply').click()}});
