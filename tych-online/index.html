@@ -57,6 +57,13 @@ nav a{text-decoration:none}nav .btn{min-height:44px;padding:0 20px;font-size:15p
 @keyframes hg2{from{transform:translateX(-1.5px) rotate(30deg)}to{transform:none}}
 @keyframes hb1{40%{transform:rotate(3deg)}}@keyframes hb2{40%{transform:rotate(-3deg)}}
 @keyframes hw{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+
+/* Night version: follows the phone or computer's dark mode. Same Tych palette, turned down to evening. Prints and mounts stay their real colours. */
+:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){
+:root{--paper:#17181a;--easel:#26302a;--ink:#f1ede6;--body:#d6d0c7;--caption:#b8b1a7;--mute:#a7a097;--line:#3a3b40;--accent:#8fb8e0;--accent-deep:#a9cbe8;--pri:#f1ede6}
+.btn.pri{color:#141414}.btn.pri:hover{background:#fff;border-color:#fff;color:#141414}
+}
 </style>
 </head>
 <body>
@@ -148,6 +155,7 @@ img{-webkit-user-drag:none}
 .steps b{display:block;font-size:11px;letter-spacing:.08em;color:var(--mute);font-weight:400;margin-bottom:8px}
 .steps h3{margin:0 0 6px;font-size:15px;font-weight:500}
 .steps p{margin:0;font-size:15px;line-height:1.5;color:var(--caption)}
+.steps p b{display:inline;font-size:inherit;letter-spacing:0;color:var(--ink);font-weight:600;margin:0}
 @media(max-width:700px){.steps div,.steps div+div{padding:18px 0;border-right:0;border-bottom:1px solid var(--line)}}
 </style>
 <style>

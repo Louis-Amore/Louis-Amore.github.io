@@ -4194,14 +4194,29 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
  body.ph .wcard .wn{font-size:15px}
  body.ph.ph-empty main>.mode>.panel,body.ph.ph-empty #phFoot,body.ph.ph-empty #phHead,body.ph.ph-empty #phNav,body.ph.ph-empty #phMore{display:none!important}
 }
+/* start screen: the four choices in each card as 2 x 2, bigger, filling the screen */
+@media (max-width:700px){
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border]){justify-content:center}
+ body.ph #startScr .spre{grid-template-columns:repeat(2,minmax(0,1fr))!important;--ph:min(21vw,7dvh)!important;gap:10px!important;max-width:330px}
+ body.ph #startScr .spre .pv{height:calc(var(--ph) * 1.25)!important}
+ body.ph #startScr .spre button{padding:10px 4px!important}
+ body.ph #startScr [data-s=border] .spre .bx{width:auto!important;height:auto!important}
+ body.ph #startScr [data-s=border] .spre .bx img{flex:none!important;width:calc(var(--ph) * 1.15)!important;height:auto!important;aspect-ratio:3/2;object-fit:cover}
+ /* Polaroid: real proportions, square photo 79mm on an 88 x 107mm frame (sides 4.5, top 6, bottom 22) */
+ body.ph #startScr [data-s=border] .spre [data-bp=polaroid] .bx{--pw:calc(var(--ph) * .767);padding:calc(var(--pw) * .076) calc(var(--pw) * .057) calc(var(--pw) * .278)!important}
+ body.ph #startScr [data-s=border] .spre [data-bp=polaroid] .bx img{width:var(--pw)!important;aspect-ratio:1/1}
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border]){gap:12px!important;padding:14px 12px!important}
+}
 /* short phones (e.g. iPhone SE): a little tighter so the start screen still fits */
-@media (max-width:700px) and (max-height:640px){
+@media (max-width:700px) and (max-height:700px){
  body.ph #startScr h1{font-size:32px!important;margin-bottom:6px!important}
  body.ph #startScr{padding-top:8px!important}
  body.ph #startScr .scard:is([data-s=layout],[data-s=border]){padding:12px 12px!important;gap:10px}
  body.ph #startScr .scard>h2{font-size:24px!important}
  body.ph #startScr .sc{gap:10px!important}
  body.ph #startScr .sb .go{height:40px}
+ body.ph #startScr .spre{--ph:min(18vw,6dvh)!important;gap:8px!important}
+ body.ph #startScr .spre button{padding:8px 4px!important}
 }
 /* sheet: Cancel and Print shop full (also on computers, as a centred box) */
 #phSheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,20,20,.45)}
@@ -4222,7 +4237,7 @@ body.ph{--sl:#e0cfae;--sw:#f1e8d7;--sd:#7a6440}
 body.ph[data-phs=layout]{--sl:#e9b8b0;--sw:#f3dbd7;--sd:#8a4a40}
 body.ph[data-phs=look]{--sl:#a9bb94;--sw:#d9e2cf;--sd:#4f6340}
 body.ph[data-phs=adjust]{--sl:#a9cbe8;--sw:#e4eef7;--sd:#2c5a80}
-body.ph[data-phs=print]{--sl:#1c2a45;--sw:#e3e6ee;--sd:#1c2a45}
+body.ph[data-phs=print]{--sl:#26302a;--sw:#e3e6ee;--sd:#26302a}
 body.ph.ph-guided #phHead{background:var(--sw)!important;border-top:0!important}
 body.ph.ph-guided main>.mode>.panel{background:var(--sw)!important}
 body.ph.ph-guided #phKick{color:var(--sd)!important}
@@ -4284,7 +4299,7 @@ body.ph.ph-guided #eShape .tile svg{display:none!important}
 body.ph.ph-guided #eShape .phblk{display:flex;gap:2px;align-items:center;justify-content:center;height:32px;width:100%}
 body.ph.ph-guided #eShape .phblk b{display:block;background:#e9b8b0;box-shadow:0 2px 6px rgba(20,20,20,.16)}
 body.ph.ph-guided #eShape .phblk.orig b{width:12px;height:18px}
-body.ph.ph-guided #eShape .phblk.orig b+b{width:20px;height:13px;background:#1c2a45}
+body.ph.ph-guided #eShape .phblk.orig b+b{width:20px;height:13px;background:#26302a}
 body.ph.ph-guided #eShape .tile>.phblk{order:-1}
 
 /* Clear (start again) only on the Photos step, so it never sits beside Reset (Louis, 17 Dec 2026) */
@@ -4298,27 +4313,27 @@ body.ph button,body.ph a,body.ph input,body.ph label,body.ph select{touch-action
 html body.ph,html body.ph[data-phs]{--sl:#5f8fba!important;--sw:#ffffff!important;--sd:#5f5f5d!important}
 html body.ph .top{background:#fffbea!important}
 html body.ph .modes{background:#f2f2f0!important}
-html body.ph .modes button[aria-selected=true]{background:#1c2a45!important;color:#fff!important}
+html body.ph .modes button[aria-selected=true]{background:#26302a!important;color:#fff!important}
 html body.ph .top #phSteps button i{background:#e4e4e2!important}
 html body.ph .top #phSteps button.done{color:#5f8fba!important}html body.ph .top #phSteps button.done i{background:#5f8fba!important}
-html body.ph .top #phSteps button[aria-current=step]{color:#1c2a45!important}html body.ph .top #phSteps button[aria-current=step] i{background:#1c2a45!important}
-html body.ph #phNext{background:#1c2a45!important;color:#fff!important}
+html body.ph .top #phSteps button[aria-current=step]{color:#26302a!important}html body.ph .top #phSteps button[aria-current=step] i{background:#26302a!important}
+html body.ph #phNext{background:#26302a!important;color:#fff!important}
 html body.ph.ph-guided #phFoot{background:#ffffff!important;border-top-color:rgba(20,20,20,.1)!important}
 html body.ph #phBack{background:transparent!important}
-html body.ph #phReset{color:#1c2a45!important;text-decoration:underline;text-underline-offset:3px}
-body.ph.ph-guided #eShape .phblk b{background:#a9cbe8}body.ph.ph-guided #eShape .phblk.orig b+b{background:#1c2a45}
-html body.ph #lAdd,html body.ph #bPick2{background:#1c2a45!important;border-color:#1c2a45!important;color:#fff!important}
+html body.ph #phReset{color:#26302a!important;text-decoration:underline;text-underline-offset:3px}
+body.ph.ph-guided #eShape .phblk b{background:#a9cbe8}body.ph.ph-guided #eShape .phblk.orig b+b{background:#26302a}
+html body.ph #lAdd,html body.ph #bPick2{background:#26302a!important;border-color:#26302a!important;color:#fff!important}
 
 /* ===== Studio look (Louis chose it, 17 Dec 2026): navy studio wall around the print, butter drawer, serif names ===== */
-html body.ph .top{background:#1c2a45!important;color:#fff!important;border-bottom:0!important;padding:10px 14px 8px!important}
+html body.ph .top{background:#26302a!important;color:#fff!important;border-bottom:0!important;padding:10px 14px 8px!important}
 html body.ph .top .brand,html body.ph .top .brand *{color:#fff!important}
 html body.ph .top #undo,html body.ph .top #redo{color:#fff!important}
 /* a frame waiting for a photo (Start from a frame, or a + layout under Pick a layout): on phones it takes the whole screen, so the frame, the words and the buttons all have room */
-html body.ph #lFrameScr{position:fixed!important;inset:0!important;z-index:1000!important;background:#1c2a45!important;padding:24px 20px calc(24px + env(safe-area-inset-bottom))!important}
+html body.ph #lFrameScr{position:fixed!important;inset:0!important;z-index:1000!important;background:#26302a!important;padding:24px 20px calc(24px + env(safe-area-inset-bottom))!important}
 html body.ph #lFrameScr .frh{color:#fff!important;font:400 30px/1.1 "Instrument Serif",Georgia,serif!important;text-align:center;margin:0 0 8px!important}
 html body.ph #lFrameScr .frs{color:rgba(255,255,255,.7)!important;text-align:center;margin:0 0 22px!important}
 html body.ph #lFrameScr .frb .ghost{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.6)!important}
-html body.ph #lFrameScr .frb .go{background:#fff!important;color:#1c2a45!important}
+html body.ph #lFrameScr .frb .go{background:#fff!important;color:#26302a!important}
 /* Undo and Redo on phones: small white icons beside the logo (the app's new wide blue buttons sat on top of the page tabs); not shown on the start screen */
 html body.ph .top .brand{order:0!important}
 html body.ph .top #undo,html body.ph .top #redo{order:1!important;flex:0 0 28px!important;width:28px!important;min-width:28px!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0!important;font-size:0!important;gap:0!important;background:none!important;border:0!important;box-shadow:none!important;justify-content:center!important}
@@ -4338,13 +4353,13 @@ html body.ph .top #phSteps button span{position:absolute!important;width:1px;hei
 html body.ph .top #phSteps button i{height:2px!important;background:rgba(255,255,255,.22)!important}
 html body.ph .top #phSteps button.done i,html body.ph .top #phSteps button[aria-current=step] i{background:#ffffff!important}
 /* the wall */
-html body.ph main>.mode#mL,html body.ph main>.mode#mB{background:radial-gradient(120% 70% at 50% 25%,#2a3d63,#1c2a45 70%)!important}
+html body.ph main>.mode#mL,html body.ph main>.mode#mB{background:radial-gradient(120% 70% at 50% 25%,#34433a,#26302a 70%)!important}
 html body.ph main>.mode>.stage{background:transparent!important}
 html body.ph #lCv,html body.ph #bCv{box-shadow:0 30px 50px -20px rgba(0,0,0,.65)!important}
 .phwall{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:italic 400 14px/1 "Instrument Serif",Georgia,serif;color:rgba(255,255,255,.7);pointer-events:none}
 body.ph-photos .phwall,body.ph-empty .phwall{display:none}
 /* Louis, 21 Dec 2026: a clear Start again button under Add photos instead of the small Clear link */
-html body.ph .phstart{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin:10px 0 0;border:1.5px solid #1c2a45;border-radius:0;background:#fff;color:#1c2a45;font:500 16px/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer}
+html body.ph .phstart{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin:10px 0 0;border:1.5px solid #26302a;border-radius:0;background:#fff;color:#26302a;font:500 16px/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer}
 html body.ph.ph-photos #phCancel{display:none!important}
 html body.ph #bView .nav button{background:rgba(255,255,255,.12)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
 html body.ph #bCount{color:#fff!important}
@@ -4352,36 +4367,36 @@ html body.ph #bCount{color:#fff!important}
 html body.ph #phKick{color:#5f5f5d!important}
 html body.ph #phHead h2.phserif{font-size:31px!important;line-height:1!important}
 html body.ph .wgrid .wcard .wn,html body.ph #eShape .tile span:not(.phblk){font-family:"Instrument Serif",Georgia,serif!important;font-size:16px!important;line-height:1.05!important}
-html body.ph .wgrid .wcard[aria-pressed=true],html body.ph #eShape .tile[aria-pressed=true]{border-color:transparent!important;box-shadow:inset 0 0 0 2px #1c2a45!important}
+html body.ph .wgrid .wcard[aria-pressed=true],html body.ph #eShape .tile[aria-pressed=true]{border-color:transparent!important;box-shadow:inset 0 0 0 2px #26302a!important}
 html body.ph .wgrid .wcard[aria-pressed=true] .wn,html body.ph #eShape .tile[aria-pressed=true] span:not(.phblk){font-style:italic}
 html body.ph .wgrid .wcard,html body.ph #eShape .tile{border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 1px rgba(20,20,20,.12)!important}
 html body.ph .phrowx .phl{font:400 18px/1 "Instrument Serif",Georgia,serif!important}
-html body.ph .phrowx input[type=range]::-webkit-slider-thumb{width:18px!important;height:18px!important;margin-top:-8px!important;border-radius:50%!important;border:1.5px solid #1c2a45!important}
-html body.ph .phrowx input[type=range]::-moz-range-thumb{width:18px!important;height:18px!important;border-radius:50%!important;border:1.5px solid #1c2a45!important}
+html body.ph .phrowx input[type=range]::-webkit-slider-thumb{width:18px!important;height:18px!important;margin-top:-8px!important;border-radius:50%!important;border:1.5px solid #26302a!important}
+html body.ph .phrowx input[type=range]::-moz-range-thumb{width:18px!important;height:18px!important;border-radius:50%!important;border:1.5px solid #26302a!important}
 html body.ph .phrowx .phv input{border-radius:0!important}
-html body.ph #phBack{border-color:#1c2a45!important;color:#1c2a45!important;border-radius:0!important}
+html body.ph #phBack{border-color:#26302a!important;color:#26302a!important;border-radius:0!important}
 html body.ph #phNext{border-radius:0!important}
 html body.ph #lAdd,html body.ph #bPick2{border-radius:0!important}
 /* Print shop: the print on the navy wall, the choices in butter */
 html body.ph.ph-shop .pfn{font:400 18px/1.05 "Instrument Serif",Georgia,serif!important;color:#141414}
 html body.ph.ph-shop .pfin.on .pfn{font-style:italic}
 html body.ph.ph-shop .pfin{border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 1px rgba(20,20,20,.12)!important}
-html body.ph.ph-shop .pfin.on{box-shadow:inset 0 0 0 2px #1c2a45!important}
+html body.ph.ph-shop .pfin.on{box-shadow:inset 0 0 0 2px #26302a!important}
 html body.ph.ph-shop .pf label{font:400 18px/1.2 "Instrument Serif",Georgia,serif!important;color:#141414}
 html body.ph.ph-shop .pf label>*{font-family:"Schibsted Grotesk",system-ui,sans-serif!important;line-height:1.4}
 html body.ph.ph-shop main>.mode#mP{background:#ffffff!important}
-html body.ph.ph-shop #phShopPin{background:radial-gradient(120% 80% at 50% 30%,#2a3d63,#1c2a45 70%)!important;border-bottom:0!important}
+html body.ph.ph-shop #phShopPin{background:radial-gradient(120% 80% at 50% 30%,#34433a,#26302a 70%)!important;border-bottom:0!important}
 html body.ph.ph-shop #phShopPin .phpinlbl{color:rgba(255,255,255,.7)!important;font:italic 400 14px/1 "Instrument Serif",Georgia,serif!important}
 
 html body.ph .top{position:relative}
 html body.ph .modes{position:absolute!important;right:14px;top:12px;margin:0!important}
 html body.ph:not(.ph-shop) .wgrid .wcard .wn{font-size:15px!important}
-html body.ph #lOrder,html body.ph #bOrder,html body.ph .panel button.go{background:#1c2a45!important;border-color:#1c2a45!important;border-radius:0!important}
+html body.ph #lOrder,html body.ph #bOrder,html body.ph .panel button.go{background:#26302a!important;border-color:#26302a!important;border-radius:0!important}
 html body.ph.ph-shop .shopwrap .kick{font:400 14px/1 "Bebas Neue",sans-serif!important;letter-spacing:.14em;color:#5f5f5d!important}
 html body.ph.ph-shop .shoph{font:400 34px/1 "Instrument Serif",Georgia,serif!important;letter-spacing:0!important}
 
 html body.ph.ph-shop .top #undo,html body.ph.ph-shop .top #redo{display:none!important}
-html body.ph .modes .pcount{font:600 10px/16px "Schibsted Grotesk",sans-serif!important;min-width:16px;height:16px;letter-spacing:0;background:#ffffff!important;color:#1c2a45!important}
+html body.ph .modes .pcount{font:600 10px/16px "Schibsted Grotesk",sans-serif!important;min-width:16px;height:16px;letter-spacing:0;background:#ffffff!important;color:#26302a!important}
 html body.ph .modes{gap:10px!important}
 </style>
 <script>
