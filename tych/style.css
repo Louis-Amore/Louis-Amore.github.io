@@ -152,3 +152,17 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
 .pf .pfways{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin:22px auto 0;max-width:none;font-size:15px}
 .pfways b{color:var(--ink);font-weight:500}.pfways a{color:var(--acc)}
 @media(max-width:700px){.pfsheets{flex-direction:column}.pfsheet{flex:none;width:100%}}
+
+/* Night version: follows the visitor's dark-mode setting, no button. Same night colours as Tych Online.
+   Prints, sheets and mounts keep their real colours. */
+@media (prefers-color-scheme:dark){
+:root{color-scheme:dark;--paper:#17181a;--grey:#26302a;--ink:#f1ede6;--mute:#b8b1a7;--line:#3a3b40;--acc:#8fb8e0;--acc2:#a9cbe8;--pri:#f1ede6}
+body{color:#d6d0c7}
+h1,h2,h3,h4,.serif,strong,b{color:var(--ink)}
+.nav{background:rgba(23,24,26,.92)}
+.btn.pri{color:#141414}.btn.pri:hover{background:#fff;border-color:#fff;color:#141414}
+.all{background:#0f1011;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lede2,.legal p,.legal li{color:#d6d0c7}
+.paircap span,.pairs3 figcaption,.tryit li,.kstack span{color:#b8b1a7}
+.sheet,.pfsheet{box-shadow:0 1px 2px rgba(0,0,0,.4),0 16px 34px -10px rgba(0,0,0,.6)}
+}
