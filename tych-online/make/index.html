@@ -3701,6 +3701,11 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
    pick(false,async f=>{f=f.slice(0,o.need-n0);if(!f.length)return;try{await addFiles(null,'r',f)}catch(e){}
     setTimeout(()=>{if(leaves(L.root).length>=o.need)setArr(o.to)},250)});return}
   if(!quiet)snap(true);L.root=norm(c[2](lv()));L.warr=k;
+  /* every box is the size the layout's name says: Three across = three equal boxes, Stacked = equal rows, A grid = equal cells,
+     One big = a big box with equal small ones; photos are cropped to fill (Louis, 25 Dec 2026). Mixed sizes keeps fitting the photos. */
+  if(!o.fr&&k!=='mix'){const top=(k==='big'||k==='top')?[2,1]:null;
+   const eqz=(nd,sh)=>{if(!nd||nd.t==='i')return;nd.k.forEach(ch=>eqz(ch,null));const s=sh||nd.k.map(()=>1),A=nd.k.map(ch=>meas(ch,L.gap).A);nd.f=nd.k.map((ch,j)=>nd.t==='r'?s[j]/A[j]:s[j]*A[j])};
+   eqz(L.root,top);if(L.ratio==='auto'){const n1=leaves(L.root).length;L.ratio=k==='stack'||k==='top'||k==='grid'?'4:5':k==='across'&&n1>=4?'16:9':'3:2';try{syncL()}catch(e){}}}
   if(o.fr){L.ratio=o.ratio;try{syncL()}catch(e){}const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}L.arr=k==='grid'?'g':k==='mix'?'m':k==='across'||k==='side'?'r':k==='stack'?'c':'w';L.arrShape=shapeOf(L.root);update()}
  /* on phones the little previews use plain colour blocks instead of the photos, so the shape reads at a glance (Louis, 16 Dec 2026) */
  const BLK=['#a9cbe8','#1c2a45','#5f8fba','#e8f1f9','#d9c7a3','#6b7a96','#c9dcef','#2c5a80'],blkCv={};
