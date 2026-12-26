@@ -3281,7 +3281,7 @@ const SHOP_MAX=10;let shopFullAt=0;
 function shopFull(){if(Date.now()-shopFullAt<4000)return;shopFullAt=Date.now();const go=()=>{try{startScr.close()}catch(e){}setMode('shop')};
  if(window.tychSheet)tychSheet({title:'Your Print shop is full',text:`You can send up to ${SHOP_MAX} different prints in one order, with as many copies of each as you like. Check out these first, or remove one to make room. Nothing you’ve made is lost.`,yes:`Go to Print shop (${SHOP.length})`,blue:true,no:'Not now',onYes:go});
  else toast(`Your Print shop is full: up to ${SHOP_MAX} different prints per order.`,'Go to Print shop',go)}
-async function shopAdd(kind,name,cv,full,src){if(!full){toast('We couldn’t make the full-size print file, so nothing was added. Try again, or use smaller photos if it keeps happening.');return false}let fr=0;{let bm=null;try{bm=await createImageBitmap(full.blob||full)}catch(e){console.warn('Tych: print file unreadable',e)}if(!bm||!bm.width){if(!(full.blob||full).size){toast('We couldn’t make the full-size print file, so nothing was added. Please try again.');return false}}else{const k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);fr=bm.width/bm.height;bm.close&&bm.close();cv=c}}/* a phone short of memory may not open a very big file again: then the on-screen picture of the same artwork stands in */try{sessionStorage.removeItem('tychweb.ck')}catch(e){}if(!cv||!cv.width)return false;if(SHOP.length>=SHOP_MAX){shopFull();return false}const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:fr||cv.width/cv.height,bg:edgeColour(src),hb:hasEdge(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?effW():0});keepPhotos(id,src);{const it=SHOP[SHOP.length-1],c=String(it.bg||'').toLowerCase();if(c&&!/^#(f[0-9a-f]){3}$|^#fff$/.test(c)){it.bgKeep=it.bg;it.bg=null}}if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
+async function shopAdd(kind,name,cv,full,src){if(window.__ckBusy){toast('One moment: your order is being sent. Add this once the payment page has opened, or after you come back.');return false}if(!full){toast('We couldn’t make the full-size print file, so nothing was added. Try again, or use smaller photos if it keeps happening.');return false}let fr=0;{let bm=null;try{bm=await createImageBitmap(full.blob||full)}catch(e){console.warn('Tych: print file unreadable',e)}if(!bm||!bm.width){if(!(full.blob||full).size){toast('We couldn’t make the full-size print file, so nothing was added. Please try again.');return false}}else{const k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);fr=bm.width/bm.height;bm.close&&bm.close();cv=c}}/* a phone short of memory may not open a very big file again: then the on-screen picture of the same artwork stands in */try{sessionStorage.removeItem('tychweb.ck')}catch(e){}if(!cv||!cv.width)return false;if(SHOP.length>=SHOP_MAX){shopFull();return false}const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:fr||cv.width/cv.height,bg:edgeColour(src),hb:hasEdge(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?effW():0});keepPhotos(id,src);{const it=SHOP[SHOP.length-1],c=String(it.bg||'').toLowerCase();if(c&&!/^#(f[0-9a-f]){3}$|^#fff$/.test(c)){it.bgKeep=it.bg;it.bg=null}}if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
 /* A finished image (for example one exported from the Tych app) goes into the shop as it is: the shop fits it on the paper like any other print.
    Opened as …/make/#print-file, the page goes straight to this step. */
 function edgeOf(bm){try{const c=document.createElement('canvas'),n=64;c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,n,n);const d=x.getImageData(0,0,n,n).data;
@@ -3436,7 +3436,7 @@ $('#pGo').onclick=async()=>{if(!SHOP.length)return;
  if(!/^https:/.test(CHECKOUT_API)&&!/^http:\/\/(127|localhost)/.test(CHECKOUT_API))return ckMsg('Checkout opens once the print partner is connected. Nothing has been ordered or charged.');
  let last=null;try{last=JSON.parse(sessionStorage.getItem('tychweb.ck')||'null')}catch(e){}
  const btn=$('#pGo'),old=btn.textContent,go=url=>{window.__ckGo=1;try{history.replaceState(history.state,'',location.pathname+location.search+'#shop')}catch(e){}location.href=url};
- btn.disabled=true;ckMsg('');
+ btn.dataset.t=old;btn.disabled=true;ckMsg('');window.__ckBusy=1;
  try{
   /* back from Stripe without paying: the files are already with us, so go straight back to payment */
   if(last&&last.sig===ckSig()){btn.textContent='Opening secure payment…';try{const p=await ckJSON(`/api/pay/${last.id}?t=${last.token}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({back:location.origin+location.pathname})});return go(p.url)}catch(e){}}
@@ -3447,16 +3447,23 @@ $('#pGo').onclick=async()=>{if(!SHOP.length)return;
   /* a copy of the cart as it is now: changes made while it uploads can't mix into this order */
   const snapI=SHOP.map(it=>({...it})),snapF=snapI.map(it=>FULL.get(it.id)),snapSig=ckSig();
   const o=await ckJSON('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:PSET.country,code:PSET.code||'',items:ckItemsOf(snapI)})});
-  for(let i=0;i<snapI.length;i++){btn.textContent=snapI.length>1?`Sending print ${i+1} of ${snapI.length}…`:'Sending your print…';
+  const shas=[];for(let i=0;i<snapI.length;i++){btn.textContent=snapI.length>1?`Sending print ${i+1} of ${snapI.length}…`:'Sending your print…';
    const blob=await printFile(snapI[i],snapF[i]);let r;
-   try{r=await fetch(`${CHECKOUT_API}/api/upload/${o.id}/${i}?t=${o.token}`,{method:'PUT',headers:{'Content-Type':'image/jpeg'},body:blob})}catch(e){r=null}
+   /* the file's fingerprint goes with it: the server checks it arrived whole, and payment opens only for exactly these files */
+   const sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');shas[i]=sha;
+   try{r=await fetch(`${CHECKOUT_API}/api/upload/${o.id}/${i}?t=${o.token}`,{method:'PUT',headers:{'Content-Type':'image/jpeg','X-Sha256':sha},body:blob})}catch(e){r=null}
    if(!r||!r.ok){let j={};try{j=await r.json()}catch(e){}throw new Error(j.error||'A print file didn’t send. Check your connection and try again. Nothing has been charged.')}}
   if(ckSig()!==snapSig)throw new Error('Your Print shop changed while your prints were sending. Please press the button again. Nothing has been charged.');
   btn.textContent='Opening secure payment…';
-  const p=await ckJSON(`/api/pay/${o.id}?t=${o.token}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({back:location.origin+location.pathname})});
+  const p=await ckJSON(`/api/pay/${o.id}?t=${o.token}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({back:location.origin+location.pathname,files:shas})});
   try{sessionStorage.setItem('tychweb.ck',JSON.stringify({id:o.id,token:o.token,sig:snapSig}))}catch(e){}
   go(p.url)}
- catch(e){ckMsg(e&&e.message||'Something went wrong. Nothing has been charged.');btn.textContent=old;btn.disabled=false}};
+ catch(e){ckMsg(e&&e.message||'Something went wrong. Nothing has been charged.');btn.textContent=old;btn.disabled=false;window.__ckBusy=0}};
+/* back from Stripe with the Back button, the page may come back as it was left: unlock it */
+addEventListener('pageshow',e=>{if(e.persisted&&window.__ckBusy){window.__ckBusy=0;const b=$('#pGo');if(b){b.disabled=false;b.textContent=b.dataset.t||b.textContent}}});
+/* while the order is being sent, the Print shop can't be changed: what is paid for is what was sent (audit 2, 26 Dec 2026) */
+['click','change','input'].forEach(t=>document.addEventListener(t,e=>{if(!window.__ckBusy)return;const x=e.target.closest&&e.target.closest('#pList,#pFile,#pFileBtn,#lOrder,#bShopOne,#bShopAll,[data-rm],[data-edit],[data-pfit],[data-golay],[data-pbg]');
+ if(!x||e.target.closest('#pGo'))return;e.preventDefault();e.stopImmediatePropagation();if(t==='click')toast('One moment: your order is being sent. Nothing can be changed until the payment page opens.')},true));
 /* the thank-you mark: Tych's two panels slide together, a frame draws round them, they fill blue, then the words appear (still for reduced motion) */
 const IG_URL='https://www.instagram.com/tych.online/'; /* Tych's Instagram: change here if the name changes */
 const FB_URL='https://www.facebook.com/profile.php?id=61598083341506'; /* Tych Online on Facebook */
@@ -4310,7 +4317,7 @@ body:not(.ph) #lSel .yh{margin:6px 0 8px;font-size:14px;font-weight:600}
    /* Custom lights up for a colour that isn't plain white or black, or while its palette is open; choosing White or Black (here or by a ready-made border) puts it out (regression test, 26 Dec 2026) */const syc=()=>{const c=cur(),bx=a.querySelector('.ycolbox'),bw=c==='#ffffff'||c==='#000000';if(bx&&bw&&a.__lc!==undefined&&a.__lc!==c)delete bx.dataset.open;a.__lc=c;a.querySelectorAll('.ycol button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c==='custom'?(!bw||!!(bx&&bx.dataset.open)):b.dataset.c===c)))};
    a.querySelector('.ycol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.c==='custom'){const bx=a.querySelector('.ycolbox');if(bx&&bx.children.length){const op=!bx.hidden&&!!bx.dataset.open;bx.hidden=op;bx.dataset.open=op?'':'1'}else{const d=a.parentElement.querySelector('.yadv');if(d)d.open=true}}else{{const bx=a.querySelector('.ycolbox');if(bx)delete bx.dataset.open}const s=cols&&cols.querySelector(`.sw[data-c="${b.dataset.c}"]`);if(s)s.click()}setTimeout(syc,60)});
-   setInterval(()=>{if(document.body.classList.contains('ph')||!document.body.contains(a))return;sy();syc()},600);sy();
+   setInterval(()=>{if(document.body.classList.contains('ph')||!document.body.contains(a))return;sy();syc()},600);sy();document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.wcard,.sw,[data-look]'))setTimeout(()=>{sy();syc()},90)});
    /* everything else: Advanced settings, closed */
    const d=document.createElement('details');d.className='yadv';d.innerHTML='<summary>Advanced settings</summary>';fine.before(d);d.appendChild(fine);
    const fh=fine.querySelector('.wfh');if(fh)fh.hidden=true}};yB(0);
@@ -4526,7 +4533,7 @@ body:not(.ph) #phMag{display:none!important}
   /* Custom lights up for a colour that isn't plain white or black, or while its palette is open; choosing White or Black (here or by a ready-made border) puts it out (regression test, 26 Dec 2026) */const syc=()=>{const c=cur(),bx=a.querySelector('.ycolbox'),bw=c==='#ffffff'||c==='#000000';if(bx&&bw&&a.__lc!==undefined&&a.__lc!==c)delete bx.dataset.open;a.__lc=c;a.querySelectorAll('.ycol button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c==='custom'?(!bw||!!(bx&&bx.dataset.open)):b.dataset.c===c)))};
   a.querySelector('.ycol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
    if(b.dataset.c==='custom'){const bx=a.querySelector('.ycolbox');if(bx&&bx.children.length){const op=!bx.hidden&&!!bx.dataset.open;bx.hidden=op;bx.dataset.open=op?'':'1'}else{const d=a.parentElement.querySelector('.yadv');if(d)d.open=true}}else{{const bx=a.querySelector('.ycolbox');if(bx)delete bx.dataset.open}const s=cols.querySelector(`.sw[data-c="${b.dataset.c}"]`);if(s)s.click()}setTimeout(syc,60)});
-  setInterval(()=>{if(document.body.classList.contains('ph'))return;sy();syc()},600);sy();
+  setInterval(()=>{if(document.body.classList.contains('ph'))return;sy();syc()},600);sy();document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.wcard,.sw,[data-look]'))setTimeout(()=>{sy();syc()},90)});
   const d=document.createElement('details');d.className='yadv';d.innerHTML='<summary>Advanced settings</summary>';fine.before(d);d.appendChild(fine);
   const fh=fine.querySelector('.wfh');if(fh)fh.hidden=true;
   /* the Gap control is already up top as Photo spacing */
