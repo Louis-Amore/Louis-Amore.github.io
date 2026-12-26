@@ -3166,7 +3166,8 @@ let SHOP=[];try{SHOP=JSON.parse(sessionStorage.getItem('tychweb.shop')||'[]')}ca
 /* a small 1 on the Layout and Border tabs while that page holds photos you're not looking at */
 function workSync(){const put=(tab,on,n)=>{const t=$(tab);if(!t)return;let b=t.querySelector('.wcount');if(!b){b=document.createElement('span');b.className='pcount wcount';t.append(b)}b.textContent=String(n||1);b.title=(n||1)+((n||1)===1?' photo':' photos')+' here';b.hidden=!on};
  const m=typeof mode==='string'?mode:'';put('#tabL',!!L.root&&m!=='layout',L.root?leaves(L.root).length:0);put('#tabB',BF.length>0&&m!=='border',BF.length)}
-setInterval(()=>{try{workSync()}catch(e){}},600);
+/* The tab counts are kept by the app's own tick (one layout = 1 on Layout, photos on Border). This second writer fought it and made
+   the number flash on and off (Louis, 26 Dec 2026), so it no longer runs. */
 function shopSave(){try{sessionStorage.setItem('tychweb.shop',JSON.stringify(SHOP))}catch(e){}const n=SHOP.reduce((a,it)=>a+it.qty,0),c=$('#pCount');c.hidden=!n;c.textContent=n}
 function dims(it,l){const a=it.ratio,s=Math.round(a>=1?l/a:l*a);return a>=1?[l,s]:[s,l]}
 /* How Prodigi builds it (Etleva, Dec 2026): you order a print at a standard size; prints are never trimmed, so the picture sits on the
