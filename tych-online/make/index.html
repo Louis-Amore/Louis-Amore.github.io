@@ -4553,8 +4553,9 @@ body.ph .yreset{display:none}`;document.head.appendChild(st)}
   {const rt=ov.querySelector('.ylrt');if(window.__yRoomTabs){rt.innerHTML=__yRoomTabs(window.__yRoom||'living');rt.addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;window.__yRoom=b.dataset.room;try{localStorage.setItem('tych.room',b.dataset.room)}catch(x){}const t=tick.checked;open();tick.checked=t;cont.disabled=!t;try{window.__ysMir&&__ysMir()}catch(x){}})}}
   const close=()=>{ov.hidden=true;document.body.classList.remove('ylon')};
   const open=()=>{const pics=ov.querySelector('.ylpics');pics.innerHTML='';
-   {const anyBig=$$('#pList .prow span').some(x=>__yBig(__yDims(x.textContent)));const t=ov.querySelector('.ylrt');if(t)t.hidden=!anyBig}
-   const rk=window.__yRoom||'living';ov.querySelectorAll('.yrtabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===rk)));
+   /* One last look shows the print on a plain wall only (Louis, 26 Dec 2026) */
+   {const t=ov.querySelector('.ylrt');if(t)t.hidden=true}
+   const rk='plain';ov.querySelectorAll('.yrtabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===rk)));
    $$('#pList .pitem').forEach(it=>{const pi=it.querySelector('.pimg');if(!pi)return;const f=document.createElement('figure');const m=it.querySelector('.prow span'),txt=m?m.textContent:'';
     const r0=pi.getBoundingClientRect(),ar=r0.height?r0.width/r0.height:1.4;const rh=rk!=='plain'&&window.__yRoomHTML?__yRoomHTML(pi.outerHTML,__yDims(txt),ar,rk):'';
     f.style.setProperty('--ar',ar.toFixed(3));if(rh){f.classList.add('inroom');f.innerHTML=rh}else{const c=pi.cloneNode(true);f.appendChild(c)}
