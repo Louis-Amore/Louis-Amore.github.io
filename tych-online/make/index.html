@@ -4260,6 +4260,69 @@ body:not(.ph) #lSel .yh{margin:6px 0 8px;font-size:14px;font-weight:600}
 .yacts .ghost{min-height:44px}.yacts .go{min-height:46px;font-weight:600}
 .yacts .ylink{appearance:none;border:0;background:none;font:inherit;font-size:13.5px;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px}`;
   document.head.appendChild(st)}}
+ /* ----- Border panel tune-up, stages 05 and 06 of the redesign (Louis, 26 Dec 2026). Computer only.
+    Make it yours: photos, border style, a short Adjust border (width and colour), everything else under Advanced settings,
+    and the next step always in view. ----- */
+ {const P=$('#mB .panel');if(P&&!$('#ybHead')){P.classList.add('ybp');
+  const h=document.createElement('h2');h.id='ybHead';h.className='ytitle';h.innerHTML='Make it <i>yours.</i>';P.prepend(h);
+  {const s=$('#bPick2')&&$('#bPick2').closest('section');if(s)s.classList.add('yphotos')}
+  const yB=t=>{const L0=$('#wBLook'),fine=$('#wBLook .wfine'),cols=$('[data-colors=B]');if(!(L0&&fine&&cols&&$('#bAll'))){if(t<60)setTimeout(()=>yB(t+1),250);return}
+  {const h3=$('#wBLook h3');if(h3){h3.className='ysub';h3.innerHTML='Border <i>style</i>'}}
+  {
+   /* Adjust border: width and colour */
+   const a=document.createElement('div');a.className='yadjb';
+   a.innerHTML='<h3 class="ysub">Adjust <i>border</i></h3><label class="yspace"><span>Border width</span><input type="range"><output></output></label><div class="ycol"><span>Border colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><div class="ycolbox" hidden></div>';
+   fine.before(a);
+   const box=a.querySelector('.ycolbox');let cust=false;
+   const all=$('#bAll'),ri=a.querySelector('input'),o=a.querySelector('output');
+   const sy=()=>{if(!all)return;ri.min=all.min;ri.max=all.max;ri.step=all.step;if(document.activeElement!==ri)ri.value=all.value;const u=($('#bUnit [aria-pressed=true]')||{}).dataset;o.textContent=all.value+(u&&u.unit==='px'?' px':u&&u.unit==='cm'?' cm':'%')};
+   ri.addEventListener('input',()=>{all.value=ri.value;all.dispatchEvent(new Event('input',{bubbles:true}));sy()});
+   const cur=()=>{const s=cols&&cols.querySelector('.sw[aria-pressed=true]');return s?s.dataset.c:''};
+   const syc=()=>{const c=cur(),bs=a.querySelectorAll('.ycol button');bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c==='custom'?(c!=='#ffffff'&&c!=='#000000'):b.dataset.c===c)))};
+   a.querySelector('.ycol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.c==='custom'){const d=a.parentElement.querySelector('.yadv');if(d){d.open=true;const t=cols.closest('div[style]')||cols;setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),50)}}else{const s=cols&&cols.querySelector(`.sw[data-c="${b.dataset.c}"]`);if(s)s.click()}setTimeout(syc,60)});
+   setInterval(()=>{if(document.body.classList.contains('ph')||!document.body.contains(a))return;sy();syc()},600);sy();
+   /* everything else: Advanced settings, closed */
+   const d=document.createElement('details');d.className='yadv';d.innerHTML='<summary>Advanced settings</summary>';fine.before(d);d.appendChild(fine);
+   const fh=fine.querySelector('.wfh');if(fh)fh.hidden=true}};yB(0);
+  {const s=$('#mB .panel details.cust summary small');if(s)s.textContent='More options: film edges, caption, watermark, size'}
+  /* the next step, always in view */
+  {const one=$('#bShopOne'),allb=$('#bShopAll');if(one){const f=document.createElement('div');f.id='ybNext';f.className='ynext';f.innerHTML='<button type="button" class="go"></button><button type="button" class="ghost ya2" hidden></button><p>You can check everything before you pay.</p>';P.appendChild(f);
+   const b1=f.querySelector('.go'),b2=f.querySelector('.ya2');b1.addEventListener('click',()=>one.click());b2.addEventListener('click',()=>allb&&allb.click());
+   setInterval(()=>{if(document.body.classList.contains('ph'))return;b1.textContent=(one.textContent||'Send to Print shop').trim();b1.classList.toggle('smpwait',one.classList.contains('smpwait'));
+    if(allb){b2.textContent=allb.textContent.trim();b2.hidden=allb.hidden||allb.offsetParent===null&&allb.style.display==='none'||BF.length<2}},600)}}
+  const st=document.createElement('style');st.textContent=`
+body:not(.ph) #mB .ybp{display:flex;flex-direction:column}
+body:not(.ph) .ybp .ytitle{margin:14px 0 10px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+body:not(.ph) .ybp .ytitle i{color:#4a90c8}
+body.ph #ybHead,body.ph #ybNext,body.ph .yadjb{display:none!important}
+body.ph .yadv{display:contents}body.ph .yadv>summary{display:none}
+body:not(.ph) .ybp .ysub{margin:0 0 8px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:24px;letter-spacing:0;text-transform:none;background:none;padding:0;color:var(--ink);display:block;width:auto}
+body:not(.ph) .ybp .ysub i{color:var(--ink)}
+body:not(.ph) .ybp .yphotos>h3{display:none}
+body:not(.ph) .ybp .yphotos>.row{display:flex;align-items:center;gap:12px}
+body:not(.ph) #bPick2{flex:1;background:#1d1d1c!important;color:#fff!important;border-color:#1d1d1c!important;min-height:44px;font-weight:600;justify-content:center}
+body:not(.ph) #bPick2 svg{stroke:#fff}
+body:not(.ph) #bDir2{background:none!important;border:0!important;text-decoration:underline;padding:6px 2px!important;min-height:0;font-size:13px;color:var(--ink)}
+body:not(.ph) #wBLook>.hint{display:none}
+body:not(.ph) #wBLook .wcard[aria-pressed=true]{border-color:#3d82c4!important;box-shadow:0 0 0 1px #3d82c4!important;position:relative}
+body:not(.ph) #wBLook .wcard[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#3d82c4;color:#fff;font-size:12px;line-height:20px;text-align:center;font-weight:700}
+.yadjb{margin:22px 0 6px}
+.ycol{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0;font-size:14px;font-weight:600}
+.ycol span{flex:1 0 100%;margin-bottom:2px}
+.ycol button{appearance:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:var(--r,4px);font:inherit;font-weight:400;font-size:13.5px;padding:8px 12px;min-height:38px;cursor:pointer;color:var(--ink)}
+.ycol button[aria-pressed=true]{border-color:#3d82c4;box-shadow:0 0 0 1px #3d82c4;background:#f1f7fc}
+.ycol i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:inline-block}
+.ycol i.cu{background:conic-gradient(#f66,#fc6,#6c6,#6cf,#96f,#f6c,#f66)}
+.ycolbox{margin:12px 0 0}.ycolbox h3.hx{display:none}.ycolbox[hidden]{display:none}
+.yadv{margin:18px 0 6px;border-top:1px solid var(--line);padding-top:12px}
+.yadv>summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:36px}
+.yadv>summary::-webkit-details-marker{display:none}
+.yadv>summary::after{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:6px;transition:transform .2s}
+.yadv[open]>summary::after{transform:rotate(-135deg)}
+body:not(.ph) #bShopOne,body:not(.ph) #bShopAll{display:none!important}
+body:not(.ph) #ybNext .ya2{width:100%;min-height:40px;margin-top:8px}`;
+  document.head.appendChild(st)}}
  /* ----- Border template: tap a look on the start page and a blank print with that border appears ----- */
  {const bs=document.createElement('style');bs.textContent=`
 #wBTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;background:var(--easel)}
