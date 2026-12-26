@@ -2924,7 +2924,7 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
    {el:()=>$('#cSwipe'),t:'Check it on a phone preview: swipe through, just like Instagram.'},
    {el:()=>$('#cExport'),t:'Export the slides, numbered in order, ready to post.'}],
   shop:[
-   {el:()=>(!document.body.classList.contains('ph')&&innerWidth>=1100&&$('#ysLeft .ysbig'))||$('#pStage'),t:'Your print, as it will look. Bigger prints can be seen in a room, smaller ones on a shelf further down.'},
+   {el:()=>$('#pStage'),t:'Your print, to scale on a shelf. Switch between Room and Close-up. Bigger prints can also be seen in a room.'},
    {el:()=>$('#pList .pedit'),t:'Want to change something? Tap this to go back and change it. Send it again and it replaces this one.'},
    {el:()=>SHOP.length>1&&$('#pList .pimg'),t:'Tap a print to put it on the shelf.'},
    {el:()=>{const e=$('#pList select[data-k=size]');return e&&(e.closest('label')||e)},t:'Pick the size. Only sizes your photos are sharp enough for are offered.'},
@@ -3395,7 +3395,7 @@ function viewWall(i){const it=SHOP[i];if(!it)return;const R=P_ROOMS[ROOM_I],v=$(
  const fr=isFramed(it);
  v.querySelector('.fcapt').innerHTML=`<b>${esc(it.kind)}</b>${esc(pieceText(it))}${fr?`, ${it.fit==='border'?(it.bg?'border':'white border'):esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}`:''}, ${esc(paperOf(it).short)}. <span class="fscale">${R.fit?'Close-up, not to scale.':'Shown to scale, leaning on a shelf.'} Colours on screen are a guide.</span>`;
  v.hidden=false;setTimeout(()=>v.querySelector('.fx').focus(),30)}
-$('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const it=SHOP[+b.dataset.pick];if(it){SEL=it.id;stageRender();(document.body.classList.contains('ph')||innerWidth<1100?$('#pStage'):$('#ysLeft')||$('#pStage')).scrollIntoView({behavior:'smooth',block:'nearest'})}}});
+$('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const it=SHOP[+b.dataset.pick];if(it){SEL=it.id;stageRender();$('#pStage').scrollIntoView({behavior:'smooth',block:'nearest'})}}});
 $('#pScene').addEventListener('click',()=>{const i=selIdx();if(i>=0)viewWall(i)});
 $('#pRoomSeg').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM_I=+b.dataset.room;try{localStorage.setItem('tychweb.room',ROOM_I)}catch(x){}stageRender()});
 {const v=$('#fView'),close=()=>{v.hidden=true};v.querySelector('.fx').onclick=close;v.addEventListener('click',e=>{if(e.target===v)close()});v.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
@@ -4416,19 +4416,19 @@ body:not(.ph) #pPanel details.pcodew>summary{display:none}body:not(.ph) #mP .pit
  window.__yRoomHTML=(pimg,dims,ar,key)=>{const R=__yRooms[key];if(!R||!dims||!ar||!__yBig(dims))return '';const a=Math.max(dims[0],dims[1]),b=Math.min(dims[0],dims[1]);const wc=ar>=1?a:b,hc=ar>=1?b:a;
   const W=2400,H=1600,w=wc*R.pxcm,h=hc*R.pxcm;let cy=R.cy*H;const bot=(R.wide&&w/W>R.wide.maxw?R.wide.bot:R.bot),lim=bot*H-20;if(cy+h/2>lim)cy=lim-h/2;const tooBig=cy-h/2<(R.top||0)*H;if(tooBig&&key!=='living')return __yRoomHTML(pimg,dims,ar,'living').replace('<div class="yroom"',`<p class="yrwarn yrnote">Too big for the ${R.n.toLowerCase()} wall, so here it is in the living room.</p><div class="yroom"`);
   return `<div class="yroom" style="background-image:url(../img/${R.img}.webp)"><div class="yrp" style="left:${(R.cx*W-w/2)/W*100}%;top:${(cy-h/2)/H*100}%;width:${w/W*100}%">${pimg}</div></div>${tooBig?'<p class="yrwarn">This print is bigger than the space on this wall. It will still be made at its full size.</p>':''}`};
- window.__yRoomTabs=cur=>`<div class="yrtabs" role="group" aria-label="See it in a room">${[['plain','Plain wall'],...Object.entries(__yRooms).map(([k,r])=>[k,r.n])].map(([k,n])=>`<button type="button" data-room="${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;
+ window.__yRoomTabs=(cur,noPlain)=>`<div class="yrtabs" role="group" aria-label="See it in a room">${[...(noPlain?[]:[['plain','Plain wall']]),...Object.entries(__yRooms).map(([k,r])=>[k,r.n])].map(([k,n])=>`<button type="button" data-room="${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;
  /* stage 07: the print large on the left, as it will look (frame, mount, border), with the frame and mount up close underneath (Louis, 26 Dec 2026) */
  {const ps=$('#pStage');if(ps&&!$('#ysLeft')){
   const col=document.createElement('div');col.className='yscol1';ps.before(col);
-  const L1=document.createElement('div');L1.id='ysLeft';L1.innerHTML=__yRoomTabs(window.__yRoom)+'<div class="ysbig"></div><p class="yscap">On the wall</p><div class="ysdet"><div class="yszoom"></div><p class="yscap">Print detail</p></div><p class="kick ysshelf">On a shelf, to scale</p>';
-  col.appendChild(L1);col.appendChild(ps);
+  const L1=document.createElement('div');L1.id='ysLeft';L1.innerHTML='<p class="kick ysroomk">In a room</p>'+__yRoomTabs(window.__yRoom==='plain'?'living':window.__yRoom,true)+'<div class="ysbig"></div><p class="yscap">Approximate size in the room</p><div class="ysdet"><div class="yszoom"></div><p class="yscap">Print detail</p></div>';
+  col.appendChild(ps);col.appendChild(L1);
   const big=L1.querySelector('.ysbig'),det=L1.querySelector('.yszoom');let k1='';
   const mir=()=>{if(document.body.classList.contains('ph'))return;const it=$('#pList .pitem.sel')||$('#pList .pitem');
    const pi=it&&it.querySelector('.pimg'),pc=it&&it.querySelector('.pclose>div');
    const a=pi?pi.outerHTML:'',b=pc?pc.innerHTML:'';
    const cap=(it&&it.querySelector('.prow span')||{}).textContent||'',r0=pi&&pi.getBoundingClientRect(),ar=r0&&r0.height?r0.width/r0.height:0,rk=window.__yRoom;
    const key=a+'|'+cap+'|'+rk+'|'+(ar>=1);if(ar)big.style.setProperty('--ar',ar.toFixed(3));
-   if(key!==k1){k1=key;det.innerHTML=a;const rh=rk!=='plain'?__yRoomHTML(a,__yDims(cap),ar,rk):'';big.innerHTML=rh||a;big.classList.toggle('inroom',!!rh);const bigp=__yBig(__yDims(cap));L1.querySelector('.yrtabs').hidden=!bigp;L1.classList.toggle('small',!bigp);L1.querySelector('.yscap').textContent=rh?'Approximate size in the room':'On the wall';
+   if(key!==k1){k1=key;det.innerHTML=a;const rh=__yRoomHTML(a,__yDims(cap),ar,rk==='plain'?'living':rk);big.innerHTML=rh;big.classList.toggle('inroom',!!rh);big.hidden=!rh;['.yrtabs','.yscap','.ysroomk'].forEach(q=>{const e=L1.querySelector(q);if(e)e.hidden=!rh});
     [big,det].forEach(x=>x.querySelectorAll('.pimg').forEach(c=>{c.removeAttribute('data-pick');c.removeAttribute('title')}))}
    L1.hidden=!a};
   L1.querySelector('.yrtabs').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;window.__yRoom=b.dataset.room;try{localStorage.setItem('tych.room',b.dataset.room)}catch(x){}
@@ -4446,8 +4446,8 @@ body:not(.ph) #ysLeft .ysbig .pimg{width:min(100%,900px,calc((100vh - 300px) * v
 body:not(.ph) #ysLeft .ysbig .pimg:not(.framed){box-shadow:0 10px 30px rgba(0,0,0,.18)}
 body:not(.ph) #ysLeft .yscap{margin:10px 0 0;font-size:14px;color:var(--mute)}
 body:not(.ph) #ysLeft .ysbig.inroom{padding:0;background:none;flex-direction:column;align-items:stretch}
-body:not(.ph) #ysLeft .ysdet{margin:22px 0 0}
-body:not(.ph) #ysLeft .yszoom{position:relative;aspect-ratio:2.4/1;overflow:hidden;background:#ebe8e2;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}body:not(.ph) #ysLeft .yszoom>.pimg{position:absolute;width:160%;max-width:none;right:5%;top:8%;pointer-events:none}
+body:not(.ph) #ysLeft .ysdet{margin:22px 0 0}body:not(.ph) #ysLeft .ysroomk{margin:26px 0 8px}body:not(.ph) #ysLeft .ysbig[hidden],body:not(.ph) #ysLeft .yscap[hidden],body:not(.ph) #ysLeft .ysroomk[hidden]{display:none!important}
+body:not(.ph) #ysLeft .yszoom{position:relative;aspect-ratio:2.4/1;max-width:440px;overflow:hidden;background:#ebe8e2;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}body:not(.ph) #ysLeft .yszoom>.pimg{position:absolute;width:160%;max-width:none;right:5%;top:8%;pointer-events:none}
 body:not(.ph) #ysLeft .ysdet figure{margin:0}
 body:not(.ph) #ysLeft .ysdet img,body:not(.ph) #ysLeft .ysdet .mcorner{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 body:not(.ph) #ysLeft .ysdet figcaption{font-size:13px;color:var(--mute);margin-top:6px}
