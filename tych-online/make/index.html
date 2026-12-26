@@ -4139,6 +4139,127 @@ body.ph #startScr .gcol .gb{padding:8px 12px;font-size:13px;min-height:38px;widt
 body.ph #startScr .gtabs{gap:6px;margin-bottom:14px}body.ph #startScr .gtabs button{padding:8px 14px}
 @media(max-width:350px){body.ph #startScr .gc{grid-template-columns:38% 1fr}body.ph #startScr .gc h2{font-size:22px}body.ph #startScr .gcol h3{font-size:15px}}`;
   document.head.appendChild(st)}}
+ /* ----- Layout panel tune-up, stage 03 and 04 of the redesign (Louis, 26 Dec 2026). Computer only: phones keep their own steps.
+    Same features, arranged around the print: Your layout (photos, layout, whole photo, spacing), Your border, more options, and the
+    next step always in view. Clicking a photo turns the panel into Adjust photo. ----- */
+ {const P=$('#lPanel');if(P&&!$('#yHead')){
+  const h=document.createElement('h2');h.id='yHead';h.className='ytitle';h.innerHTML='Your <i>layout.</i>';P.prepend(h);
+  /* photos: one black button, a count and a strip you can drag to reorder */
+  const add=$('#lAdd'),ps=add&&add.closest('section');
+  if(ps){ps.classList.add('yphotos');const c=document.createElement('p');c.id='yCount';c.className='ycount';const s=document.createElement('div');s.id='yStrip';s.className='ystrip';
+   ps.appendChild(c);ps.appendChild(s);
+   const draw=(cv,id)=>{const m=IM.get(id),x=cv.getContext('2d');x.fillStyle='#efede8';x.fillRect(0,0,cv.width,cv.height);const t=m&&m.th;if(!t)return;const tw=t.width||t.naturalWidth,th=t.height||t.naturalHeight;if(!tw||!th)return;
+    const k=Math.max(cv.width/tw,cv.height/th);x.drawImage(t,(cv.width-tw*k)/2,(cv.height-th*k)/2,tw*k,th*k)};
+   let from=-1,sig='';
+   const strip=()=>{const ls=L.root?leaves(L.root):[];const ns=ls.filter(l=>!isEmp(l.img)).length;
+    c.textContent=ls.length?(ns===ls.length?`${ns} photo${ns>1?'s':''} added`:`${ns} of ${ls.length} boxes filled`):'';
+    const k=ls.map(l=>l.img).join('|');if(k===sig)return;sig=k;s.innerHTML='';
+    ls.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.className='yth';b.draggable=true;b.title='Drag to change the order';b.dataset.i=i;
+     const cv=document.createElement('canvas');cv.width=120;cv.height=84;draw(cv,l.img);b.appendChild(cv);s.appendChild(b);
+     b.addEventListener('dragstart',e=>{from=i;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(i))}catch(x){}b.classList.add('drag')});
+     b.addEventListener('dragend',()=>{b.classList.remove('drag');s.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+     b.addEventListener('dragover',e=>{if(from<0)return;e.preventDefault();e.stopPropagation();b.classList.add('over')});
+     b.addEventListener('dragleave',()=>b.classList.remove('over'));
+     b.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();const to=i,fr=from;from=-1;if(fr<0||fr===to)return;const ls2=leaves(L.root);const a=ls2[fr],z=ls2[to];if(!a||!z)return;
+      snap(true);const ids=ls2.map(l=>l.img);const [m]=ids.splice(fr,1);ids.splice(to,0,m);ls2.forEach((l,j)=>{if(l.img!==ids[j]){l.img=ids[j];l.px=l.py=.5;l.z=1;delete l.s;delete l.ax;delete l.ay}});update()});
+     b.addEventListener('click',()=>{try{selectCell(leaves(L.root)[i])}catch(x){}})})};
+   window.__yStrip=strip;
+   const ov=$('#lOv');if(ov)new MutationObserver(()=>{clearTimeout(window.__yT);window.__yT=setTimeout(strip,60)}).observe(ov,{childList:true});setTimeout(strip,300)}
+  /* layout cards: plain heading */
+  {const h3=$('#wLay h3');if(h3){h3.className='ysub';h3.innerHTML='Choose a <i>layout</i>'}}
+  /* Keep whole photos: a switch that drives the existing button */
+  const yW=(t)=>{const ww=$('#lPanel .wwhole'),bt=ww&&ww.querySelector('button');if(!(ww&&bt)){if(t<40)setTimeout(()=>yW(t+1),250);return}if(ww&&bt){ww.classList.add('yhide');
+   const r=document.createElement('label');r.className='ysw';r.innerHTML='<span><b>Keep whole photos</b><small>The boxes change shape so nothing is cropped.</small></span><input type="checkbox" role="switch"><i></i>';
+   ww.after(r);const cb=r.querySelector('input');const B=()=>ww.querySelector('button');const isOn=()=>/crop to fill/i.test((B()||{}).textContent||'');const sync=()=>{cb.checked=isOn();r.hidden=!!ww.hidden};
+   cb.addEventListener('change',()=>{const x=B();if(x&&isOn()!==cb.checked)x.click();setTimeout(sync,80)});
+   window.__ySw=sync;setInterval(()=>{if(document.body.classList.contains('ph'))return;sync()},700)
+   /* Photo spacing: a second slider tied to the Gap control */
+   const g=$('#wLook input[type=range][data-k=gap]');if(g){const sp=document.createElement('label');sp.className='yspace';sp.innerHTML='<span>Photo spacing</span><input type="range"><output></output>';r.after(sp);
+    const ri=sp.querySelector('input'),o=sp.querySelector('output');const sy=()=>{ri.min=g.min;ri.max=g.max;if(document.activeElement!==ri)ri.value=g.value;o.textContent=g.value+' px'};
+    ri.addEventListener('input',()=>{g.value=ri.value;g.dispatchEvent(new Event('input',{bubbles:true}));o.textContent=ri.value+' px'});setInterval(()=>{if(!document.body.classList.contains('ph'))sy()},500);sy()}}};yW(0);
+  /* border cards: their own heading */
+  {const h3=$('#wLook h3');if(h3){h3.className='ysub';h3.innerHTML='Choose a <i>border</i>'}}
+  {const d=$('#lPanel details.cust summary small');if(d)d.textContent='More layout options: shape, caption, watermark, saved settings'}
+  /* the next step, always in view */
+  {const o=$('#lOrder');if(o){const f=document.createElement('div');f.id='yNext';f.className='ynext';f.innerHTML='<button type="button" class="go"></button><p></p>';P.appendChild(f);
+   const b=f.querySelector('button'),n=f.querySelector('p');b.addEventListener('click',()=>o.click());
+   setInterval(()=>{if(document.body.classList.contains('ph'))return;b.textContent=(o.textContent||'Send to Print shop').trim();b.classList.toggle('smpwait',o.classList.contains('smpwait'));const sn=$('#smpNote');n.textContent=sn&&!sn.hidden?sn.textContent:'You can check everything before you pay.'},600)}}
+  /* Adjust photo (stage 04): the panel for one photo */
+  {const S=$('#lSel');if(S){S.classList.add('yadj');
+   const top=document.createElement('div');top.className='yadjtop';top.innerHTML='<h2 class="ytitle">Adjust <i>photo.</i></h2><button type="button" class="yback">← All photos</button><div class="yadjrow"><canvas width="240" height="170"></canvas><p>Drag the photo on the print to choose the part that shows.</p></div>';
+   S.prepend(top);const cv=top.querySelector('canvas');
+   top.querySelector('.yback').addEventListener('click',()=>$('#lSelDone').click());
+   {const lb=$('#lSelS')&&$('#lSelS').closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.textContent='Zoom'}
+   const fit=document.createElement('div');fit.className='yfit';fit.innerHTML='<button type="button" data-f="fill">Fill the box</button><button type="button" data-f="fit">Fit whole photo</button>';
+   ($('#lSelS').closest('label')).after(fit);
+   const cell=()=>{const c=(G&&G.cells||[]).find(x=>x&&x.n===selN);return c};
+   const fitV=()=>{const c=cell(),m=selN&&IM.get(selN.img);if(!c||!m||!m.w)return 1;const a=m.w/m.h,b=c.ow/c.oh;return Math.min(a/b,b/a)};
+   fit.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!selN)return;snap(true);if(b.dataset.f==='fill'){delete selN.s}else{selN.s=Math.max(.1,Math.round(fitV()*100)/100);selN.ax=selN.ay=.5}update();lSelSync(true);setTimeout(()=>window.__yOn&&window.__yOn(),0)});
+   {const pz=$('#lSelPos');if(pz){const q=document.createElement('p');q.className='yh';q.textContent='Which part shows';pz.closest('.row').before(q)}}
+   {const r=$('#lSelReset');if(r)r.textContent='Reset crop'}
+   const act=document.createElement('div');act.className='yacts';act.innerHTML='<button type="button" class="ghost" data-y="rep">Replace photo</button><button type="button" class="ylink" data-y="del">Remove photo</button><button type="button" class="go" data-y="done">Done</button>';S.appendChild(act);
+   act.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!selN)return;const n=selN;
+    if(b.dataset.y==='done')return $('#lSelDone').click();
+    if(b.dataset.y==='rep')return pick(false,async f=>{const ids=await loadMany(f.slice(0,1));if(ids[0]){snap(true);n.img=ids[0];n.px=n.py=.5;n.z=1;delete n.s;removeUnused();update();try{smpBar()}catch(x){}}});
+    if(b.dataset.y==='del'){snap(true);makeEmpty(n,0);try{removeUnused()}catch(x){}update();try{smpBar()}catch(x){}}});
+   const on=()=>{const a=!S.hidden&&!document.body.classList.contains('ph');document.body.classList.toggle('yadjon',a);if(!a)return;
+    const m=selN&&IM.get(selN.img),x=cv.getContext('2d');x.fillStyle='#efede8';x.fillRect(0,0,cv.width,cv.height);
+    if(m&&m.th){const t=m.th,tw=t.width||t.naturalWidth,th=t.height||t.naturalHeight,k=Math.min(cv.width/tw,cv.height/th);x.drawImage(t,(cv.width-tw*k)/2,(cv.height-th*k)/2,tw*k,th*k)}
+    const v=selN&&selN.s;fit.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==='fill'?String(!v||v===1):String(!!v&&Math.abs(v-fitV())<.02)));
+    P.scrollTop=0};
+   window.__yOn=on;
+   new MutationObserver(on).observe(S,{attributes:true,attributeFilter:['hidden']});
+   ['#lSelS','#lSelSn'].forEach(q=>{const i=$(q);if(i)i.addEventListener('input',()=>setTimeout(on,0))})}}
+  const st=document.createElement('style');st.textContent=`
+body:not(.ph) #lPanel{--blue:#3d82c4;display:flex;flex-direction:column}
+body:not(.ph) #lPanel .ytitle{margin:14px 0 10px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+body:not(.ph) #lPanel .ytitle i{color:#4a90c8}
+body.ph #yHead,body.ph #yStrip,body.ph #yCount,body.ph #yNext,body.ph .ysw,body.ph .yspace,body.ph .yadjtop,body.ph .yfit,body.ph .yacts,body.ph .yh{display:none!important}
+body:not(.ph) #lPanel .ysub{margin:0 0 8px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:24px;letter-spacing:0;text-transform:none;background:none;padding:0;color:var(--ink);display:block;width:auto}
+body:not(.ph) #lPanel .ysub i{color:var(--ink)}
+body:not(.ph) #lPanel .yphotos>h3{display:none}
+body:not(.ph) #lPanel .yphotos>.row{display:flex;align-items:center;gap:12px}
+body:not(.ph) #lAdd{flex:1;background:#1d1d1c!important;color:#fff!important;border-color:#1d1d1c!important;min-height:44px;font-weight:600;justify-content:center}
+body:not(.ph) #lAdd svg{stroke:#fff}
+body:not(.ph) #lDir2{background:none!important;border:0!important;text-decoration:underline;padding:6px 2px!important;min-height:0;font-size:13px;color:var(--ink)}
+body:not(.ph) .ycount{margin:10px 0 6px;font-size:13px;color:var(--mute)}
+body:not(.ph) .ystrip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+body:not(.ph) .yth{flex:0 0 auto;width:64px;height:46px;padding:0;border:2px solid transparent;border-radius:4px;background:none;cursor:grab;position:relative;overflow:hidden}
+body:not(.ph) .yth canvas{display:block;width:100%;height:100%}
+body:not(.ph) .yth.over{border-color:var(--blue)}body:not(.ph) .yth.drag{opacity:.4}
+body:not(.ph) #wLay .wcard[aria-pressed=true],body:not(.ph) #wLook .wcard[aria-pressed=true]{border-color:var(--blue)!important;box-shadow:0 0 0 1px var(--blue)!important;position:relative}
+body:not(.ph) #wLay .wcard[aria-pressed=true]::after,body:not(.ph) #wLook .wcard[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;line-height:20px;text-align:center;font-weight:700}
+body:not(.ph) #wLay>.hint:not(.wplus){display:none}
+body:not(.ph) .yhide{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ysw{display:flex;align-items:center;gap:12px;margin:14px 0 0;cursor:pointer}.ysw[hidden]{display:none!important}
+.ysw span{flex:1;display:grid;gap:2px}.ysw b{font-weight:600;font-size:14px}.ysw small{font-size:12.5px;color:var(--mute)}
+.ysw input{position:absolute;opacity:0;pointer-events:none}
+.ysw i{flex:0 0 auto;width:40px;height:22px;border-radius:11px;background:#cfcbc4;position:relative;transition:background .2s}
+.ysw i::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.ysw input:checked+i{background:#3d82c4}.ysw input:checked+i::after{left:20px}.ysw input:focus-visible+i{outline:2px solid #3d82c4;outline-offset:2px}
+.yspace{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin:14px 0 4px;font-size:14px;font-weight:600}
+.yspace input{width:100%;accent-color:#3d82c4}.yspace output{font-weight:400;font-size:13px;color:var(--mute);min-width:48px;text-align:right}
+body:not(.ph) .ynext{position:sticky;bottom:-28px;margin:auto -18px -28px;padding:12px 18px 16px;background:var(--panel);border-top:1px solid var(--line);z-index:3}
+body:not(.ph) .ynext button{width:100%;min-height:46px;font-weight:600}
+body:not(.ph) .ynext p{margin:6px 0 0;font-size:12.5px;color:var(--mute);text-align:center}
+body:not(.ph) #lOrder,body:not(.ph) #smpNote{display:none!important}
+body.yadjon:not(.ph) #lPanel>*:not(#lSel){display:none!important}
+body.yadjon:not(.ph) #lSel{display:block!important}
+body:not(.ph) #lSel>h3,body:not(.ph) #lSel #lSelName,body:not(.ph) #lSel>p.hint,body:not(.ph) #lSelDone{display:none!important}
+body:not(.ph) .yback{appearance:none;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);padding:4px 0;margin:0 0 12px;cursor:pointer}
+body:not(.ph) .yadjrow{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;margin:0 0 18px}
+body:not(.ph) .yadjrow canvas{width:120px;height:85px;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+body:not(.ph) .yadjrow p{margin:0;font-size:13px;color:var(--mute);line-height:1.45}
+body:not(.ph) #lSel label.f{font-weight:600;font-size:14px}
+body:not(.ph) #lSel input[type=range]{accent-color:#3d82c4}
+.yfit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
+.yfit button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:var(--r,4px);font:inherit;font-size:13.5px;padding:10px 8px;min-height:42px;cursor:pointer;color:var(--ink)}
+.yfit button[aria-pressed=true]{border-color:#3d82c4;box-shadow:0 0 0 1px #3d82c4;background:#f1f7fc}
+body:not(.ph) #lSel .yh{margin:6px 0 8px;font-size:14px;font-weight:600}
+.yacts{display:grid;gap:10px;margin:22px 0 0}
+.yacts .ghost{min-height:44px}.yacts .go{min-height:46px;font-weight:600}
+.yacts .ylink{appearance:none;border:0;background:none;font:inherit;font-size:13.5px;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px}`;
+  document.head.appendChild(st)}}
  /* ----- Border template: tap a look on the start page and a blank print with that border appears ----- */
  {const bs=document.createElement('style');bs.textContent=`
 #wBTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;background:var(--easel)}
