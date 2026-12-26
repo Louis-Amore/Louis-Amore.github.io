@@ -3849,6 +3849,30 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
  /* start page: a layout card opens its empty frame; a border card opens the photo picker with that look */
  document.addEventListener('click',e=>{const a=e.target.closest('[data-lp]');if(a){e.stopPropagation();e.preventDefault();tplOpen(a.dataset.lp);return}
   const b=e.target.closest('[data-bp]');if(b){e.stopPropagation();e.preventDefault();btOpen(b.dataset.bp)}},true);
+
+ /* phone start screen, design 5D (Louis, 26 Dec 2026): the chosen look shown big on a wall, both lists with names and photo counts, one button.
+    On a phone a tap on a look only chooses it; the button opens it and the photo picker together. */
+ {const ss=$('#startScr');if(ss){
+  const N={side:2,across:3,big:3,grid:4},WALL={side:'#f6e2e3',across:'#dbeee6',big:'#f6eec4',grid:'#d9e2cf',clean:'#f6e2e3',gallery:'#e7e1ee',black:'#dbeee6',polaroid:'#f6eec4'};
+  const hero=document.createElement('div');hero.id='sHero';hero.innerHTML='<div class="hw"><div class="hf"></div><div class="hc"></div></div>';
+  const go=document.createElement('div');go.id='sGo';go.innerHTML='<button type="button" class="go"></button>';
+  const sc=ss.querySelector('.sc');if(sc){ss.insertBefore(hero,sc);ss.appendChild(go);ss.classList.add('v5d')}
+  ss.querySelectorAll('.scard[data-s=layout] .spre,.scard[data-s=border] .spre').forEach(sp=>{const lay=!!sp.closest('[data-s=layout]');
+   const h=document.createElement('div');h.className='sh5';h.innerHTML=lay?'Several photos <i>in one print</i>':'One photo <i>with a border</i>';sp.before(h);
+   sp.querySelectorAll('button').forEach(b=>{const n=lay?N[b.dataset.lp]:1;const e=document.createElement('em');e.textContent=n+(n>1?' photos':' photo');b.appendChild(e)})});
+  let SEL=null;
+  const sel=b=>{if(!b)return;SEL=b;ss.querySelectorAll('.spre button').forEach(x=>x.classList.toggle('sel',x===b));
+   const k=b.dataset.lp||b.dataset.bp,n=b.dataset.lp?N[k]:1,w=hero.querySelector('.hw'),f=hero.querySelector('.hf');
+   w.style.background=WALL[k]||'#dbeee6';f.innerHTML='';const pv=b.querySelector('.pv').firstElementChild;if(pv)f.appendChild(pv.cloneNode(true));
+   f.dataset.k=k;f.classList.toggle('bd',!!b.dataset.bp);
+   hero.querySelector('.hc').innerHTML='<b>'+b.querySelector('small').textContent+'</b><span> · '+n+(n>1?' photos':' photo')+'</span>';
+   go.firstChild.textContent=n>1?'Choose '+n+' photos':'Choose a photo'};
+  window.addEventListener('click',e=>{if(!document.body.classList.contains('ph'))return;const b=e.target.closest('#startScr .spre button');if(!b)return;
+   e.stopPropagation();e.preventDefault();sel(b)},true);
+  go.firstChild.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(!SEL)return;const k=SEL.dataset.lp;
+   if(k){tplOpen(k);pick(false,f=>tplFill(0,f))}
+   else{btOpen(SEL.dataset.bp);pick(false,f=>{if(!f.length)return;WPREF.blook=BK;bt.hidden=true;sendTo.border(f)})}});
+  sel(ss.querySelector('[data-lp=across]'))}}
  /* ----- Border template: tap a look on the start page and a blank print with that border appears ----- */
  {const bs=document.createElement('style');bs.textContent=`
 #wBTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;background:var(--easel)}
@@ -4405,6 +4429,42 @@ html body.ph.ph-shop .shoph{font:400 34px/1 "Instrument Serif",Georgia,serif!imp
 html body.ph.ph-shop .top #undo,html body.ph.ph-shop .top #redo{display:none!important}
 html body.ph .modes .pcount{font:600 10px/16px "Schibsted Grotesk",sans-serif!important;min-width:16px;height:16px;letter-spacing:0;background:#ffffff!important;color:#26302a!important}
 html body.ph .modes{gap:10px!important}
+
+/* start screen, design 5D (Louis, 26 Dec 2026): big look on a wall, both lists named, one button at the bottom */
+#sHero,#sGo,.spre em{display:none}
+body.ph #startScr.v5d:not([hidden]){padding:0!important;display:flex!important;flex-direction:column;align-items:stretch!important}
+body.ph #startScr.v5d{padding:0!important}
+body.ph #startScr.v5d>h1{display:none!important}
+body.ph #startScr.v5d #sHero{display:block;flex:none;width:100%;align-self:stretch}
+#sHero .hw{position:relative;height:min(290px,34dvh);display:grid;place-items:center;transition:background .3s}
+#sHero .hf{padding:10px;background:#1f1f1f;box-shadow:0 14px 26px rgba(0,0,0,.25);--ph:min(150px,19dvh);margin-top:-26px}
+#sHero .hf.bd{padding:0;background:none;box-shadow:none}
+#sHero .g{display:grid;gap:3px;box-sizing:border-box;height:var(--ph);background:#fff;padding:6px}
+#sHero .g img,#sHero .g>span{width:100%;height:100%;object-fit:cover;display:block;min-height:0;min-width:0}
+#sHero .bx{display:block!important;width:auto!important;height:auto!important;box-shadow:0 12px 24px rgba(0,0,0,.22)}
+#sHero .bx img{display:block;width:calc(var(--ph) * 1.25);height:auto;aspect-ratio:3/2;object-fit:cover}
+#sHero [data-k=clean] .bx{padding:6px!important}
+#sHero [data-k=gallery] .bx{padding:14px 14px 32px!important}
+#sHero [data-k=black] .bx{padding:13px!important}
+#sHero [data-k=polaroid] .bx{--pw:calc(var(--ph) * .95);padding:calc(var(--pw) * .076) calc(var(--pw) * .057) calc(var(--pw) * .278)!important}
+#sHero [data-k=polaroid] .bx img{width:var(--pw);aspect-ratio:1/1}
+#sHero .hc{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#1b1b1a}
+#sHero .hc b{font:400 24px/1 "Instrument Serif",Georgia,serif}
+#sHero .hc span{font-size:13px;color:#5f5c57}
+body.ph #startScr.v5d .sc{padding:12px 12px 8px!important;gap:14px!important}
+body.ph #startScr.v5d .scard:is([data-s=layout],[data-s=border]){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;align-items:stretch!important;gap:7px!important}
+body.ph #startScr.v5d .scard>h2,body.ph #startScr.v5d .scard .sb{display:none!important}
+body.ph #startScr.v5d .sh5{font:400 22px/1.1 "Instrument Serif",Georgia,serif;color:#1b1b1a}
+body.ph #startScr.v5d .sh5 i{color:#8fb3d9}
+body.ph #startScr.v5d .spre{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:none!important;--ph:min(10.5vw,5dvh)!important;gap:7px!important}
+body.ph #startScr.v5d .spre button{padding:9px 3px 8px!important;gap:4px!important;align-content:start!important}
+body.ph #startScr.v5d .spre .pv{height:calc(var(--ph) * 1.3)!important}
+body.ph #startScr.v5d .spre small{display:block!important;font-size:12px!important;line-height:1.15!important}
+body.ph #startScr.v5d .spre em{display:block;font-style:normal;font-size:11px;line-height:1.1;color:#6d6a64}
+body.ph #startScr.v5d .spre button.sel{border:2px solid #1b1b1a!important;padding:8px 2px 7px!important}
+body.ph #startScr.v5d #sGo{display:block;position:sticky;bottom:0;margin-top:auto;padding:12px 14px 16px;background:linear-gradient(rgba(235,235,233,0),#ebebe9 30%)}
+body.ph #startScr.v5d #sGo{width:100%;box-sizing:border-box;align-self:stretch}
+body.ph #startScr.v5d #sGo .go{display:block!important;width:100%!important;max-width:none!important;height:50px!important;font-size:17px!important;border-radius:8px!important}
 </style>
 <script>
 (()=>{
@@ -4696,6 +4756,5 @@ window.tychPhone=()=>on;
 render();setTimeout(render,300);setTimeout(render,1500);
 })();
 </script>
-
 </body>
 </html>
