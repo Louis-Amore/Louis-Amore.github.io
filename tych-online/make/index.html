@@ -486,6 +486,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 #startScr .sc{grid-template-columns:repeat(2,minmax(0,410px))!important;justify-content:center}
 @media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)!important}}
 .kick{margin:0 0 8px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#3d76a6,var(--acc))}
+.peditlast{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 20px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff}.peditlast[hidden]{display:none}.peditlast span{font-size:13px;color:var(--mute);flex:1;min-width:200px}
 .shoph{margin:0 0 22px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.01em;line-height:1.1}
 .pitem{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start;padding:28px 0;border-top:1px solid var(--ink)}
 .pitem+.pitem{border-top-color:var(--line)}
@@ -1075,6 +1076,7 @@ body.paid .pdl{display:none!important}
   <div class="shopwrap">
    <p class="kick">Print shop</p>
    <h2 class="shoph">Your prints</h2>
+   <div class="peditlast" id="pEditLast" hidden><button type="button" class="ghost">Edit your design</button><span>Your layout and photos are saved on this device, so you can change it and add it again.</span></div>
    <div class="pstage" id="pStage" hidden><div id="pScene" title="Click to see it bigger"></div>
     <div class="pstage-bar"><p class="pstage-cap" id="pStageCap"></p><div class="seg" id="pRoomSeg" role="group" aria-label="View"><button type="button" data-room="0">Room</button><button type="button" data-room="1">Close-up</button></div></div></div>
    <div class="pthanks" id="pThanks" hidden></div>
@@ -2537,7 +2539,7 @@ if(SIMPLE_PANEL){(function(){
   let prevR=L.ratio!=='auto'?L.ratio:'4:5';
   const nm=r=>{const t=SH.find(x=>x[0]===r);return t?t[1]:r};
   const sync=()=>{const auto=L.ratio==='auto';if(!auto)prevR=L.ratio;nb.classList.toggle('on',auto);
-   nb.textContent=auto?'Crop to fill the boxes':'Keep original size';
+   nb.textContent=auto?'Crop to fill the boxes':'Keep my whole photo, no cropping';
    nh.textContent=auto?`Goes back to ${nm(prevR)}, the ratio you had before.`:'The boxes change shape to fit each photo.'};
   nb.onclick=()=>{const r=L.ratio==='auto'?prevR:'auto',o=$(`#lRatio button[data-ratio="${r}"]`);if(o)o.click();setTimeout(sync,0)};
   new MutationObserver(sync).observe($('#lRatio'),{subtree:true,attributes:true,attributeFilter:['aria-pressed']});sync()}
@@ -2894,14 +2896,14 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
  const NAMES={layout:'Layout',border:'Border',carousel:'Carousel',contact:'Contact sheet',shop:'Print shop'};
  const ALL={
   layout:[
-   {el:()=>$('#lBoard'),t:'Welcome to Tych Online! Here’s your print: we’ve laid out your photos and picked a border colour from them.'},
+   {el:()=>$('#lBoard'),t:'Welcome to Tych Online! Here’s your print: we’ve laid out your photos with a clean white border.'},
    {el:()=>$('#wLay'),t:'Try another layout. Each one is shown with your own photos.'},
    {el:()=>$('#wLook'),t:'Pick a border: border, spacing and colour in one tap.'},
    {el:()=>$('#lCv'),t:'Drag one photo onto another to swap them. Drop new photos on an edge to add them.'},
    {el:()=>$('#lPanel details.cust>summary'),t:'Want more control? Everything else is under Customise.'},
    {el:()=>$('#lOrder'),t:'Happy with it? Send it to the Print shop to choose the size and the frame.'}],
   border:[
-   {el:()=>$('#bCv'),t:'Welcome! Here’s your photo, with a border coloured from it.'},
+   {el:()=>$('#bCv'),t:'Welcome! Here’s your photo with its border. Try another look below.'},
    {el:()=>$('#wBLook'),t:'Pick a border in one tap.'},
    {el:()=>$('#bPick2'),t:'Add more photos to give them all the same border.'},
    {el:()=>$('#mB details.cust>summary'),t:'Fine-tune the sizes, colour and captions under Customise.'},
@@ -3474,13 +3476,31 @@ addEventListener('pageshow',e=>{if(e.persisted){const b=$('#pGo');if(b){b.disabl
   let r=null;for(let n=0;n<4&&!r;n++){try{r=await ckJSON('/api/paid?session='+encodeURIComponent(sid))}catch(e){await new Promise(z=>setTimeout(z,1500))}}
   if(!r){show('<h3>Thank you!</h3><p>We couldn’t confirm your payment just now. If you paid, a receipt is on its way to your email.</p>');return}
   if(!r.paid){show(`<h3>Almost there</h3><p>Your bank is still confirming the payment for order <b>${esc(r.order)}</b>. You’ll get an email when it goes through.</p>`);return}
-  SHOP.length=0;FULL.clear();try{sessionStorage.removeItem('tychweb.ck')}catch(e){}shopSave();shopRender();
+  SHOP.length=0;FULL.clear();try{sessionStorage.removeItem('tychweb.ck')}catch(e){}shopSave();shopRender();DSN.del();$('#pEditLast').hidden=true;
   show(`${TK_ANIM}<h3>Thank you! Your order is in.</h3><p>Order <b>${esc(r.order)}</b>. A receipt is on its way to ${esc(r.email||'your email')}. Your prints are made to order and posted to you, tracked. They’re usually with you in ${pWhen(PSET.country)}.</p>${r.test?'<p class="ptest"><b>Test order:</b> nothing was charged and nothing will be printed.</p>':''}${r.orderUrl?`<p>Your receipt email has a link to <a href="${esc(r.orderUrl)}" target="_blank" rel="noopener">your order page</a> too, so you can download your files later (for 30 days).</p>`:''}${r.files&&r.files.length?`<p>Your print files, to keep:</p><ul>${r.files.map((f,i)=>`<li><a href="${esc(f.url)}" download="Tych-${esc(r.order)}-${i+1}.jpg" target="_blank" rel="noopener">Download print ${i+1}</a> · ${esc(f.about)}</li>`).join('')}</ul>`:''}<p class="tkshare">Love it on the wall? Come and share your Tych <a href="${IG_URL}" target="_blank" rel="noopener" aria-label="Tych Online on Instagram"><img src="../img/instagram.png" width="30" height="30" alt="Instagram"></a><a href="${FB_URL}" target="_blank" rel="noopener" aria-label="Tych Online on Facebook"><img src="../img/facebook.png" width="30" height="30" alt="Facebook"></a></p>`)},300)})();
+/* Keep the design across the trip to Stripe (Louis, 26 Dec 2026): when a layout goes to the Print shop, its arrangement and its photos
+   are saved in this browser (IndexedDB; the photos never leave the device). Back from Stripe, Edit your design opens it again. */
+const DSN={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('tych-design',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+ async put(v){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('d','readwrite');t.objectStore('d').put(v,'last');t.oncomplete=ok;t.onerror=()=>no(t.error)})},
+ async get(){const db=await this.open();return new Promise((ok,no)=>{const r=db.transaction('d').objectStore('d').get('last');r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})},
+ async del(){try{const db=await this.open();db.transaction('d','readwrite').objectStore('d').delete('last')}catch(e){}}};
+function dsnIds(n,a=[]){if(!n)return a;if(n.t==='i')a.push(n.img);else(n.k||[]).forEach(c=>dsnIds(c,a));return a}
+async function dsnSave(){try{if(!L.root)return;const ids=[...new Set(dsnIds(L.root))],files=ids.map(id=>({id,file:(IM.get(id)||{}).file})).filter(x=>x.file);
+ if(files.length!==ids.length)return;const st={};for(const k in L)if(k!=='root')st[k]=L[k];
+ await DSN.put({at:Date.now(),L:st,root:JSON.parse(JSON.stringify(L.root)),files})}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('#lOrder'))dsnSave()},true);
+async function dsnShow(){const b=$('#pEditLast');if(!b)return;let d=null;try{d=await DSN.get()}catch(e){}b.hidden=!(d&&SHOP.length&&!L.root)}
+$('#pEditLast button').addEventListener('click',async()=>{const btn=$('#pEditLast button');btn.disabled=true;
+ try{const d=await DSN.get();if(!d){$('#pEditLast').hidden=true;return}const map={};
+  for(const x of d.files)map[x.id]=await loadImg(x.file);
+  const fix=n=>{if(n.t==='i')n.img=map[n.img];else(n.k||[]).forEach(fix);return n};
+  Object.assign(L,d.L);L.root=fix(d.root);try{startScr.close()}catch(e){}setMode('layout');try{lEmpty.hidden=true}catch(e){}try{syncL()}catch(e){}update();$('#pEditLast').hidden=true}
+ catch(e){toast('Sorry, that design couldn’t be opened again.')}finally{btn.disabled=false}});
 const _setMode=setMode;
 setMode=function(m){const shop=m==='shop';$('#mP').hidden=!shop;$('#tabP').setAttribute('aria-selected',shop);
  if(!shop){const r=_setMode(m);editUI();return r}
  ['#mL','#mB','#mC','#mK'].forEach(x=>$(x).hidden=true);['#tabL','#tabB','#tabC','#tabK'].forEach(x=>$(x).setAttribute('aria-selected',false));
- mode='shop';try{undoUI()}catch(e){}shopRender()};
+ mode='shop';try{undoUI()}catch(e){}shopRender();dsnShow()};
 const viewShop=()=>setMode('shop');
 /* the two big buttons under each print: their words start in the same place (the shorter one just ends sooner) */
 {const eq=()=>$$('#pList .pleft').forEach(pl=>{const ls=[...pl.querySelectorAll('.plbl')];if(ls.length<2)return;ls.forEach(l=>{l.style.letterSpacing='';l.style.minWidth=''});
@@ -3703,7 +3723,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   if(!quiet)snap(true);L.root=norm(c[2](lv()));L.warr=k;
   /* every box is the size the layout's name says: Three across = three equal boxes, Stacked = equal rows, A grid = equal cells,
      One big = a big box with equal small ones; photos are cropped to fill (Louis, 25 Dec 2026). Mixed sizes keeps fitting the photos. */
-  if(!o.fr&&k!=='mix'){const top=(k==='big'||k==='top')?[2,1]:null;
+  if(!o.fr&&k!=='mix'&&!window.__wWhole){const top=(k==='big'||k==='top')?[2,1]:null;
    const eqz=(nd,sh)=>{if(!nd||nd.t==='i')return;nd.k.forEach(ch=>eqz(ch,null));const s=sh||nd.k.map(()=>1),A=nd.k.map(ch=>meas(ch,L.gap).A);nd.f=nd.k.map((ch,j)=>nd.t==='r'?s[j]/A[j]:s[j]*A[j])};
    eqz(L.root,top);if(L.ratio==='auto'){const n1=leaves(L.root).length;L.ratio=k==='stack'||k==='top'||k==='grid'?'4:5':k==='across'&&n1>=4?'16:9':'3:2';try{syncL()}catch(e){}}}
   if(o.fr){L.ratio=o.ratio;try{syncL()}catch(e){}const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}L.arr=k==='grid'?'g':k==='mix'?'m':k==='across'||k==='side'?'r':k==='stack'?'c':'w';L.arrShape=shapeOf(L.root);update()}
@@ -3902,11 +3922,11 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
  /* under Pick a layout: show the photos whole, or fill the boxes again; a note when a photo is cropped a lot */
  const crop=document.createElement('div');crop.className='wwhole';crop.hidden=true;sLay.appendChild(crop);let WPREV=null;
  crop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snap(true);
-  if(L.ratio==='auto'){L.ratio=WPREV||'3:2';WPREV=null}else{WPREV=L.ratio;L.ratio='auto';if(L.root&&L.root.t==='c'&&L.root.k&&L.root.k.length===2&&L.root.k.every(x=>x.t==='i'))L.root.t='r'}try{syncL()}catch(e){}update()});
+  if(L.ratio==='auto'){L.ratio=WPREV||'3:2';WPREV=null;window.__wWhole=false}else{WPREV=L.ratio;L.ratio='auto';window.__wWhole=true;if(L.root&&L.root.t==='c'&&L.root.k&&L.root.k.length===2&&L.root.k.every(x=>x.t==='i'))L.root.t='r'}try{syncL()}catch(e){}update()});
  function cropCheck(){if(!L.root||!G||!G.cells){crop.hidden=true;return}
   if(L.ratio==='auto'){crop.hidden=!WPREV;crop.innerHTML='<button type="button" class="ghost">Crop to fill the boxes</button><p>Your photos aren’t cropped, so the boxes fit each photo’s shape.</p>';return}
   let worst=0,up=false;G.cells.forEach(c=>{const m=IM.get(c.n.img);if(!m)return;const ia=m.w/m.h,ca=c.w/c.h,loss=1-Math.min(ia/ca,ca/ia);if(loss>worst){worst=loss;up=ia<ca}});
-  crop.hidden=false;crop.innerHTML='<button type="button">Keep original size</button><p class="wsub">The boxes change shape to fit each photo.</p>'+(worst>=.45?`<p><b>A${up?'n upright':' wide'} photo is cropped a lot.</b> Drag it on the print to choose the part you want.</p>`:'<p>Photos fill their boxes. Drag one on the print to choose the part you want.</p>')}
+  crop.hidden=false;crop.innerHTML='<button type="button">Keep my whole photo, no cropping</button><p class="wsub">The boxes change shape to fit each photo.</p>'+(worst>=.45?`<p><b>A${up?'n upright':' wide'} photo is cropped a lot.</b> Drag it on the print to choose the part you want.</p>`:'<p>Photos fill their boxes. Drag one on the print to choose the part you want.</p>')}
 
  /* ----- Limits (silent), so a huge drop can't freeze the page: 200 photos in all, 20 in one layout, 100 in Border ----- */
  {const TOTAL=200,LMAX=20,BMAX=100,used=()=>IM.size+BF.length,inL=()=>L.root?leaves(L.root).length:0;
