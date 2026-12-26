@@ -2924,7 +2924,7 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
    {el:()=>$('#cSwipe'),t:'Check it on a phone preview: swipe through, just like Instagram.'},
    {el:()=>$('#cExport'),t:'Export the slides, numbered in order, ready to post.'}],
   shop:[
-   {el:()=>$('#pStage'),t:'Your print, to scale on a shelf. Switch between Room and Close-up.'},
+   {el:()=>(!document.body.classList.contains('ph')&&innerWidth>=1100&&$('#ysLeft .ysbig'))||$('#pStage'),t:'Your print, as it will look. Bigger prints can be seen in a room, smaller ones on a shelf further down.'},
    {el:()=>$('#pList .pedit'),t:'Want to change something? Tap this to go back and change it. Send it again and it replaces this one.'},
    {el:()=>SHOP.length>1&&$('#pList .pimg'),t:'Tap a print to put it on the shelf.'},
    {el:()=>{const e=$('#pList select[data-k=size]');return e&&(e.closest('label')||e)},t:'Pick the size. Only sizes your photos are sharp enough for are offered.'},
@@ -3297,7 +3297,7 @@ async function addFinished(file){const msg=$('#pFileMsg'),say=(t,w)=>{if(msg){ms
  const name=(file.name||'Your image').replace(/\.[a-z0-9]+$/i,'').slice(0,80)||'Your image',id=shopAdd('Finished image',name,cv,file,null);cv.width=cv.height=0;if(!id)return false;
  const it=SHOP.find(v=>v.id===id);if(it){it.bg=bg;it.px=[W,H];shopSave()}
  say(Math.max(W,H)<1754?`Added. It is quite small (${W} × ${H} pixels), so it may look soft even at A4.`:`Added: ${W} × ${H} pixels. Choose the size and finish above.`,Math.max(W,H)<1754);
- const z=$('#pFile');z&&z.classList.remove('hl');try{shopRender()}catch(e){}setTimeout(()=>{const a=document.querySelector(`.pitem[data-i="${SHOP.findIndex(v=>v.id===id)}"]`);a&&a.scrollIntoView({behavior:'smooth',block:'start'})},80);return true}
+ const z=$('#pFile');z&&z.classList.remove('hl');try{shopRender()}catch(e){}setTimeout(()=>{const a=document.querySelector(`.pitem[data-i="${SHOP.findIndex(v=>v.id===id)}"]`);if(!document.body.classList.contains('ph')&&innerWidth>=1100){const st=document.querySelector('#mP .stage');if(st)st.scrollTop=0;return}a&&a.scrollIntoView({behavior:'smooth',block:'start'})},80);return true}
 /* the print file's pixel size, so the Print shop only offers sizes the photos are sharp enough for */
 async function measure(id,full){try{const b=await createImageBitmap(full.blob||full),it=SHOP.find(x=>x.id===id);if(it){it.px=[b.width,b.height];shopSave();if(document.body.dataset.mode==='shop'||$('#pList'))shopRender()}b.close&&b.close()}catch(e){}}
 /* MIN_PPI: below this many pixels per inch of picture a print starts to look soft. Bigger sizes are simply not offered (A4 always is). */
@@ -3395,7 +3395,7 @@ function viewWall(i){const it=SHOP[i];if(!it)return;const R=P_ROOMS[ROOM_I],v=$(
  const fr=isFramed(it);
  v.querySelector('.fcapt').innerHTML=`<b>${esc(it.kind)}</b>${esc(pieceText(it))}${fr?`, ${it.fit==='border'?(it.bg?'border':'white border'):esc((P_MOUNTS[it.mount|0]||P_MOUNTS[0])[0].toLowerCase())+' mount'}, ${esc(glazeOf(it).short)}`:''}, ${esc(paperOf(it).short)}. <span class="fscale">${R.fit?'Close-up, not to scale.':'Shown to scale, leaning on a shelf.'} Colours on screen are a guide.</span>`;
  v.hidden=false;setTimeout(()=>v.querySelector('.fx').focus(),30)}
-$('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const it=SHOP[+b.dataset.pick];if(it){SEL=it.id;stageRender();$('#pStage').scrollIntoView({behavior:'smooth',block:'nearest'})}}});
+$('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const it=SHOP[+b.dataset.pick];if(it){SEL=it.id;stageRender();(document.body.classList.contains('ph')||innerWidth<1100?$('#pStage'):$('#ysLeft')||$('#pStage')).scrollIntoView({behavior:'smooth',block:'nearest'})}}});
 $('#pScene').addEventListener('click',()=>{const i=selIdx();if(i>=0)viewWall(i)});
 $('#pRoomSeg').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM_I=+b.dataset.room;try{localStorage.setItem('tychweb.room',ROOM_I)}catch(x){}stageRender()});
 {const v=$('#fView'),close=()=>{v.hidden=true};v.querySelector('.fx').onclick=close;v.addEventListener('click',e=>{if(e.target===v)close()});v.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
@@ -4172,7 +4172,8 @@ body.ph #startScr .gtabs{gap:6px;margin-bottom:14px}body.ph #startScr .gtabs but
     ri.addEventListener('input',()=>{g.value=ri.value;g.dispatchEvent(new Event('input',{bubbles:true}));o.textContent=ri.value+' px'});setInterval(()=>{if(!document.body.classList.contains('ph'))sy()},500);sy()}}};yW(0);
   /* border cards: their own heading */
   {const h3=$('#wLook h3');if(h3){h3.className='ysub';h3.innerHTML='Choose a <i>border</i>'}}
-  {const d=$('#lPanel details.cust summary small');if(d)d.textContent='More layout options: shape, caption, watermark, saved settings'}
+  {const d=$('#lPanel details.cust summary small');if(d)d.textContent='Shape, caption, watermark, saved settings'}
+  setTimeout(()=>$$('details.cust>summary').forEach(sm=>{const t=[...sm.childNodes].find(n=>n.nodeType===3&&/customise/i.test(n.textContent));if(t)t.textContent='More options'}),400);
   /* the next step, always in view */
   {const o=$('#lOrder');if(o){const f=document.createElement('div');f.id='yNext';f.className='ynext';f.innerHTML='<button type="button" class="go"></button><p></p>';P.appendChild(f);
    const b=f.querySelector('button'),n=f.querySelector('p');b.addEventListener('click',()=>o.click());
@@ -4264,7 +4265,7 @@ body:not(.ph) #lSel .yh{margin:6px 0 8px;font-size:14px;font-weight:600}
   {
    /* Adjust border: width and colour */
    const a=document.createElement('div');a.className='yadjb';
-   a.innerHTML='<h3 class="ysub">Adjust <i>border</i></h3><label class="yspace"><span>Border width</span><input type="range"><output></output></label><div class="ycol"><span>Colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><div class="ycolbox" hidden></div>';
+   a.innerHTML='<h3 class="ysub">Adjust <i>border</i></h3><label class="yspace"><span>Border width</span><input type="range"><output></output></label><div class="ycol"><span>Border colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><div class="ycolbox" hidden></div>';
    fine.before(a);
    const box=a.querySelector('.ycolbox');let cust=false;
    const all=$('#bAll'),ri=a.querySelector('input'),o=a.querySelector('output');
@@ -4278,7 +4279,7 @@ body:not(.ph) #lSel .yh{margin:6px 0 8px;font-size:14px;font-weight:600}
    /* everything else: Advanced settings, closed */
    const d=document.createElement('details');d.className='yadv';d.innerHTML='<summary>Advanced settings</summary>';fine.before(d);d.appendChild(fine);
    const fh=fine.querySelector('.wfh');if(fh)fh.hidden=true}};yB(0);
-  {const s=$('#mB .panel details.cust summary small');if(s)s.textContent='More options: film edges, caption, watermark, size'}
+  {const s=$('#mB .panel details.cust summary small');if(s)s.textContent='Film edges, caption, watermark, size'}
   /* the next step, always in view */
   {const one=$('#bShopOne'),allb=$('#bShopAll');if(one){const f=document.createElement('div');f.id='ybNext';f.className='ynext';f.innerHTML='<button type="button" class="go"></button><button type="button" class="ghost ya2" hidden></button><p>You can check everything before you pay.</p>';P.appendChild(f);
    const b1=f.querySelector('.go'),b2=f.querySelector('.ya2');b1.addEventListener('click',()=>one.click());b2.addEventListener('click',()=>allb&&allb.click());
@@ -4426,7 +4427,7 @@ body:not(.ph) #pPanel details.pcodew>summary{display:none}body:not(.ph) #mP .pit
    const pi=it&&it.querySelector('.pimg'),pc=it&&it.querySelector('.pclose>div');
    const a=pi?pi.outerHTML:'',b=pc?pc.innerHTML:'';
    const cap=(it&&it.querySelector('.prow span')||{}).textContent||'',r0=pi&&pi.getBoundingClientRect(),ar=r0&&r0.height?r0.width/r0.height:0,rk=window.__yRoom;
-   const key=a+'|'+cap+'|'+rk+'|'+(ar>=1);
+   const key=a+'|'+cap+'|'+rk+'|'+(ar>=1);if(ar)big.style.setProperty('--ar',ar.toFixed(3));
    if(key!==k1){k1=key;det.innerHTML=a;const rh=rk!=='plain'?__yRoomHTML(a,__yDims(cap),ar,rk):'';big.innerHTML=rh||a;big.classList.toggle('inroom',!!rh);const bigp=__yBig(__yDims(cap));L1.querySelector('.yrtabs').hidden=!bigp;L1.classList.toggle('small',!bigp);L1.querySelector('.yscap').textContent=rh?'Approximate size in the room':'On the wall';
     [big,det].forEach(x=>x.querySelectorAll('.pimg').forEach(c=>{c.removeAttribute('data-pick');c.removeAttribute('title')}))}
    L1.hidden=!a};
@@ -4441,7 +4442,7 @@ body.ph #ysLeft,#ysLeft[hidden]{display:none}
 body:not(.ph) #mP .yscol1{display:block;grid-column:1;grid-row:1/span 30;margin-top:8px}
 body:not(.ph) #mP .yscol1 #pStage{position:static;margin-top:0}
 body:not(.ph) #ysLeft .ysbig{display:flex;justify-content:center;align-items:center;background:#ebe8e2;padding:48px 40px;border-radius:4px}
-body:not(.ph) #ysLeft .ysbig .pimg{width:min(100%,900px,calc((100vh - 260px) * 1.35));max-width:none;cursor:default}
+body:not(.ph) #ysLeft .ysbig .pimg{width:min(100%,900px,calc((100vh - 300px) * var(--ar,1.35)));max-width:none;cursor:default}
 body:not(.ph) #ysLeft .ysbig .pimg:not(.framed){box-shadow:0 10px 30px rgba(0,0,0,.18)}
 body:not(.ph) #ysLeft .yscap{margin:10px 0 0;font-size:14px;color:var(--mute)}
 body:not(.ph) #ysLeft .ysbig.inroom{padding:0;background:none;flex-direction:column;align-items:stretch}
@@ -4481,7 +4482,7 @@ body:not(.ph) #phMag{display:none!important}
     everything else under Advanced settings */
  {const yLB=t=>{const fine=$('#wLook .wfine'),cols=$('[data-colors=L]'),all=$('#lAll');if(!(fine&&cols&&all)){if(t<60)setTimeout(()=>yLB(t+1),250);return}if($('#wLook .yadjb'))return;
   const a=document.createElement('div');a.className='yadjb';
-  a.innerHTML='<div class="ycol"><span>Colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><label class="yspace"><span>Border width</span><input type="range"><output></output></label>';
+  a.innerHTML='<div class="ycol"><span>Border colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><label class="yspace"><span>Border width</span><input type="range"><output></output></label>';
   fine.before(a);
   const ri=a.querySelector('input'),o=a.querySelector('output');
   const sy=()=>{ri.min=all.min;ri.max=all.max;ri.step=all.step||1;if(document.activeElement!==ri)ri.value=all.value;const u=($('#lUnit [aria-pressed=true]')||{}).dataset;o.textContent=all.value+(u&&u.unit==='%'?'%':u&&u.unit==='cm'?' cm':' px')};
@@ -4500,7 +4501,10 @@ body:not(.ph) #wLook .yadjb{margin:16px 0 4px}body:not(.ph) #wLook .yadjb .ycol{
 body.ph #wLook .yadjb{display:none}
 body:not(.ph) .yadv .wfine h3.hx{font-family:inherit;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;background:none;padding:0;color:var(--ink);display:block;width:auto;margin:14px 0 6px}
 body:not(.ph) .yadv .wfine .ohd{font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)}
-body:not(.ph) #lPanel details.cust>summary,body:not(.ph) .ybp details.cust>summary{background:#fff!important;border:1px solid var(--line);color:var(--ink)}`;document.head.appendChild(st)}
+body:not(.ph) :is(#lPanel,.ybp) details.cust>summary{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;color:var(--ink)!important;padding:14px 0 12px!important;min-height:0!important;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400!important;font-size:22px!important}
+body:not(.ph) :is(#lPanel,.ybp) details.cust>summary small{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-style:normal;font-size:12.5px!important;color:var(--mute);opacity:1!important}
+body:not(.ph) :is(#lPanel,.ybp) details.cust>summary::after{content:""!important;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:6px;transition:transform .2s;font-size:0!important}
+body:not(.ph) :is(#lPanel,.ybp) details.cust[open]>summary::after{content:""!important;transform:rotate(-135deg)}`;document.head.appendChild(st)}
  /* the old empty pages ("Create my own layout / border") are gone: an empty Layout or Border page shows the start screen instead (Louis, 26 Dec 2026) */
  {const chk=()=>{if(document.documentElement.classList.contains('colload'))return;const ss=$('#startScr');if(!ss||!ss.hidden)return;
    const le=$('#lEmpty'),be=$('#bEmpty'),m=(document.querySelector('.modes [aria-current=page],.modes .on,.modes [aria-pressed=true]')||{}).id||'';
@@ -4525,8 +4529,8 @@ body:not(.ph) :is(#wLook,#wBLook) .wcard .wpv img{max-height:46px;width:auto!imp
 body:not(.ph) :is(#wLook,#wBLook) .wcard .wn{font-size:12px!important;line-height:1.2}
 body:not(.ph) :is(#wLook,#wBLook) .wcard[aria-pressed=true]::after{width:16px!important;height:16px!important;line-height:16px!important;font-size:10px!important;top:4px!important;right:4px!important}
 body:not(.ph) .yadjb{border-top:1px solid var(--line);padding-top:14px}
-body:not(.ph) .ycol{flex-wrap:nowrap!important;gap:6px!important}
-body:not(.ph) .ycol>span{flex:1 1 auto!important;margin:0!important;padding-right:4px;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:20px;white-space:nowrap}
+body:not(.ph) .ycol{flex-wrap:wrap!important;gap:6px!important}
+body:not(.ph) .ycol>span{flex:1 0 100%!important;margin:0 0 2px!important;padding-right:4px;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:20px;white-space:nowrap}
 body:not(.ph) .ycol button{padding:6px 9px!important;min-height:34px!important;font-size:13px!important;flex:0 0 auto}body:not(.ph) .ycol i{flex:0 0 12px;width:12px!important;height:12px!important}
 body:not(.ph) .yspace{font-weight:400!important;font-size:14px!important;margin:14px 0 0!important}
 body:not(.ph) .yspace output{border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 8px;min-width:64px!important;color:var(--ink)!important;text-align:center!important}
@@ -4553,7 +4557,7 @@ body.ph .yreset{display:none}`;document.head.appendChild(st)}
    const rk=window.__yRoom||'living';ov.querySelectorAll('.yrtabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===rk)));
    $$('#pList .pitem').forEach(it=>{const pi=it.querySelector('.pimg');if(!pi)return;const f=document.createElement('figure');const m=it.querySelector('.prow span'),txt=m?m.textContent:'';
     const r0=pi.getBoundingClientRect(),ar=r0.height?r0.width/r0.height:1.4;const rh=rk!=='plain'&&window.__yRoomHTML?__yRoomHTML(pi.outerHTML,__yDims(txt),ar,rk):'';
-    if(rh){f.classList.add('inroom');f.innerHTML=rh}else{const c=pi.cloneNode(true);f.appendChild(c)}
+    f.style.setProperty('--ar',ar.toFixed(3));if(rh){f.classList.add('inroom');f.innerHTML=rh}else{const c=pi.cloneNode(true);f.appendChild(c)}
     f.querySelectorAll('.pimg').forEach(c=>{c.removeAttribute('data-pick');c.removeAttribute('title')});
     if(m){const cap=document.createElement('figcaption');cap.textContent=txt.replace(/\s*·\s*£[\d.,]+.*$/,'')+(rh?' · approximate size in the room':'');f.appendChild(cap)}pics.appendChild(f)});
    pics.classList.toggle('many',pics.children.length>1);
@@ -4575,7 +4579,7 @@ body.ylon{overflow:hidden}
 #yLast .ylsub{margin:8px 0 26px;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:24px;color:var(--ink)}
 #yLast .ylpics{display:grid;gap:22px}#yLast .ylpics.many{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 #yLast figure{margin:0;background:#ebe8e2;padding:36px 32px 18px;border-radius:4px;display:flex;flex-direction:column;align-items:center}
-#yLast figure .pimg{width:min(100%,620px);max-width:none;cursor:default}#yLast figure.inroom{padding:0;background:none}#yLast figure.inroom .yroom{border-radius:4px}#yLast .ylrt .yrtabs{margin:0 0 12px}
+#yLast figure .pimg{width:min(100%,620px,calc((100vh - 330px) * var(--ar,1.35)));max-width:none;cursor:default}#yLast figure.inroom{padding:0;background:none}#yLast figure.inroom .yroom{border-radius:4px}#yLast .ylrt .yrtabs{margin:0 0 12px}
 #yLast .ylpics.many figure .pimg{width:100%}
 #yLast figure .pimg:not(.framed){box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #yLast figcaption{margin-top:16px;font-size:13px;color:var(--mute);text-align:center}
