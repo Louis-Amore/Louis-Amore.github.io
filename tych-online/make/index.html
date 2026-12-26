@@ -4100,7 +4100,7 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
 #startScr .gc,#startScr .gcol{background:var(--paper);border-radius:6px;padding:22px 22px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;cursor:pointer;box-shadow:0 1px 3px rgba(20,20,20,.06);transition:box-shadow .2s,transform .2s}
 #startScr .gc:hover,#startScr .gcol:hover{box-shadow:0 10px 26px rgba(20,20,20,.12);transform:translateY(-2px)}
 #startScr .gc.over{outline:2px dashed var(--acc);outline-offset:-6px}
-#startScr .gc h2{margin:0;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(28px,2.8vw,38px);line-height:1.05;color:var(--ink)}
+#startScr .gc h2{margin:0;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:clamp(22px,1.9vw,27px);letter-spacing:-.3px;line-height:1.2;color:var(--ink)}
 #startScr .gp{width:100%;display:flex;justify-content:center;align-items:center}#startScr .gcol .gp{aspect-ratio:1.5}
 #startScr .gg{display:grid;gap:5px;width:100%;background:#fff;padding:6px;box-sizing:border-box;box-shadow:0 2px 8px rgba(20,20,20,.12)}
 #startScr .gg img,#startScr .gbx img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
@@ -4124,13 +4124,13 @@ body.ph #startScr .gs h1{font-size:40px!important;margin-top:4px!important}
 body.ph #startScr .gsub{font-size:15px;margin-bottom:14px}
 body.ph #startScr .gcs{gap:10px;max-width:none}
 body.ph #startScr .gc{display:grid;grid-template-columns:42% 1fr;grid-template-areas:"p h" "p t" "p b";column-gap:14px;row-gap:6px;padding:12px;text-align:left;align-items:center}
-body.ph #startScr .gc .gp{grid-area:p}body.ph #startScr .gc h2{grid-area:h;font-size:26px;align-self:end}body.ph #startScr .gc p{grid-area:t;font-size:13.5px;max-width:none}body.ph #startScr .gc .gb{grid-area:b;justify-self:start;padding:10px 16px;font-size:14px;align-self:start}
+body.ph #startScr .gc .gp{grid-area:p}body.ph #startScr .gc h2{grid-area:h;font-size:20px;align-self:end}body.ph #startScr .gc p{grid-area:t;font-size:13.5px;max-width:none}body.ph #startScr .gc .gb{grid-area:b;justify-self:start;padding:10px 16px;font-size:14px;align-self:start}
 body.ph #startScr .gg{padding:4px;gap:3px}body.ph #startScr .gbx{padding:7px}
 body.ph #startScr .gdrop{display:none}
 body.ph #startScr .gcols{gap:10px}body.ph #startScr .gcol{padding:10px 10px 12px;gap:8px}body.ph #startScr .gcol h3{font-size:16px}body.ph #startScr .gcol .gd{display:none}body.ph #startScr .gcol .gm{font-size:12.5px;flex:1}
 body.ph #startScr .gcol .gb{padding:8px 12px;font-size:13px;min-height:38px;width:100%}
 body.ph #startScr .gtabs{gap:6px;margin-bottom:14px}body.ph #startScr .gtabs button{padding:8px 14px}
-@media(max-width:350px){body.ph #startScr .gc{grid-template-columns:38% 1fr}body.ph #startScr .gc h2{font-size:22px}body.ph #startScr .gcol h3{font-size:15px}}`;
+@media(max-width:350px){body.ph #startScr .gc{grid-template-columns:38% 1fr}body.ph #startScr .gc h2{font-size:17px}body.ph #startScr .gcol h3{font-size:15px}}`;
   document.head.appendChild(st)}}
  /* ----- Layout panel tune-up, stage 03 and 04 of the redesign (Louis, 26 Dec 2026). Computer only: phones keep their own steps.
     Same features, arranged around the print: Your layout (photos, layout, whole photo, spacing), Your border, more options, and the
@@ -4264,7 +4264,7 @@ body:not(.ph) #lSel .yh{margin:6px 0 8px;font-size:14px;font-weight:600}
   {
    /* Adjust border: width and colour */
    const a=document.createElement('div');a.className='yadjb';
-   a.innerHTML='<h3 class="ysub">Adjust <i>border</i></h3><label class="yspace"><span>Border width</span><input type="range"><output></output></label><div class="ycol"><span>Border colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><div class="ycolbox" hidden></div>';
+   a.innerHTML='<h3 class="ysub">Adjust <i>border</i></h3><label class="yspace"><span>Border width</span><input type="range"><output></output></label><div class="ycol"><span>Colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><div class="ycolbox" hidden></div>';
    fine.before(a);
    const box=a.querySelector('.ycolbox');let cust=false;
    const all=$('#bAll'),ri=a.querySelector('input'),o=a.querySelector('output');
@@ -4481,7 +4481,7 @@ body:not(.ph) #phMag{display:none!important}
     everything else under Advanced settings */
  {const yLB=t=>{const fine=$('#wLook .wfine'),cols=$('[data-colors=L]'),all=$('#lAll');if(!(fine&&cols&&all)){if(t<60)setTimeout(()=>yLB(t+1),250);return}if($('#wLook .yadjb'))return;
   const a=document.createElement('div');a.className='yadjb';
-  a.innerHTML='<div class="ycol"><span>Border colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><label class="yspace"><span>Border width</span><input type="range"><output></output></label>';
+  a.innerHTML='<div class="ycol"><span>Colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><label class="yspace"><span>Border width</span><input type="range"><output></output></label>';
   fine.before(a);
   const ri=a.querySelector('input'),o=a.querySelector('output');
   const sy=()=>{ri.min=all.min;ri.max=all.max;ri.step=all.step||1;if(document.activeElement!==ri)ri.value=all.value;const u=($('#lUnit [aria-pressed=true]')||{}).dataset;o.textContent=all.value+(u&&u.unit==='%'?'%':u&&u.unit==='cm'?' cm':' px')};
@@ -4509,6 +4509,33 @@ body:not(.ph) #lPanel details.cust>summary,body:not(.ph) .ybp details.cust>summa
   ['#lEmpty','#bEmpty'].forEach(q=>{const e=$(q);if(e)new MutationObserver(()=>setTimeout(chk,450)).observe(e,{attributes:true,attributeFilter:['hidden']})});
   ['#mL','#mB'].forEach(q=>{const e=$(q);if(e)new MutationObserver(()=>setTimeout(chk,450)).observe(e,{attributes:true,attributeFilter:['hidden','class','style']})});
   const st=document.createElement('style');st.textContent='#lEmpty,#bEmpty{visibility:hidden!important}';document.head.appendChild(st)}
+ /* border panels closer to the mock-up (Louis, 26 Dec 2026): small style tiles, colour on one line, values in boxes, serif section headings,
+    Advanced settings without the doubled Gap, and a Reset border link */
+ {const yR=t=>{const secs=['#wLook','#wBLook'].map(q=>$(q)).filter(x=>x&&x.querySelector('.yadv'));if(secs.length<2&&t<80){setTimeout(()=>yR(t+1),300);if(!secs.length)return}
+   secs.forEach(sec=>{if(sec.dataset.yr)return;sec.dataset.yr=1;const adv=sec.querySelector('.yadv');
+    /* the Gap control already sits up top as Photo spacing in the layout panel */
+    if(sec.id==='wLook')setInterval(()=>{const g=[...adv.querySelectorAll('h3.hx')].find(h=>/^\s*(gap|photo spacing)\s*$/i.test(h.textContent));if(g&&!g.hidden){g.hidden=true;const n=g.nextElementSibling;if(n&&n.matches('label'))n.hidden=true}},700);
+    const r=document.createElement('button');r.type='button';r.className='yreset';r.textContent='Reset border';adv.appendChild(r);
+    r.addEventListener('click',()=>{const c=sec.querySelector('.wcard[data-w=clean]')||sec.querySelector('.wcard');if(c)c.click()})})};yR(0);
+  const st=document.createElement('style');st.textContent=`
+body:not(.ph) :is(#wLook,#wBLook) .wgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+body:not(.ph) :is(#wLook,#wBLook) .wcard{padding:8px 4px 7px!important;gap:5px!important;min-height:0!important}
+body:not(.ph) :is(#wLook,#wBLook) .wcard .wpv{height:46px!important;max-height:46px}
+body:not(.ph) :is(#wLook,#wBLook) .wcard .wpv img{max-height:46px;width:auto!important;height:auto;max-width:100%}
+body:not(.ph) :is(#wLook,#wBLook) .wcard .wn{font-size:12px!important;line-height:1.2}
+body:not(.ph) :is(#wLook,#wBLook) .wcard[aria-pressed=true]::after{width:16px!important;height:16px!important;line-height:16px!important;font-size:10px!important;top:4px!important;right:4px!important}
+body:not(.ph) .yadjb{border-top:1px solid var(--line);padding-top:14px}
+body:not(.ph) .ycol{flex-wrap:nowrap!important;gap:6px!important}
+body:not(.ph) .ycol>span{flex:1 1 auto!important;margin:0!important;padding-right:4px;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:20px;white-space:nowrap}
+body:not(.ph) .ycol button{padding:6px 9px!important;min-height:34px!important;font-size:13px!important;flex:0 0 auto}body:not(.ph) .ycol i{flex:0 0 12px;width:12px!important;height:12px!important}
+body:not(.ph) .yspace{font-weight:400!important;font-size:14px!important;margin:14px 0 0!important}
+body:not(.ph) .yspace output{border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 8px;min-width:64px!important;color:var(--ink)!important;text-align:center!important}
+body:not(.ph) :is(#lPanel,.ybp) input[type=range]{accent-color:#3d82c4}
+body:not(.ph) .yadv>summary{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400!important;font-size:22px!important}
+body:not(.ph) .yadv .wfine .hint{font-size:12.5px}
+body:not(.ph) .yadv .wfine h3.hx[hidden],body:not(.ph) .yadv .wfine label[hidden]{display:none!important}
+.yreset{appearance:none;border:0;background:none;font:inherit;font-size:13.5px;text-decoration:underline;color:var(--ink);cursor:pointer;padding:12px 0 4px;display:block}
+body.ph .yreset{display:none}`;document.head.appendChild(st)}
  /* ----- One last look (stage 08 of the redesign, Louis, 26 Dec 2026): Go to checkout opens a review of the print first.
     A tick that the layout and crops are right, then Continue to secure payment runs the usual checkout (Stripe). ----- */
  {const go=$('#pGo');if(go&&!$('#yLast')){
