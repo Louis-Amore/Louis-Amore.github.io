@@ -4272,9 +4272,9 @@ body:not(.ph) #lSel .yh{margin:6px 0 8px;font-size:14px;font-weight:600}
    const sy=()=>{if(!all)return;ri.min=all.min;ri.max=all.max;ri.step=all.step;if(document.activeElement!==ri)ri.value=all.value;const u=($('#bUnit [aria-pressed=true]')||{}).dataset;o.textContent=all.value+(u&&u.unit==='px'?' px':u&&u.unit==='cm'?' cm':'%')};
    ri.addEventListener('input',()=>{all.value=ri.value;all.dispatchEvent(new Event('input',{bubbles:true}));sy()});
    const cur=()=>{const s=cols&&cols.querySelector('.sw[aria-pressed=true]');return s?s.dataset.c:''};
-   const syc=()=>{const c=cur(),bs=a.querySelectorAll('.ycol button');bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c==='custom'?(c!=='#ffffff'&&c!=='#000000'):b.dataset.c===c)))};
+   const syc=()=>{const c=cur(),bs=a.querySelectorAll('.ycol button');bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c==='custom'?(!!(a.querySelector('.ycolbox')||{}).dataset?.open||(c!=='#ffffff'&&c!=='#000000')):b.dataset.c===c)))};
    a.querySelector('.ycol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.c==='custom'){const d=a.parentElement.querySelector('.yadv');if(d){d.open=true;const t=cols.closest('div[style]')||cols;setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),50)}}else{const s=cols&&cols.querySelector(`.sw[data-c="${b.dataset.c}"]`);if(s)s.click()}setTimeout(syc,60)});
+    if(b.dataset.c==='custom'){const bx=a.querySelector('.ycolbox');if(bx&&bx.children.length){bx.hidden=!bx.hidden;bx.dataset.open=bx.hidden?'':'1'}else{const d=a.parentElement.querySelector('.yadv');if(d)d.open=true}}else{const s=cols&&cols.querySelector(`.sw[data-c="${b.dataset.c}"]`);if(s)s.click()}setTimeout(syc,60)});
    setInterval(()=>{if(document.body.classList.contains('ph')||!document.body.contains(a))return;sy();syc()},600);sy();
    /* everything else: Advanced settings, closed */
    const d=document.createElement('details');d.className='yadv';d.innerHTML='<summary>Advanced settings</summary>';fine.before(d);d.appendChild(fine);
@@ -4482,15 +4482,15 @@ body:not(.ph) #phMag{display:none!important}
     everything else under Advanced settings */
  {const yLB=t=>{const fine=$('#wLook .wfine'),cols=$('[data-colors=L]'),all=$('#lAll');if(!(fine&&cols&&all)){if(t<60)setTimeout(()=>yLB(t+1),250);return}if($('#wLook .yadjb'))return;
   const a=document.createElement('div');a.className='yadjb';
-  a.innerHTML='<div class="ycol"><span>Border colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><label class="yspace"><span>Border width</span><input type="range"><output></output></label>';
+  a.innerHTML='<div class="ycol"><span>Border colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><div class="ycolbox" hidden></div><label class="yspace"><span>Border width</span><input type="range"><output></output></label>';
   fine.before(a);
   const ri=a.querySelector('input'),o=a.querySelector('output');
   const sy=()=>{ri.min=all.min;ri.max=all.max;ri.step=all.step||1;if(document.activeElement!==ri)ri.value=all.value;const u=($('#lUnit [aria-pressed=true]')||{}).dataset;o.textContent=all.value+(u&&u.unit==='%'?'%':u&&u.unit==='cm'?' cm':' px')};
   ri.addEventListener('input',()=>{all.value=ri.value;all.dispatchEvent(new Event('input',{bubbles:true}));sy()});
   const cur=()=>{const s=cols.querySelector('.sw[aria-pressed=true]');return s?s.dataset.c:''};
-  const syc=()=>a.querySelectorAll('.ycol button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c==='custom'?(cur()!=='#ffffff'&&cur()!=='#000000'):b.dataset.c===cur())));
+  const syc=()=>a.querySelectorAll('.ycol button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c==='custom'?(!!(a.querySelector('.ycolbox')||{}).dataset?.open||(cur()!=='#ffffff'&&cur()!=='#000000')):b.dataset.c===cur())));
   a.querySelector('.ycol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-   if(b.dataset.c==='custom'){const d=$('#wLook .yadv');if(d){d.open=true;const t=cols.closest('div[style]')||cols;setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),50)}}else{const s=cols.querySelector(`.sw[data-c="${b.dataset.c}"]`);if(s)s.click()}setTimeout(syc,60)});
+   if(b.dataset.c==='custom'){const bx=a.querySelector('.ycolbox');if(bx&&bx.children.length){bx.hidden=!bx.hidden;bx.dataset.open=bx.hidden?'':'1'}else{const d=a.parentElement.querySelector('.yadv');if(d)d.open=true}}else{const s=cols.querySelector(`.sw[data-c="${b.dataset.c}"]`);if(s)s.click()}setTimeout(syc,60)});
   setInterval(()=>{if(document.body.classList.contains('ph'))return;sy();syc()},600);sy();
   const d=document.createElement('details');d.className='yadv';d.innerHTML='<summary>Advanced settings</summary>';fine.before(d);d.appendChild(fine);
   const fh=fine.querySelector('.wfh');if(fh)fh.hidden=true;
@@ -4519,7 +4519,11 @@ body:not(.ph) :is(#lPanel,.ybp) details.cust[open]>summary::after{content:""!imp
    secs.forEach(sec=>{if(sec.dataset.yr)return;sec.dataset.yr=1;const adv=sec.querySelector('.yadv');
     /* the Gap control already sits up top as Photo spacing in the layout panel */
     if(sec.id==='wLook')setInterval(()=>{const g=[...adv.querySelectorAll('h3.hx')].find(h=>/^\s*(gap|photo spacing)\s*$/i.test(h.textContent));if(g&&!g.hidden){g.hidden=true;const n=g.nextElementSibling;if(n&&n.matches('label'))n.hidden=true}},700);
-    const r=document.createElement('button');r.type='button';r.className='yreset';r.textContent='Reset border';adv.appendChild(r);
+    if(!document.body.classList.contains('ph')){const cols=adv.querySelector('[data-colors]'),bx=sec.querySelector('.yadjb .ycolbox');
+     if(cols&&bx){const w=cols.closest('.wfine>div')||cols.parentElement;bx.appendChild(w);const hint=[...adv.querySelectorAll('.wfine .hint')].find(h=>/softer on matte/i.test(h.textContent));if(hint)bx.appendChild(hint)}
+     const one=adv.querySelector('#lAll,#bAll');const lb=one&&one.closest('label');if(lb)lb.classList.add('ydup')}
+    {const ya=sec.querySelector('.yadjb'),sp=ya&&ya.querySelector(':scope>.yspace'),bx=ya&&ya.querySelector(':scope>.ycolbox');if(sp&&bx&&bx.compareDocumentPosition(sp)&Node.DOCUMENT_POSITION_PRECEDING)bx.after(sp)}
+    const r=document.createElement('button');r.type='button';r.className='yreset';r.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>Reset border';adv.after(r);
     r.addEventListener('click',()=>{const c=sec.querySelector('.wcard[data-w=clean]')||sec.querySelector('.wcard');if(c)c.click()})})};yR(0);
   const st=document.createElement('style');st.textContent=`
 body:not(.ph) :is(#wLook,#wBLook) .wgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
@@ -4538,7 +4542,8 @@ body:not(.ph) :is(#lPanel,.ybp) input[type=range]{accent-color:#3d82c4}
 body:not(.ph) .yadv>summary{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400!important;font-size:22px!important}
 body:not(.ph) .yadv .wfine .hint{font-size:12.5px}
 body:not(.ph) .yadv .wfine h3.hx[hidden],body:not(.ph) .yadv .wfine label[hidden]{display:none!important}
-.yreset{appearance:none;border:0;background:none;font:inherit;font-size:13.5px;text-decoration:underline;color:var(--ink);cursor:pointer;padding:12px 0 4px;display:block}
+.ydup{display:none!important}.ycolbox{border-left:2px solid #d9e6f2;padding-left:12px}.ycolbox .hint{font-size:12.5px;margin:8px 0 0}
+.yreset{appearance:none;border:0;background:none;font:inherit;font-size:13.5px;color:var(--mute);cursor:pointer;padding:10px 0 4px;display:flex;align-items:center;gap:6px;margin:0 auto}.yreset:hover{color:var(--ink)}
 body.ph .yreset{display:none}`;document.head.appendChild(st)}
  /* phone fixes from the all-sizes check (26 Dec 2026): top tabs no wider than their words (the Print shop count no longer pushes them over
     Undo), layout card names and Remove this print wrap instead of being cut off on small phones */
