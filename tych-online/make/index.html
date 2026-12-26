@@ -3496,6 +3496,16 @@ $('#pEditLast button').addEventListener('click',async()=>{const btn=$('#pEditLas
   const fix=n=>{if(n.t==='i')n.img=map[n.img];else(n.k||[]).forEach(fix);return n};
   Object.assign(L,d.L);L.root=fix(d.root);try{startScr.close()}catch(e){}setMode('layout');try{lEmpty.hidden=true}catch(e){}try{syncL()}catch(e){}update();$('#pEditLast').hidden=true}
  catch(e){toast('Sorry, that design couldn’t be opened again.')}finally{btn.disabled=false}});
+/* phone Shape step: each shape tile is filled with a small copy of the customer's print */
+{let last='';setInterval(()=>{if(!document.body.classList.contains('ph'))return;const sh=$('#eShape'),cv=$('#lCv');if(!sh||!cv||!sh.offsetParent||!cv.width)return;
+ const sig=cv.width+'x'+cv.height+':'+(L.root?JSON.stringify(leaves(L.root).map(l=>l.img)):'');if(sig===last)return;last=sig;
+ try{const s=160/Math.max(cv.width,cv.height),k=document.createElement('canvas');k.width=Math.max(1,Math.round(cv.width*s));k.height=Math.max(1,Math.round(cv.height*s));k.getContext('2d').drawImage(cv,0,0,k.width,k.height);
+  document.body.style.setProperty('--pv','url('+k.toDataURL('image/jpeg',.8)+')')}catch(e){}},800)}
+/* every box is the size the layout's name says (eqLay): equal boxes, photos cropped to fill. Skipped for Mixed sizes and when the
+   customer asked to keep the whole photos. Returns true when it changed the print's shape (Original became a fixed shape). */
+function eqLay(k){if(k==='mix'||window.__wWhole||!L.root)return false;const top=(k==='big'||k==='top')?[2,1]:null;
+ const eqz=(nd,sh)=>{if(!nd||nd.t==='i')return;nd.k.forEach(ch=>eqz(ch,null));const s=sh||nd.k.map(()=>1),A=nd.k.map(ch=>meas(ch,L.gap).A);nd.f=nd.k.map((ch,j)=>nd.t==='r'?s[j]/A[j]:s[j]*A[j])};
+ eqz(L.root,top);if(L.ratio==='auto'){const n1=leaves(L.root).length;L.ratio=k==='stack'||k==='top'||k==='grid'?'4:5':k==='across'&&n1>=4?'16:9':'3:2';return true}return false}
 const _setMode=setMode;
 setMode=function(m){const shop=m==='shop';$('#mP').hidden=!shop;$('#tabP').setAttribute('aria-selected',shop);
  if(!shop){const r=_setMode(m);editUI();return r}
@@ -3721,16 +3731,15 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
    pick(false,async f=>{f=f.slice(0,o.need-n0);if(!f.length)return;try{await addFiles(null,'r',f)}catch(e){}
     setTimeout(()=>{if(leaves(L.root).length>=o.need)setArr(o.to)},250)});return}
   if(!quiet)snap(true);L.root=norm(c[2](lv()));L.warr=k;
+  /* (eqLay is defined once, below, and also used by the little previews so they match the real layout) */
   /* every box is the size the layout's name says: Three across = three equal boxes, Stacked = equal rows, A grid = equal cells,
      One big = a big box with equal small ones; photos are cropped to fill (Louis, 25 Dec 2026). Mixed sizes keeps fitting the photos. */
-  if(!o.fr&&k!=='mix'&&!window.__wWhole){const top=(k==='big'||k==='top')?[2,1]:null;
-   const eqz=(nd,sh)=>{if(!nd||nd.t==='i')return;nd.k.forEach(ch=>eqz(ch,null));const s=sh||nd.k.map(()=>1),A=nd.k.map(ch=>meas(ch,L.gap).A);nd.f=nd.k.map((ch,j)=>nd.t==='r'?s[j]/A[j]:s[j]*A[j])};
-   eqz(L.root,top);if(L.ratio==='auto'){const n1=leaves(L.root).length;L.ratio=k==='stack'||k==='top'||k==='grid'?'4:5':k==='across'&&n1>=4?'16:9':'3:2';try{syncL()}catch(e){}}}
+  if(!o.fr&&eqLay(k))try{syncL()}catch(e){}
   if(o.fr){L.ratio=o.ratio;try{syncL()}catch(e){}const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}L.arr=k==='grid'?'g':k==='mix'?'m':k==='across'||k==='side'?'r':k==='stack'?'c':'w';L.arrShape=shapeOf(L.root);update()}
  /* on phones the little previews use plain colour blocks instead of the photos, so the shape reads at a glance (Louis, 16 Dec 2026) */
  const BLK=['#a9cbe8','#1c2a45','#5f8fba','#e8f1f9','#d9c7a3','#6b7a96','#c9dcef','#2c5a80'],blkCv={};
  const blk=c=>{if(!blkCv[c]){const k=document.createElement('canvas');k.width=k.height=8;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,8,8);blkCv[c]=k}return blkCv[c]};
- const phoneBlocks=()=>!!(window.tychPhone&&tychPhone());
+ const phoneBlocks=()=>false;/* phones show the customer's own photos again (Louis, 26 Dec 2026: maker matches the start screen) */
  const shot=w=>{if(!G)return '';let get=id=>(IM.get(id)||{}).th;if(phoneBlocks()){const ids=[...new Set(leaves(L.root).map(l=>l.img))];get=id=>id===PH?(IM.get(PH)||{}).th:blk(BLK[Math.max(0,ids.indexOf(id))%BLK.length])}
   const cv=renderAt(Math.min(1,w/Math.max(G.W,G.H)),get);return cv.toDataURL('image/jpeg',.82)};
  let key='',busy=false;
@@ -3740,6 +3749,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   try{const cur=shapeOf(L.root),a=lv();
    const seen=new Set(),hasW=cands(n).some(c=>c[0]===L.warr&&!(c[3]&&c[3].need));let plus=false;sLay.querySelector('.wgrid').innerHTML=cands(n).map(([id,name,f,o])=>{o=o||{};const a2=o.need&&n<o.need?(phIn(),a.concat(Array.from({length:o.need-n},()=>mk(PH)))):a;
     L.root=norm(f(a2));const sh=shapeOf(L.root),sk=sh+(o.fr||o.need?id:'');if(seen.has(sk)){L.root=keep.root;return ''}seen.add(sk);
+    if(!o.fr)eqLay(id);
     if(o.fr){L.ratio=o.ratio;const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}
     G=geom();const u=shot(220);L.root=keep.root;L.ratio=keep.ratio;if(a2!==a)plus=true;
     const on=frm?window.__wFr===id:!(o.need&&n<o.need)&&sh===cur&&(hasW?L.warr===id:!o.fr);return card(id,name,u?`<img src="${u}" alt="">`:'',on)}).join('');phOut();
@@ -3883,7 +3893,7 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
   let SEL=null;
   const sel=b=>{if(!b)return;SEL=b;ss.querySelectorAll('.spre button').forEach(x=>x.classList.toggle('sel',x===b));
    const k=b.dataset.lp||b.dataset.bp,n=b.dataset.lp?N[k]:1,w=hero.querySelector('.hw'),f=hero.querySelector('.hf');
-   w.style.background=WALL[k]||'#dbeee6';f.innerHTML='';const pv=b.querySelector('.pv').firstElementChild;if(pv)f.appendChild(pv.cloneNode(true));
+   w.style.background=WALL[k]||'#dbeee6';document.body.style.setProperty('--wall',WALL[k]||'#dbeee6');f.innerHTML='';const pv=b.querySelector('.pv').firstElementChild;if(pv)f.appendChild(pv.cloneNode(true));
    f.dataset.k=k;f.classList.toggle('bd',!!b.dataset.bp);
    hero.querySelector('.hc').innerHTML='<b>'+b.querySelector('small').textContent+'</b><span> · '+n+(n>1?' photos':' photo')+'</span>';
    go.firstChild.textContent=n>1?'Choose '+n+' photos':'Choose a photo'};
@@ -3956,7 +3966,9 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
    const k=[bi,BF.length,B.t,B.r,B.b,B.l,B.color,!!(window.tychPhone&&tychPhone())].join();if(k===bKey)return;bKey=k;
    const f=B.unit==='%'?1:0,ins=f?Math.max(B.t,B.r,B.b,B.l)/100:.06,x0=c.width*ins,y0=c.height*ins*(c.width/c.height);
    const t=document.createElement('canvas'),w=Math.max(10,c.width-2*x0),h=Math.max(10,c.height-2*Math.min(y0,c.height*.3));t.width=200;t.height=Math.round(200*h/w);
-   {const x=t.getContext('2d');if(window.tychPhone&&tychPhone()){x.fillStyle='#a9cbe8';x.fillRect(0,0,t.width,t.height)}else x.drawImage(c,x0,(c.height-h)/2,w,h,0,0,t.width,t.height)}bSrc=t.toDataURL('image/jpeg',.82);
+   {const x=t.getContext('2d');x.drawImage(c,x0,(c.height-h)/2,w,h,0,0,t.width,t.height);
+    /* the photo may not be drawn yet: try again shortly instead of showing empty (black) previews */
+    try{const d=x.getImageData(t.width>>1,t.height>>1,1,1).data;if(!d[3]){bKey='';setTimeout(()=>{try{bPaint()}catch(e){}},400);return}}catch(e){}}bSrc=t.toDataURL('image/jpeg',.82);
    sB.querySelector('.wgrid').innerHTML=Object.entries(WB).map(([id,o])=>{const col=o[2]||B.wcol||bColour();const [tt,rr,bb,ll]=o[1];
     const on=B.wlook===id&&B.unit==='%'&&B.t===tt&&B.b===bb&&B.color===(o[2]||B.wcol);
     return card(id,o[0],id==='polaroid'?`<span style="background:${col};padding:4% 4% 18% 4%;width:52%;margin:0 auto;display:block"><img src="${bSrc}" alt="" style="aspect-ratio:1/1;object-fit:cover;width:100%;height:auto;display:block"></span>`:`<span style="background:${col};padding:${tt*0.8}% ${rr*0.8}% ${bb*0.8}% ${ll*0.8}%"><img src="${bSrc}" alt=""></span>`,on)}).join('')}
@@ -4486,6 +4498,28 @@ body.ph #startScr.v5d .spre button.sel{border:2px solid #1b1b1a!important;paddin
 body.ph #startScr.v5d #sGo{display:block;position:sticky;bottom:0;margin-top:auto;padding:12px 14px 16px;background:linear-gradient(rgba(235,235,233,0),#ebebe9 30%)}
 body.ph #startScr.v5d #sGo{width:100%;box-sizing:border-box;align-self:stretch}
 body.ph #startScr.v5d #sGo .go{display:block!important;width:100%!important;max-width:none!important;height:50px!important;font-size:17px!important;border-radius:8px!important}
+
+/* maker steps match the start screen (Louis, 26 Dec 2026): the print hangs framed on the pastel wall chosen at the start,
+   choices are white tiles with the customer's own photos, the same black button. Phones only. */
+html body.ph main>.mode#mL,html body.ph main>.mode#mB{background:var(--wall,#dbeee6)!important;transition:background .3s}
+html body.ph #lCv{box-shadow:0 0 0 8px #1f1f1f,0 18px 30px rgba(0,0,0,.28)!important}
+html body.ph #bCv{box-shadow:0 14px 26px rgba(0,0,0,.24)!important}
+html body.ph .phwall{color:#2f2d2a!important;font:400 19px/1 "Instrument Serif",Georgia,serif!important;bottom:6px!important}
+html body.ph #lPanel,html body.ph #mB .panel,html body.ph.ph-guided #phFoot,html body.ph #phFoot{background:#ebeae7!important}
+html body.ph.ph-guided #phFoot,html body.ph #phFoot{border-top:0!important}
+html body.ph #phTitle i,html body.ph .phserif i{color:#8fb3d9}
+html body.ph .wgrid .wcard,html body.ph #eShape .tile{background:#fff!important;border:1px solid #dedcd6!important;border-radius:9px!important;box-shadow:none!important}
+html body.ph .wgrid .wcard[aria-pressed=true],html body.ph #eShape .tile[aria-pressed=true]{border:2px solid #1b1b1a!important;box-shadow:none!important}
+html body.ph:not(.ph-shop) .wgrid .wcard .wn,html body.ph.ph-guided .wgrid:has(>:nth-child(3)) .wn,html body.ph #eShape .tile{font:500 12.5px/1.15 "Schibsted Grotesk",system-ui,sans-serif!important;font-style:normal!important;color:#1b1b1a}
+html body.ph .wgrid .wcard[aria-pressed=true] .wn,html body.ph #eShape .tile[aria-pressed=true]{font-weight:600!important;font-style:normal!important}
+html body.ph .wgrid .wcard[aria-pressed=true] .wn,html body.ph #eShape .tile[aria-pressed=true] span:not(.phblk){font-style:normal!important}
+html body.ph.ph-guided #eShape .phblk b,html body.ph #eShape .phblk b{background:#d6d3cc var(--pv) center/cover no-repeat!important}
+html body.ph.ph-guided #eShape .phblk.orig b+b{background:#bdb8ae var(--pv) right center/cover no-repeat!important}
+html body.ph #phNext{background:#1b1b1a!important;border-radius:8px!important}
+html body.ph #phBack{background:#fff!important;border:1.5px solid #1b1b1a!important;color:#1b1b1a!important;border-radius:8px!important}
+html body.ph #phHead,html body.ph.ph-guided #phHead{background:#ebeae7!important;border-top:0!important}
+html body.ph #lOrder,html body.ph #bOrder{background:#1b1b1a!important;border-color:#1b1b1a!important;border-radius:8px!important}
+html body.ph #lNoCrop{background:#fff!important;color:#1b1b1a!important;border:1px solid #dedcd6!important;border-radius:8px!important}
 </style>
 <script>
 (()=>{
