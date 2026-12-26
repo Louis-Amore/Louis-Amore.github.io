@@ -3512,7 +3512,7 @@ $('#pEditLast button').addEventListener('click',async()=>{const btn=$('#pEditLas
   document.body.style.setProperty('--pv','url('+k.toDataURL('image/jpeg',.8)+')')}catch(e){}},800)}
 /* every box is the size the layout's name says (eqLay): equal boxes, photos cropped to fill. Skipped for Mixed sizes and when the
    customer asked to keep the whole photos. Returns true when it changed the print's shape (Original became a fixed shape). */
-function eqLay(k){if(k==='mix'||window.__wWhole||!L.root)return false;const top=(k==='big'||k==='top')?[2,1]:null;
+function eqLay(k){if(k==='mix'||window.__wWhole||!L.root)return false;const top=(k==='big'||k==='top')?[2,1]:k==='mid'?[1,1.6,1]:k==='bigr'?[1,2]:null;
  const eqz=(nd,sh)=>{if(!nd||nd.t==='i')return;nd.k.forEach(ch=>eqz(ch,null));const s=sh||nd.k.map(()=>1),A=nd.k.map(ch=>meas(ch,L.gap).A);nd.f=nd.k.map((ch,j)=>nd.t==='r'?s[j]/A[j]:s[j]*A[j])};
  eqz(L.root,top);if(L.ratio==='auto'){const n1=leaves(L.root).length;L.ratio=k==='stack'||k==='top'||k==='grid'?'4:5':k==='across'&&n1>=4?'16:9':'3:2';return true}return false}
 /* Collections (Louis, 26 Dec 2026): the home page's "Use this layout" opens …/make/?c=<id>. The maker starts with that collection's
@@ -3520,12 +3520,12 @@ function eqLay(k){if(k==='mix'||window.__wWhole||!L.root)return false;const top=
    Unsplash's licence doesn't allow selling prints of them, and the AI-made ones are only examples. */
 const COLS={
  birds:{f:['set-birds-book','set-birds-beeeaters','set-birds-robin','set-birds-roller','set-birds-warbler'],tree:a=>({t:'r',k:[a[0],{t:'c',k:[{t:'r',k:[a[1],a[2]]},{t:'r',k:[a[3],a[4]]}]}]}),eq:'big',look:'gallery',col:'#f4efe3',name:'Birds'},
- yellow:{f:['pop-yellow-1','set-yellow-door','set-yellow-lemons'],arr:'across',look:'gallery',col:'#f6eec4',name:'Yellow'},
+ yellow:{f:['pop-yellow-1','set-yellow-door','set-yellow-lemons'],arr:'big',look:'gallery',col:'#f6eec4',name:'Yellow'},
  monochrome:{f:['col-mono-wind','col-mono-bird','col-mono-tree'],arr:'across',look:'gallery',col:'#fbfaf6',ratio:'auto',wall:'#e9e6e1',name:'The Monochrome'},
  summer:{f:['col-summer-terrace','col-summer-riviera','col-summer-parasol'],arr:'across',look:'gallery',col:'#f6e2e3',name:'Summer Memories'},
- pink:{f:['set-pink-stairs','set-pink-doors','set-pink-tower'],arr:'across',look:'gallery',col:'#f6e2e3',name:'Pink'},
+ pink:{f:['set-pink-stairs','set-pink-doors','set-pink-tower'],tree:a=>({t:'r',k:a}),eq:'mid',look:'gallery',col:'#f6e2e3',name:'Pink'},
  gallery:{f:['col-gallery-arch','col-gallery-oculus'],arr:'side',look:'gallery',col:'#fdfcf9',ratio:'auto',name:'The Gallery'},
- neon:{f:['set-neon-umbrella','set-neon-rain','set-neon-street'],arr:'big',look:'gallery',col:'#1d1d1c',wall:'#e7e1ee',name:'Neon rain'},
+ neon:{f:['set-neon-umbrella','set-neon-rain','set-neon-street'],tree:a=>({t:'r',k:[{t:'c',k:[a[1],a[2]]},a[0]]}),eq:'bigr',look:'gallery',col:'#1d1d1c',wall:'#e7e1ee',name:'Neon rain'},
  holiday:{f:['hero-laundry','hero-yellow-wall','hero-cat'],arr:'big',look:'gallery',col:'#f3e3dc',name:'Holiday'},
  'colour-story':{f:['col-colour-shoreline','col-colour-pines','col-colour-grass'],arr:'across',look:'gallery',col:'#e4e6dc',name:'The Colour Story'},
  'colour-line':{f:['set-line-corridor','set-line-steps','set-line-stripes'],arr:'top',look:'gallery',col:'#f3ece6',name:'Colour and line'},
@@ -3612,9 +3612,16 @@ function sharesOf(nd){if(!nd||nd.t==='i'||!nd.f)return null;const A=nd.k.map(ch=
 function putShares(nd,st){if(!nd||nd.t==='i'||!st)return;nd.k.forEach((ch,j)=>putShares(ch,st.k[j]));if(st.s.length!==nd.k.length)return;const A=nd.k.map(ch=>meas(ch,L.gap).A);nd.f=st.s.map((v,j)=>nd.t==='r'?v/A[j]:v*A[j])}
 
 const isEmp=id=>String(id).startsWith(EMP);
-function makeEmpty(l,n){const m=IM.get(l.img)||{},w=m.w||300,h=m.h||300,k=300/Math.max(w,h);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
- const x=c.getContext('2d');x.fillStyle='#ecebe7';x.fillRect(0,0,c.width,c.height);const cx=c.width/2,cy=c.height/2,r=Math.min(c.width,c.height)*.12;
- x.strokeStyle='#9a958d';x.lineWidth=Math.max(4,r*.28);x.lineCap='round';x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx,cy+r);x.moveTo(cx-r,cy);x.lineTo(cx+r,cy);x.stroke();
+function makeEmpty(l,n){const m=IM.get(l.img)||{},w=m.w||300,h=m.h||300,k=1000/Math.max(w,h);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ /* an empty box: a soft picture icon and "Add your picture" (Louis, 26 Dec 2026) */
+ const x=c.getContext('2d'),W=c.width,H=c.height,u=Math.min(W,H);x.fillStyle='#efede8';x.fillRect(0,0,W,H);
+ const iw=u*.26,ih=iw*.74,ix=W/2-iw/2,iy=H/2-ih/2-u*.07,lw=Math.max(3,u*.012);
+ x.strokeStyle='#8f897f';x.lineWidth=lw;x.lineJoin=x.lineCap='round';
+ const rr=(X,Y,A,B,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+A,Y,X+A,Y+B,R);x.arcTo(X+A,Y+B,X,Y+B,R);x.arcTo(X,Y+B,X,Y,R);x.arcTo(X,Y,X+A,Y,R);x.closePath()};
+ rr(ix,iy,iw,ih,iw*.09);x.stroke();
+ x.save();rr(ix,iy,iw,ih,iw*.09);x.clip();x.beginPath();x.moveTo(ix,iy+ih*.86);x.lineTo(ix+iw*.36,iy+ih*.46);x.lineTo(ix+iw*.58,iy+ih*.7);x.lineTo(ix+iw*.72,iy+ih*.56);x.lineTo(ix+iw,iy+ih*.86);x.stroke();x.restore();
+ x.beginPath();x.arc(ix+iw*.72,iy+ih*.28,iw*.08,0,Math.PI*2);x.stroke();
+ const fs=Math.round(u*.085);x.fillStyle='#6f6a62';x.textAlign='center';x.textBaseline='top';x.font=`italic ${fs}px "Instrument Serif", Georgia, serif`;x.fillText('Add your picture',W/2,iy+ih+u*.06);
  const id=EMP+Date.now().toString(36)+(n||0);IM.set(id,{id,name:'',w,h,th:c,file:new File([],'empty-box.png',{type:'image/png'})});l.img=id;l.px=l.py=.5;l.z=1;window.__wSample.add(id)}
 function emptyAll(){if(!L.root)return;snap(true);leaves(L.root).forEach((l,n)=>makeEmpty(l,n));
  window.__wColName='';try{removeUnused()}catch(e){}update();smpBar()}
@@ -4050,12 +4057,12 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
   const G=(ar,cols,rows,cells)=>`<span class="gg" style="aspect-ratio:${ar};grid-template-columns:${cols};grid-template-rows:${rows}">${cells}</span>`;
   const r2=(a,b,c)=>`<span style="grid-row:span 2;min-height:0">${im(a)}</span>${im(b)}${im(c)}`,c2=(a,b,c)=>`<span style="grid-column:span 2;min-height:0">${im(a)}</span>${im(b)}${im(c)}`;
   const C=[['birds','Birds','moments',G('1.5','2fr 1fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im('set-birds-book')}</span>`+['set-birds-beeeaters','set-birds-robin','set-birds-roller','set-birds-warbler'].map(im).join(''))],
-   ['yellow','Yellow','colour',G('1.5','1fr 1fr 1fr','1fr',['pop-yellow-1','set-yellow-door','set-yellow-lemons'].map(im).join(''))],
-   ['monochrome','Monochrome','looks',G('1.5','1fr 1fr 1fr','1fr',['col-mono-wind','col-mono-bird','col-mono-tree'].map(im).join(''))],
+   ['yellow','Yellow','colour',G('1.5','2fr 1fr','1fr 1fr',r2('pop-yellow-1','set-yellow-door','set-yellow-lemons'))],
+   ['monochrome','Monochrome','looks',G('2.92','1fr 1fr 1fr','1fr',['col-mono-wind','col-mono-bird','col-mono-tree'].map(im).join(''))],
    ['summer','Summer Memories','moments',G('1.5','1fr 1fr 1fr','1fr',['col-summer-terrace','col-summer-riviera','col-summer-parasol'].map(im).join(''))],
-   ['pink','Pink','colour',G('1.5','1fr 1fr 1fr','1fr',['set-pink-stairs','set-pink-doors','set-pink-tower'].map(im).join(''))],
-   ['gallery','The Gallery','looks',G('1.5','1fr 1fr','1fr',['col-gallery-arch','col-gallery-oculus'].map(im).join(''))],
-   ['neon','Neon rain','colour',G('1.5','2fr 1fr','1fr 1fr',r2('set-neon-umbrella','set-neon-rain','set-neon-street'))],
+   ['pink','Pink','colour',G('1.5','1fr 1.6fr 1fr','1fr',['set-pink-stairs','set-pink-doors','set-pink-tower'].map(im).join(''))],
+   ['gallery','The Gallery','looks',G('1.67','1fr 1fr','1fr',['col-gallery-arch','col-gallery-oculus'].map(im).join(''))],
+   ['neon','Neon rain','colour',G('1.5','1fr 2fr','1fr 1fr',`<span style="grid-column:2;grid-row:1/3;min-height:0">${im('set-neon-umbrella')}</span>${im('set-neon-rain')}${im('set-neon-street')}`)],
    ['holiday','Holiday','moments',G('1.5','2fr 1fr','1fr 1fr',r2('hero-laundry','hero-yellow-wall','hero-cat'))],
    ['colour-story','The Colour Story','colour looks',G('1.5','1fr 1fr 1fr','1fr',['col-colour-shoreline','col-colour-pines','col-colour-grass'].map(im).join(''))],
    ['colour-line','Colour and line','colour',G('1.5','1fr 1fr','2fr 1fr',c2('set-line-corridor','set-line-steps','set-line-stripes'))]];
@@ -4099,7 +4106,7 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
 #startScr .gc:hover,#startScr .gcol:hover{box-shadow:0 10px 26px rgba(20,20,20,.12);transform:translateY(-2px)}
 #startScr .gc.over{outline:2px dashed var(--acc);outline-offset:-6px}
 #startScr .gc h2{margin:0;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(28px,2.8vw,38px);line-height:1.05;color:var(--ink)}
-#startScr .gp{width:100%;display:flex;justify-content:center;align-items:center}
+#startScr .gp{width:100%;display:flex;justify-content:center;align-items:center}#startScr .gcol .gp{aspect-ratio:1.5}
 #startScr .gg{display:grid;gap:5px;width:100%;background:#fff;padding:6px;box-sizing:border-box;box-shadow:0 2px 8px rgba(20,20,20,.12)}
 #startScr .gg img,#startScr .gbx img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
 #startScr .gbx{display:block;box-sizing:border-box;width:100%;aspect-ratio:1.5;background:#fff;padding:12px;box-shadow:0 2px 8px rgba(20,20,20,.14)}
