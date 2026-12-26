@@ -491,7 +491,8 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 @media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)!important}}
 .kick{margin:0 0 8px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#3d76a6,var(--acc))}
 html.colload #lCv,html.colload #lOv{opacity:0!important}#lCv{transition:opacity .25s}
-#smpBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff8e6}#smpBar[hidden]{display:none}#smpBar p{margin:0;flex:1;min-width:200px;font-size:14px;line-height:1.4;color:#1b1b1a}#smpBar .smpx{flex:none;background:none;border:0;padding:4px 2px;font:inherit;font-size:13px;color:#5f5c57;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#smpBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff8e6}#smpBar[hidden]{display:none}#smpBar p{margin:0;flex:1;min-width:200px;font-size:14px;line-height:1.4;color:#1b1b1a}#smpNote{margin:8px 0 0;font-size:13px;line-height:1.4;color:#8a5a00;text-align:center}#smpNote[hidden]{display:none}#lOrder.smpwait{opacity:.55}
+#smpBar .smpx{flex:none;background:none;border:0;padding:4px 2px;font:inherit;font-size:13px;color:#5f5c57;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 #smpBar .go{flex:none;background:#1b1b1a!important;border-color:#1b1b1a!important;color:#fff!important;border-radius:8px!important}
 .peditlast{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 20px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff}.peditlast[hidden]{display:none}.peditlast span{font-size:13px;color:var(--mute);flex:1;min-width:200px}
 .shoph{margin:0 0 22px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.01em;line-height:1.1}
@@ -3162,8 +3163,8 @@ function qtNeed(){let k='';try{k=SHOP.length?JSON.stringify([PSET.country,ckItem
 const unitAt=(it,j)=>pUnit(it,j,PSET.country),unit=it=>unitAt(it,it.size);
 let SHOP=[];try{SHOP=JSON.parse(sessionStorage.getItem('tychweb.shop')||'[]')}catch(e){SHOP=[]}
 /* a small 1 on the Layout and Border tabs while that page holds photos you're not looking at */
-function workSync(){const put=(tab,on)=>{const t=$(tab);if(!t)return;let b=t.querySelector('.wcount');if(!b){b=document.createElement('span');b.className='pcount wcount';b.textContent='1';t.append(b)}b.hidden=!on};
- const m=typeof mode==='string'?mode:'';put('#tabL',!!L.root&&m!=='layout');put('#tabB',BF.length>0&&m!=='border')}
+function workSync(){const put=(tab,on,n)=>{const t=$(tab);if(!t)return;let b=t.querySelector('.wcount');if(!b){b=document.createElement('span');b.className='pcount wcount';t.append(b)}b.textContent=String(n||1);b.title=(n||1)+((n||1)===1?' photo':' photos')+' here';b.hidden=!on};
+ const m=typeof mode==='string'?mode:'';put('#tabL',!!L.root&&m!=='layout',L.root?leaves(L.root).length:0);put('#tabB',BF.length>0&&m!=='border',BF.length)}
 setInterval(()=>{try{workSync()}catch(e){}},600);
 function shopSave(){try{sessionStorage.setItem('tychweb.shop',JSON.stringify(SHOP))}catch(e){}const n=SHOP.reduce((a,it)=>a+it.qty,0),c=$('#pCount');c.hidden=!n;c.textContent=n}
 function dims(it,l){const a=it.ratio,s=Math.round(a>=1?l/a:l*a);return a>=1?[l,s]:[s,l]}
@@ -3350,12 +3351,12 @@ function shopRender(){SHOP.forEach(it=>{const mx=maxSize(it);if(it.size>mx)it.si
   <div class="pfins" role="radiogroup" aria-label="Finish">${P_FINISH.map((f,j)=>{/* the size it would really be in that finish (a finish not made at this size moves to the nearest one, as shopRender does), so the card shows the price you'll actually see */
  const it2={...it,finish:j,paper:j===it.finish?it.paper:0,style:0,glaze:0},s2=finSize(it2),d=unitAt(it2,s2)-unitAt({...it,finish:0,paper:0},s2);return `<label class="pfin f${j}${j===it.finish?' on':''}" style="--fc:${P_FRAME[it.frame]||'#1d1d1c'}"><input type="radio" name="fin${it.id}" value="${j}" data-k="finish"${j===it.finish?' checked':''}><span class="pfa"><span class="pfp"><img src="${it.img}" alt=""></span></span><span class="pfn">${f}</span><span class="pfc">${j?(s2!==it.size&&j!==it.finish?gbp(unitAt(it2,s2))+'<small> at '+sizeText(it2,s2).replace(/ (print|mounted print|framed print).*$/,'').replace(/ ·.*$/,'')+'</small>':'+'+gbp(d)):(s2!==it.size?gbp(unitAt(it2,s2))+'<small> at '+sizeText(it2,s2).replace(/ (print|mounted print|framed print).*$/,'').replace(/ ·.*$/,'')+'</small>':gbp(unitAt({...it,finish:0,paper:0},it.size)))}</span></label>`}).join('')}</div>
   <div class="pf"><label>Print size<select data-k="size">${P_SIZES.map((l,j)=>{if(!sizeOK(it,j)||(j>maxSize(it)&&!(isMounted(it)&&j===it.size)))return '';return `<option value="${j}"${j===it.size?' selected':''}>${sizeText(it,j,true)} · ${gbp(unitAt(it,j))}</option>`}).join('')}</select>${(()=>{if(!(it.px||it.eff))return '';const lay=it.eff&&(!it.px||it.eff<it.px[0]),who=lay?'one of the photos is':'the photo is';if(ppiAt(it,0)<100)return `<small class="psharp warn">This will look soft even at A4: ${who} quite small. Use a larger copy if you have one.</small>`;return maxSize(it)<P_STD.length-1?`<small class="psharp">Bigger sizes are hidden: ${who} too small to print larger and stay sharp.</small>`:''})()}</label>
-  <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(p.add[it.size])}</option>`:''}).join('')}</select></label>
+  <label class="ppap">Paper<select data-k="paper">${P_ORDER.map(j=>{const p=P_PAPERS[j];return paperOK(p,it)?`<option value="${j}"${j===(it.paper|0)?' selected':''}>${p.name}${addText(unitAt({...it,paper:j},it.size)-unitAt({...it,paper:0},it.size))}</option>`:''}).join('')}</select></label>
   ${fr?`<label>Inside the frame<select data-k="fit"><option value="mount"${it.fit!=='border'?' selected':''}>Mount</option><option value="border"${it.fit==='border'?' selected':''}>Border</option></select></label>`:''}
-  ${fr?`<label>Frame<select data-k="style">${P_STYLES.map((x,j)=>`<option value="${j}"${j===(it.style|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`).join('')}</select></label>`:''}
+  ${fr?`<label>Frame<select data-k="style">${P_STYLES.map((x,j)=>`<option value="${j}"${j===(it.style|0)?' selected':''}>${x.name}${addText(unitAt({...it,style:j},it.size)-unitAt({...it,style:0},it.size))}</option>`).join('')}</select></label>`:''}
   ${fr?`<label>Colour<select data-k="frame">${coloursOf(it).map(c=>`<option${c===it.frame?' selected':''}>${c}</option>`).join('')}</select></label>`:''}
   ${fr&&it.fit!=='border'?`<label>Mount<select data-k="mount">${P_MOUNT_OK.map(j=>`<option value="${j}"${j===(it.mount|0)?' selected':''}>${P_MOUNTS[j][0]}</option>`).join('')}</select></label>`:''}
-  ${fr?`<label>Glass<select data-k="glaze">${P_GLAZE.map((x,j)=>pGlazeOK(j,it.size)?`<option value="${j}"${j===(it.glaze|0)?' selected':''}>${x.name}${addText(x.add[it.size])}</option>`:'').join('')}</select></label>`:''}
+  ${fr?`<label>Glass<select data-k="glaze">${P_GLAZE.map((x,j)=>pGlazeOK(j,it.size)?`<option value="${j}"${j===(it.glaze|0)?' selected':''}>${x.name}${addText(unitAt({...it,glaze:j},it.size)-unitAt({...it,glaze:0},it.size))}</option>`:'').join('')}</select></label>`:''}
   <label>How many<input type="number" min="1" max="20" value="${it.qty}" data-k="qty"></label></div>${closeUp(it)}
   <p class="ppaper">${fr?esc(styleOf(it).about)+' ':''}${esc(paperOf(it).about)}${fr&&PSET.country!=='GB'?` Framed ${esc(P_PAPERS[1].name)} is made in the UK only, so it isn’t offered for ${esc(pCountry()[1])}.`:''}</p>
   ${fr&&fillOf(f)<.5?`<div class="ptip"><p><b>Tip:</b> your layout is a long shape, so it sits on a standard print with white paper above and below (or either side). To fill the print, go back and pick a ratio like 3:2 or 4:5: the print comes out of the Print shop while you change it.</p><div class="row">${canEd?`<button type="button" class="ghost" data-golay="${i}">${it.src&&it.src.type==='B'?'Back to Border':'Back to Layout'}</button>`:''}</div></div>`:''}
@@ -3539,7 +3540,9 @@ async function loadCol(cid){const C=COLS[cid];if(!C)return;
   try{startScr.close()}catch(e){}setMode('layout');
   /* stop the usual first arrangement from replacing the collection's own */
   TPLSET=true;setTimeout(()=>{TPLSET=false},4000);
-  await addFiles(null,'r',files);if(!L.root)return;
+  {const t=$('#toast'),q=new MutationObserver(()=>{if(/Fresh start|Using your settings/.test(t.textContent))t.classList.remove('on')});if(t)q.observe(t,{childList:true,characterData:true,subtree:true,attributes:true});
+   await addFiles(null,'r',files);setTimeout(()=>q.disconnect(),1500);if(t&&/Fresh start|Using your settings/.test(t.textContent))t.classList.remove('on')}
+  if(!L.root)return;
   const ids=leaves(L.root).map(l=>l.img);ids.forEach(id=>window.__wSample.add(id));
   /* our photos in our order; applied again a moment later, after the maker's own first arrangement has run */
   const byName=n=>ids.find(id=>(IM.get(id)||{}).name===n+'.webp');
@@ -3555,7 +3558,9 @@ async function loadCol(cid){const C=COLS[cid];if(!C)return;
 window.__loadCol=loadCol;
 {const cid=new URLSearchParams(location.search).get('c');if(COLS[cid])loadCol(cid)}
 /* the bar that asks for the customer's own photos, and swaps them in, in order */
-function smpBar(){let b=$('#smpBar');const n=smpLeft();
+function smpNote(n){const o=$('#lOrder');if(!o)return;let x=$('#smpNote');if(!x){x=document.createElement('p');x.id='smpNote';o.after(x)}
+ x.hidden=!n;if(n)x.textContent=leaves(L.root).some(l=>isEmp(l.img))?'Add a photo to every box to print it.':'Swap in your own photos to print it: our example photos can’t be printed.';o.classList.toggle('smpwait',!!n)}
+function smpBar(){let b=$('#smpBar');const n=smpLeft();try{smpNote(n)}catch(e){}
  if(!n){if(b)b.hidden=true;return}
  if(!b){b=document.createElement('div');b.id='smpBar';b.innerHTML='<p><b>These are our example photos.</b> <span></span></p><button type="button" class="go"></button><button type="button" class="smpx">Start again</button>';
   b.querySelector('.smpx').addEventListener('click',()=>{snap(true);L.root=null;window.__wSample.clear();try{removeUnused()}catch(e){}update();smpBar();try{startScr.open()}catch(e){}});
