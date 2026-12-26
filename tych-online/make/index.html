@@ -4323,6 +4323,124 @@ body:not(.ph) #wBLook .wcard[aria-pressed=true]::after{content:"✓";position:ab
 body:not(.ph) #bShopOne,body:not(.ph) #bShopAll{display:none!important}
 body:not(.ph) #ybNext .ya2{width:100%;min-height:40px;margin-top:8px}`;
   document.head.appendChild(st)}}
+ /* ----- Print shop tune-up, stage 07 of the redesign (Louis, 26 Dec 2026). Computer only. Same Prodigi options and prices:
+    serif headings, the chosen finish in blue, frame colours as round swatches, checkout always in view. ----- */
+ {const wrap=$('.shopwrap'),PP=$('#pPanel');if(wrap&&PP&&!$('#ysHead')){
+  const h=wrap.querySelector('.shoph');if(h){h.id='ysHead';const set=()=>{const n=$$('#pList .pitem').length;const t=n>1?'Your <i>prints.</i>':'Your <i>print.</i>';if(h.innerHTML!==t)h.innerHTML=t};set();setInterval(set,800)}
+  {const h3=PP.querySelector('section>h3');if(h3){h3.className='ysub2';h3.innerHTML='Your <i>order.</i>'}}
+  /* frame colours as swatches, kept in step with the Colour list */
+  const sw=()=>{if(document.body.classList.contains('ph'))return;$$('#pList select[data-k=frame]').forEach(s=>{const lb=s.closest('label');if(!lb||lb.querySelector('.yfsw'))return;
+   const d=document.createElement('div');d.className='yfsw';d.innerHTML=[...s.options].map(o=>`<button type="button" data-v="${o.value}" title="${o.value}" aria-label="${o.value}" aria-pressed="${o.selected}"><i style="background:${(typeof P_FRAME!=='undefined'&&P_FRAME[o.value])||'#ccc'}"></i><small>${o.value}</small></button>`).join('');
+   lb.appendChild(d);lb.classList.add('yfcol');
+   d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.value=b.dataset.v;s.dispatchEvent(new Event('change',{bubbles:true}))})})};
+  {const pl=$('#pList');if(pl)new MutationObserver(()=>setTimeout(sw,0)).observe(pl,{childList:true,subtree:true});setTimeout(sw,300)}
+  /* checkout always in view */
+  {const go=$('#pGo');if(go){const sec=go.parentElement;const f=document.createElement('div');f.className='ynext ysgo';sec.insertBefore(f,go);f.appendChild(go);
+   const n=document.createElement('p');n.textContent='Secure payment with Stripe. Your print is made to order.';f.appendChild(n)}}
+  const st=document.createElement('style');st.textContent=`
+body:not(.ph) .shopwrap .shoph{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:40px;line-height:1.05;letter-spacing:-.01em}
+body:not(.ph) .shopwrap .shoph i{color:#4a90c8}
+body:not(.ph) #pPanel .ysub2{margin:14px 0 12px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.01em;text-transform:none;background:none;padding:0;color:var(--ink);display:block;width:auto}
+body:not(.ph) #pPanel .ysub2 i{color:#4a90c8}
+body:not(.ph) #pList .pfin.on{border-color:#3d82c4!important;box-shadow:0 0 0 1px #3d82c4!important}
+body:not(.ph) #pList .pfin.on .pfn{color:#1d1d1c}
+body:not(.ph) #pList .pitem.sel{outline-color:#3d82c4}
+body:not(.ph) .yfcol select{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}body:not(.ph) #pList .pf{align-items:start}body:not(.ph) #pList .pf>label.yfcol{grid-column:1/-1;order:9}body:not(.ph) #pList .pf>label:has(input[data-k=qty]){order:10}body:not(.ph) #pList .pf>label:has(select[data-k=glaze]){order:8}
+body.ph .yfsw{display:none}
+.yfsw{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:8px}
+.yfsw button{appearance:none;border:0;background:none;padding:0;display:grid;justify-items:center;gap:4px;width:54px;cursor:pointer;font:inherit;color:var(--ink)}
+.yfsw i{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 2px #fff}
+.yfsw button[aria-pressed=true] i{outline:2px solid #3d82c4;outline-offset:2px}
+.yfsw small{font-size:11.5px;line-height:1.2;text-align:center;color:var(--mute)}
+.yfsw button[aria-pressed=true] small{color:var(--ink);font-weight:600}
+body:not(.ph) #pPanel section{display:flex;flex-direction:column;min-height:100%}
+body:not(.ph) #pPanel .ysgo{order:0;margin:12px -18px 10px}
+body:not(.ph) #pPanel .ysgo .go{width:100%;min-height:46px;font-weight:600}
+body.ph #pPanel .ysgo{display:contents}body.ph #pPanel .ysgo p{display:none}`;
+  document.head.appendChild(st)}}
+ /* stage 07, closer to the mock-up (Louis, 26 Dec 2026): three columns on a computer, finish as small buttons, a − 1 + quantity,
+    a small picture and a van in the order panel, the discount box open */
+ {const PP=$('#pPanel');if(PP&&!$('#ysThumb')){
+  const qty=()=>{if(document.body.classList.contains('ph'))return;$$('#pList input[data-k=qty]').forEach(i=>{if(i.closest('.yqty'))return;const w=document.createElement('span');w.className='yqty';i.before(w);
+   const m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','One fewer');const p=document.createElement('button');p.type='button';p.textContent='+';p.setAttribute('aria-label','One more');
+   w.appendChild(m);w.appendChild(i);w.appendChild(p);
+   const step=d=>{const v=Math.max(+i.min||1,Math.min(+i.max||20,(parseInt(i.value)||1)+d));if(String(v)===i.value)return;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))};
+   m.addEventListener('click',()=>step(-1));p.addEventListener('click',()=>step(1))})};
+  {const pl=$('#pList');if(pl)new MutationObserver(()=>setTimeout(qty,0)).observe(pl,{childList:true,subtree:true});setTimeout(qty,300)}
+  const th=document.createElement('div');th.id='ysThumb';th.className='ysthumb';th.innerHTML='<img alt="">';const sum=$('#pSum');if(sum)sum.before(th);
+  setInterval(()=>{if(document.body.classList.contains('ph'))return;const s=$('#pList .pitem.sel .pimg img')||$('#pList .pitem .pimg img');th.hidden=!s;if(s){const im=th.firstChild;if(im.src!==s.src)im.src=s.src}
+   const d=PP.querySelector('details.pcodew');if(d&&!d.open)d.open=true;const ci=$('#pCode');if(ci&&!ci.placeholder)ci.placeholder='Discount code'},700);
+  const st=document.createElement('style');st.textContent=`
+@media(min-width:1100px){
+body:not(.ph) #mP .shopwrap{width:100%;max-width:1240px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);column-gap:36px;align-items:start}
+body:not(.ph) #mP .shopwrap>*{grid-column:2}
+body:not(.ph) #mP .shopwrap>.kick{display:none}
+body:not(.ph) #mP #pStage{grid-column:1;grid-row:1/span 30;margin-top:8px}
+body:not(.ph) #mP .shopwrap .shoph{margin-top:0}
+body:not(.ph) #mP .pitem{grid-template-columns:minmax(0,1fr);gap:18px;padding:18px 0}
+body:not(.ph) #mP .pitem>div:not(.pleft){order:1}
+body:not(.ph) #mP .pitem .pleft{order:2;grid-template-columns:110px minmax(0,1fr);justify-items:stretch;align-items:start;gap:12px}
+body:not(.ph) #mP .pitem .pleft .pimg{grid-row:span 3}
+body:not(.ph) #mP .pitem .pleft .ponwall{display:none}
+body:not(.ph) #mP .pitem .pleft .pedit{min-height:40px;font-size:14px}
+body:not(.ph) #mP .pitem .pleft>*:not(.pimg):not(.pedit):not(.ponwall){grid-column:1/-1}
+body:not(.ph) #mP .pf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+body:not(.ph) #mP .pf>label:first-child,body:not(.ph) #mP .pf>label.ppap{grid-column:1/-1}
+}
+body:not(.ph) #mP .pfins{display:flex!important;flex-wrap:wrap;gap:8px}
+body:not(.ph) #mP .pfin{flex:1 1 0;min-width:0;padding:9px 8px!important;gap:1px!important;border-radius:6px}
+body:not(.ph) #mP .pfin .pfa{display:none!important}
+body:not(.ph) #mP .pfin .pfn{font-size:14.5px}
+body:not(.ph) #mP .pfin .pfc{font-size:12px;color:var(--mute)}
+body:not(.ph) #mP .pfin .pfc small{display:none}
+body:not(.ph) #mP .pfin.on{background:#f1f7fc}
+.yqty{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;height:42px}
+.yqty button{appearance:none;border:0;background:#fff;width:40px;font:inherit;font-size:18px;cursor:pointer;color:var(--ink)}
+.yqty button:hover{background:#f3f2ee}
+.yqty input{width:46px!important;border:0!important;border-left:1px solid var(--line)!important;border-right:1px solid var(--line)!important;border-radius:0!important;text-align:center;-moz-appearance:textfield;height:auto!important;min-height:0!important;padding:0!important}
+.yqty input::-webkit-inner-spin-button{-webkit-appearance:none}
+body.ph .yqty{display:contents}body.ph .yqty button{display:none}
+.ysthumb{display:flex;justify-content:center;background:#efede8;border-radius:6px;padding:10px;margin:4px 0 6px}.ysthumb[hidden]{display:none}
+.ysthumb img{max-width:100%;max-height:78px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+body.ph .ysthumb{display:none}
+body:not(.ph) #pSum>div:has(+.tot)>span:first-child{display:flex;gap:8px;align-items:center}
+body:not(.ph) #pSum>div:has(+.tot)>span:first-child::before{content:"";flex:0 0 22px;height:16px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 18' fill='none' stroke='%231d1d1c' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M1 2h14v11H1zM15 6h5l4 4v3h-9z'/%3E%3Ccircle cx='6' cy='15' r='2' fill='%23f7f6f2'/%3E%3Ccircle cx='19' cy='15' r='2' fill='%23f7f6f2'/%3E%3C/svg%3E")}
+body:not(.ph) #pSum .tot{font-family:"Instrument Serif",Georgia,serif;font-size:24px}
+body:not(.ph) #pPanel details.pcodew>summary{display:none}body:not(.ph) #mP .pitem:only-child h4{display:none}`;
+  document.head.appendChild(st)}}
+ /* stage 07: the print large on the left, as it will look (frame, mount, border), with the frame and mount up close underneath (Louis, 26 Dec 2026) */
+ {const ps=$('#pStage');if(ps&&!$('#ysLeft')){
+  const col=document.createElement('div');col.className='yscol1';ps.before(col);
+  const L1=document.createElement('div');L1.id='ysLeft';L1.innerHTML='<div class="ysbig"></div><p class="yscap">On the wall</p><div class="ysdet"><div class="yszoom"></div><p class="yscap">Print detail</p></div><p class="kick ysshelf">On a shelf, to scale</p>';
+  col.appendChild(L1);col.appendChild(ps);
+  const big=L1.querySelector('.ysbig'),det=L1.querySelector('.yszoom');let k1='';
+  const mir=()=>{if(document.body.classList.contains('ph'))return;const it=$('#pList .pitem.sel')||$('#pList .pitem');
+   const pi=it&&it.querySelector('.pimg'),pc=it&&it.querySelector('.pclose>div');
+   const a=pi?pi.outerHTML:'',b=pc?pc.innerHTML:'';
+   if(a!==k1){k1=a;big.innerHTML=a;det.innerHTML=a;[big,det].forEach(x=>{const c=x.firstElementChild;if(c){c.removeAttribute('data-pick');c.removeAttribute('title')}})}
+   L1.hidden=!a};
+  {const pl=$('#pList');if(pl)new MutationObserver(()=>{clearTimeout(window.__ysT);window.__ysT=setTimeout(mir,40)}).observe(pl,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});setTimeout(mir,300)}
+  const st=document.createElement('style');st.textContent=`
+.yscol1{display:contents}
+body.ph #ysLeft,#ysLeft[hidden]{display:none}
+@media(min-width:1100px){
+body:not(.ph) #mP .yscol1{display:block;grid-column:1;grid-row:1/span 30;margin-top:8px}
+body:not(.ph) #mP .yscol1 #pStage{position:static;margin-top:0}
+body:not(.ph) #ysLeft .ysbig{display:flex;justify-content:center;align-items:center;background:#ebe8e2;padding:48px 40px;border-radius:4px}
+body:not(.ph) #ysLeft .ysbig .pimg{width:min(100%,560px);max-width:none;cursor:default}
+body:not(.ph) #ysLeft .ysbig .pimg:not(.framed){box-shadow:0 10px 30px rgba(0,0,0,.18)}
+body:not(.ph) #ysLeft .yscap{margin:10px 0 0;font-size:14px;color:var(--mute)}
+body:not(.ph) #ysLeft .ysdet{margin:22px 0 0}
+body:not(.ph) #ysLeft .yszoom{position:relative;aspect-ratio:2.4/1;overflow:hidden;background:#ebe8e2;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}body:not(.ph) #ysLeft .yszoom>.pimg{position:absolute;width:160%;max-width:none;right:5%;top:8%;pointer-events:none}
+body:not(.ph) #ysLeft .ysdet figure{margin:0}
+body:not(.ph) #ysLeft .ysdet img,body:not(.ph) #ysLeft .ysdet .mcorner{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+body:not(.ph) #ysLeft .ysdet figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+body:not(.ph) #ysLeft .ysshelf{margin:26px 0 8px}
+body:not(.ph) #mP .pitem .pclose{display:none}
+}
+@media(max-width:1099px){body:not(.ph) #ysLeft{display:none}}
+body:not(.ph) #phMag{display:none!important}`;
+  document.head.appendChild(st)}}
  /* ----- Border template: tap a look on the start page and a blank print with that border appears ----- */
  {const bs=document.createElement('style');bs.textContent=`
 #wBTpl{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;background:var(--easel)}
