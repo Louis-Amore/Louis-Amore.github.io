@@ -4365,7 +4365,7 @@ body.ph #pPanel .ysgo{display:contents}body.ph #pPanel .ysgo p{display:none}`;
    const d=PP.querySelector('details.pcodew');if(d&&!d.open)d.open=true;const ci=$('#pCode');if(ci&&!ci.placeholder)ci.placeholder='Discount code'},700);
   const st=document.createElement('style');st.textContent=`
 @media(min-width:1100px){
-body:not(.ph) #mP .shopwrap{width:100%;max-width:1240px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);column-gap:36px;align-items:start}
+body:not(.ph) #mP .shopwrap{width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,28vw,440px);column-gap:clamp(24px,3vw,48px);align-items:start}body:not(.ph) #mP .shopstage{padding-left:clamp(20px,3vw,48px);padding-right:clamp(20px,2vw,32px)}
 body:not(.ph) #mP .shopwrap>*{grid-column:2}
 body:not(.ph) #mP .shopwrap>.kick{display:none}
 body:not(.ph) #mP #pStage{grid-column:1;grid-row:1/span 30;margin-top:8px}
@@ -4398,7 +4398,7 @@ body.ph .yqty{display:contents}body.ph .yqty button{display:none}
 body.ph .ysthumb{display:none}
 body:not(.ph) #pSum>div:has(+.tot)>span:first-child{display:flex;gap:8px;align-items:center}
 body:not(.ph) #pSum>div:has(+.tot)>span:first-child::before{content:"";flex:0 0 22px;height:16px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 18' fill='none' stroke='%231d1d1c' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M1 2h14v11H1zM15 6h5l4 4v3h-9z'/%3E%3Ccircle cx='6' cy='15' r='2' fill='%23f7f6f2'/%3E%3Ccircle cx='19' cy='15' r='2' fill='%23f7f6f2'/%3E%3C/svg%3E")}
-body:not(.ph) #pSum .tot{font-family:"Instrument Serif",Georgia,serif;font-size:24px}
+body:not(.ph) #pSum .tot{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:18px;font-weight:600}body:not(.ph) #pFile .pfile-h{font-family:"Schibsted Grotesk",system-ui,sans-serif!important;font-size:18px!important;font-weight:600!important;letter-spacing:0!important}
 body:not(.ph) #pPanel details.pcodew>summary{display:none}body:not(.ph) #mP .pitem:only-child h4{display:none}`;
   document.head.appendChild(st)}}
  /* stage 07: the print large on the left, as it will look (frame, mount, border), with the frame and mount up close underneath (Louis, 26 Dec 2026) */
@@ -4420,7 +4420,7 @@ body.ph #ysLeft,#ysLeft[hidden]{display:none}
 body:not(.ph) #mP .yscol1{display:block;grid-column:1;grid-row:1/span 30;margin-top:8px}
 body:not(.ph) #mP .yscol1 #pStage{position:static;margin-top:0}
 body:not(.ph) #ysLeft .ysbig{display:flex;justify-content:center;align-items:center;background:#ebe8e2;padding:48px 40px;border-radius:4px}
-body:not(.ph) #ysLeft .ysbig .pimg{width:min(100%,560px);max-width:none;cursor:default}
+body:not(.ph) #ysLeft .ysbig .pimg{width:min(100%,900px,calc((100vh - 260px) * 1.35));max-width:none;cursor:default}
 body:not(.ph) #ysLeft .ysbig .pimg:not(.framed){box-shadow:0 10px 30px rgba(0,0,0,.18)}
 body:not(.ph) #ysLeft .yscap{margin:10px 0 0;font-size:14px;color:var(--mute)}
 body:not(.ph) #ysLeft .ysdet{margin:22px 0 0}
@@ -4525,7 +4525,7 @@ body.ylon{overflow:hidden}
 #yLast .ylrows>div,#yLast .yltot>div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;font-size:14.5px;line-height:1.4}
 #yLast .ylrows>div+div{border-top:1px solid var(--line)}#yLast .ylrows>div>span:first-child,#yLast .yltot>div>span:first-child{min-width:0;flex:1}#yLast .ylrows>div>span:last-child,#yLast .yltot>div>span:last-child{flex:0 0 auto;text-align:right}
 #yLast .yltot{border-top:1px solid var(--ink);margin-top:8px;padding-top:6px}
-#yLast .yltot>div{font-family:"Instrument Serif",Georgia,serif;font-size:28px}
+#yLast .yltot>div{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:19px;font-weight:600}
 #yLast .ylback2{appearance:none;border:0;background:none;font:inherit;font-size:13.5px;color:#3d82c4;text-decoration:underline;cursor:pointer;padding:4px 0;display:block;margin-left:auto}
 #yLast .ylgo{width:100%;min-height:48px;font-weight:600;margin-top:18px}
 #yLast .ylgo:disabled{opacity:.45;cursor:not-allowed}
