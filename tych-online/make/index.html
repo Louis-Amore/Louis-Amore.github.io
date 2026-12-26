@@ -4472,6 +4472,8 @@ body:not(.ph) #pPanel details.pcodew>summary{display:none}body:not(.ph) #mP .pit
    const key=a+'|'+cap+'|'+rk+'|'+(ar>=1);if(ar)big.style.setProperty('--ar',ar.toFixed(3));
    if(key!==k1){k1=key;det.innerHTML=a;const rh=__yRoomHTML(a,__yDims(cap),ar,rk==='plain'?'living':rk);big.innerHTML=rh;big.classList.toggle('inroom',!!rh);big.hidden=!rh;['.yrtabs','.yscap','.ysroomk'].forEach(q=>{const e=L1.querySelector(q);if(e)e.hidden=!rh});
     [big,det].forEach(x=>x.querySelectorAll('.pimg').forEach(c=>{c.removeAttribute('data-pick');c.removeAttribute('title')}))}
+   /* the close-up is for a mount or a frame only: a plain print has nothing more to show (Louis, 26 Dec 2026) */
+   {const sh=it&&SHOP[+it.dataset.i],fn=sh&&P_FINISH[sh.finish],dd=L1.querySelector('.ysdet');if(dd)dd.hidden=!(fn==='Mounted'||fn==='Framed')}
    L1.hidden=!a};
   L1.querySelector('.yrtabs').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;window.__yRoom=b.dataset.room;try{localStorage.setItem('tych.room',b.dataset.room)}catch(x){}
    L1.querySelectorAll('.yrtabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));k1='';mir()});
@@ -4488,7 +4490,7 @@ body:not(.ph) #ysLeft .ysbig .pimg{width:min(100%,900px,calc((100vh - 300px) * v
 body:not(.ph) #ysLeft .ysbig .pimg:not(.framed){box-shadow:0 10px 30px rgba(0,0,0,.18)}
 body:not(.ph) #ysLeft .yscap{margin:10px 0 0;font-size:14px;color:var(--mute)}
 body:not(.ph) #ysLeft .ysbig.inroom{padding:0;background:none;flex-direction:column;align-items:stretch}
-body:not(.ph) #ysLeft .ysdet{margin:22px 0 0}body:not(.ph) #ysLeft .ysroomk{margin:26px 0 8px}body:not(.ph) #ysLeft .ysbig[hidden],body:not(.ph) #ysLeft .yscap[hidden],body:not(.ph) #ysLeft .ysroomk[hidden]{display:none!important}
+body:not(.ph) #ysLeft .ysdet{margin:22px 0 0}body:not(.ph) #ysLeft .ysdet[hidden]{display:none!important}body:not(.ph) #ysLeft .ysroomk{margin:26px 0 8px}body:not(.ph) #ysLeft .ysbig[hidden],body:not(.ph) #ysLeft .yscap[hidden],body:not(.ph) #ysLeft .ysroomk[hidden]{display:none!important}
 body:not(.ph) #ysLeft .yszoom{position:relative;aspect-ratio:2.4/1;max-width:440px;overflow:hidden;background:#ebe8e2;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}body:not(.ph) #ysLeft .yszoom>.pimg{position:absolute;width:160%;max-width:none;right:5%;top:8%;pointer-events:none}
 body:not(.ph) #ysLeft .ysdet figure{margin:0}
 body:not(.ph) #ysLeft .ysdet img,body:not(.ph) #ysLeft .ysdet .mcorner{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
