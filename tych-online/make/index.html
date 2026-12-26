@@ -4540,6 +4540,13 @@ body:not(.ph) .yadv .wfine .hint{font-size:12.5px}
 body:not(.ph) .yadv .wfine h3.hx[hidden],body:not(.ph) .yadv .wfine label[hidden]{display:none!important}
 .yreset{appearance:none;border:0;background:none;font:inherit;font-size:13.5px;text-decoration:underline;color:var(--ink);cursor:pointer;padding:12px 0 4px;display:block}
 body.ph .yreset{display:none}`;document.head.appendChild(st)}
+ /* phone fixes from the all-sizes check (26 Dec 2026): top tabs no wider than their words (the Print shop count no longer pushes them over
+    Undo), layout card names and Remove this print wrap instead of being cut off on small phones */
+ {const st=document.createElement('style');st.textContent=`html body.ph .modes{grid-auto-columns:auto!important}
+@media(max-width:374px){html body.ph .modes{gap:8px!important}html body.ph .modes button{letter-spacing:.08em!important}}
+body.ph .wcard .wn{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}
+@media(max-width:374px){body.ph .wcard .wn{font-size:11.5px!important}}
+body.ph .pedit .plbl{min-width:0!important;white-space:normal!important}`;document.head.appendChild(st)}
  /* ----- One last look (stage 08 of the redesign, Louis, 26 Dec 2026): Go to checkout opens a review of the print first.
     A tick that the layout and crops are right, then Continue to secure payment runs the usual checkout (Stripe). ----- */
  {const go=$('#pGo');if(go&&!$('#yLast')){
