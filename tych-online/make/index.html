@@ -483,11 +483,16 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .mcorner span{position:absolute;left:38px;top:38px;right:-8px;bottom:-8px;background:#ddd 0 0/260px auto no-repeat;box-shadow:-3px -3px 0 0 var(--mc),-4px -4px 0 0 rgba(0,0,0,.10),inset 2px 2px 4px rgba(0,0,0,.28)}
 .pclose figcaption{margin-top:5px;font-size:12px;color:var(--mute);line-height:1.3}
 #startScr .scard[data-s=carousel],#startScr .scard[data-s=contact]{display:none}
-#startScr .sc{grid-template-columns:repeat(2,minmax(0,410px))!important;justify-content:center}
+#startScr .sc{grid-template-columns:repeat(3,minmax(0,410px))!important;justify-content:center}
+@media(max-width:1300px){#startScr .sc{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:1000px){#startScr .sc{grid-template-columns:repeat(2,minmax(0,410px))!important}#startScr .scard[data-s=collection]{grid-column:1/-1}}
+#startScr .spre.scol{grid-template-columns:repeat(3,minmax(0,1fr))!important;--ph:34px;gap:8px!important}#startScr .spre.scol button{padding:8px 4px 7px!important;gap:5px!important}#startScr .spre.scol .pv{height:44px!important}#startScr .spre.scol .g{max-width:100%}#startScr .spre.scol small{font-size:12px!important;white-space:nowrap}
+#startScr .scard[data-s=collection]>p{margin:0}
 @media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)!important}}
 .kick{margin:0 0 8px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#3d76a6,var(--acc))}
 html.colload #lCv,html.colload #lOv{opacity:0!important}#lCv{transition:opacity .25s}
-#smpBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff8e6}#smpBar[hidden]{display:none}#smpBar p{margin:0;flex:1;min-width:200px;font-size:14px;line-height:1.4;color:#1b1b1a}#smpBar .go{flex:none;background:#1b1b1a!important;border-color:#1b1b1a!important;color:#fff!important;border-radius:8px!important}
+#smpBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff8e6}#smpBar[hidden]{display:none}#smpBar p{margin:0;flex:1;min-width:200px;font-size:14px;line-height:1.4;color:#1b1b1a}#smpBar .smpx{flex:none;background:none;border:0;padding:4px 2px;font:inherit;font-size:13px;color:#5f5c57;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#smpBar .go{flex:none;background:#1b1b1a!important;border-color:#1b1b1a!important;color:#fff!important;border-radius:8px!important}
 .peditlast{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 20px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff}.peditlast[hidden]{display:none}.peditlast span{font-size:13px;color:var(--mute);flex:1;min-width:200px}
 .shoph{margin:0 0 22px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.01em;line-height:1.1}
 .pitem{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start;padding:28px 0;border-top:1px solid var(--ink)}
@@ -3524,10 +3529,12 @@ const COLS={
  'colour-line':{f:['set-line-corridor','set-line-steps','set-line-stripes'],arr:'top',look:'gallery',col:'#f3ece6',name:'Colour and line'}};
 window.__wSample=new Set();
 const smpLeft=()=>L.root?leaves(L.root).filter(l=>window.__wSample.has(l.img)).length:0;
-{const cid=new URLSearchParams(location.search).get('c'),C=COLS[cid];
- if(C){document.documentElement.classList.add('colload');setTimeout(()=>document.documentElement.classList.remove('colload'),6000)}
- if(C)(async()=>{try{
+/* open a collection: from …/make/?c=<id> (the home page) or from the start screen's Collections column */
+async function loadCol(cid){const C=COLS[cid];if(!C)return;
+ document.documentElement.classList.add('colload');setTimeout(()=>document.documentElement.classList.remove('colload'),6000);
+ try{
   try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}
+  if(L.root){snap(true);L.root=null;try{tplClose()}catch(e){}}
   const files=await Promise.all(C.f.map(async n=>{const r=await fetch('../img/'+n+'.webp');if(!r.ok)throw 0;const b=await r.blob();return new File([b],n+'.webp',{type:'image/webp'})}));
   try{startScr.close()}catch(e){}setMode('layout');
   /* stop the usual first arrangement from replacing the collection's own */
@@ -3544,20 +3551,28 @@ const smpLeft=()=>L.root?leaves(L.root).filter(l=>window.__wSample.has(l.img)).l
   apply();setTimeout(apply,900);setTimeout(()=>{apply();document.documentElement.classList.remove('colload')},1600);
   window.__wColName=C.name;
   {const lum=h=>{const n=parseInt(h.slice(1),16);return(((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11)};document.body.style.setProperty('--wall',C.wall||(lum(C.col)<150||lum(C.col)>245?'#e7e1ee':C.col))}
-  update();smpBar()}catch(e){try{toast('Sorry, that collection couldn’t be opened. Choose your own photos to start.')}catch(x){}}})()}
+  update();smpBar()}catch(e){document.documentElement.classList.remove('colload');try{toast('Sorry, that collection couldn’t be opened. Choose your own photos to start.')}catch(x){}}}
+window.__loadCol=loadCol;
+{const cid=new URLSearchParams(location.search).get('c');if(COLS[cid])loadCol(cid)}
 /* the bar that asks for the customer's own photos, and swaps them in, in order */
 function smpBar(){let b=$('#smpBar');const n=smpLeft();
  if(!n){if(b)b.hidden=true;return}
- if(!b){b=document.createElement('div');b.id='smpBar';b.innerHTML='<p><b>These are our example photos.</b> <span></span></p><button type="button" class="go"></button>';
+ if(!b){b=document.createElement('div');b.id='smpBar';b.innerHTML='<p><b>These are our example photos.</b> <span></span></p><button type="button" class="go"></button><button type="button" class="smpx">Start again</button>';
+  b.querySelector('.smpx').addEventListener('click',()=>{snap(true);L.root=null;window.__wSample.clear();try{removeUnused()}catch(e){}update();smpBar();try{startScr.open()}catch(e){}});
   const pn=$('#lPanel');if(pn)pn.insertBefore(b,pn.firstChild);
-  b.querySelector('button').addEventListener('click',()=>pick(false,async fs=>{fs=fs.filter(isImg);if(!fs.length)return;snap(true);const keepSh=window.__wWhole?null:sharesOf(L.root);
+  b.querySelector('button.go').addEventListener('click',()=>pick(false,async fs=>{fs=fs.filter(isImg);if(!fs.length)return;snap(true);const keepSh=window.__wWhole?null:sharesOf(L.root);
    for(const f of fs){const l=leaves(L.root).find(x=>window.__wSample.has(x.img));if(!l)break;try{l.img=await loadImg(f)}catch(e){}}
    try{if(keepSh)putShares(L.root,keepSh)}catch(e){}update();smpBar();if(!smpLeft())try{toast(leaves(L.root).length?'All your own photos now. Lovely!':'')}catch(e){}}))}
  b.hidden=false;const t=leaves(L.root).length,emp=!leaves(L.root).some(l=>window.__wSample.has(l.img)&&!isEmp(l.img));
  b.querySelector('b').textContent=emp?'Your layout and border are ready.':'These are our example photos.';
  b.querySelector('span').textContent=emp?(n===t?'Add your photos to fill the boxes.':(t-n)+' of '+t+' boxes filled.'):(window.__wColName?window.__wColName+': ':'')+'swap in your own to print it. '+(n===t?'':(t-n)+' of '+t+' are yours.');
- b.querySelector('button').textContent=emp?(n>1?'Choose '+n+' photos':'Choose 1 photo'):(n>1?'Choose '+n+' of my photos':'Choose 1 of my photos')}
+ b.querySelector('button.go').textContent=emp?(n>1?'Choose '+n+' photos':'Choose 1 photo'):(n>1?'Choose '+n+' of my photos':'Choose 1 of my photos')}
 setInterval(()=>{if(window.__wSample.size)smpBar()},700);
+/* one start screen to rule them all (Louis, 26 Dec 2026): Layout or Border with nothing on the page opens the start screen
+   (layouts, borders and collections) instead of their own empty pages */
+document.addEventListener('click',e=>{const t=e.target.closest('#tabL,#tabB');if(!t)return;
+ const empty=t.id==='tabL'?(!L.root&&(!$('#tv')||$('#tv').hidden)):!BF.length;if(!empty)return;
+ e.preventDefault();e.stopImmediatePropagation();try{startScr.open()}catch(x){}},true);
 /* Remove all photos keeps the layout and border (Louis, 26 Dec 2026): the photos come out and empty boxes, the same shape,
    stay in their place. The bar above asks for photos and fills the boxes in order; Undo brings the photos back. */
 const EMP='__tychempty';
@@ -3731,6 +3746,22 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   put(bc,BP.map(([k,n,c,pd])=>`<button type="button" data-bp="${k}"><span class="pv"><span class="bx" style="background:${c};padding:${pd}${k==='polaroid'?';width:calc(var(--ph) - 17px)':''}">${im('lay-sunset')}</span></span><small>${n}</small></button>`).join(''),'Tap a look, then add one photo or a whole set. More looks inside.');
   {const q=lc&&lc.querySelector(':scope>p:not(.shint)');if(q)q.textContent='Put two or more photos together in one print.'}
   [[lc,'layout'],[bc,'border']].forEach(([c,w])=>{const h=c&&c.querySelector('h2');if(h){h.className='mine';h.innerHTML=`Create my own <i>${w}.</i>`}});
+  /* the third column: Collections (Louis, 26 Dec 2026). The home page shows them; Start your print brings people here to pick one. */
+  {const sc=bc&&bc.parentElement;if(sc&&!$('#startScr .scard[data-s=collection]')){
+   const big=(a,b,c)=>`<span style="grid-row:span 2;min-height:0">${im(a)}</span>${im(b)}${im(c)}`,top=(a,b,c)=>`<span style="grid-column:span 2;min-height:0">${im(a)}</span>${im(b)}${im(c)}`;
+   const CP=[['birds','Birds',g('1.5','2fr 1fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im('set-birds-book')}</span>`+['set-birds-beeeaters','set-birds-robin','set-birds-roller','set-birds-warbler'].map(im).join(''))],
+    ['yellow','Yellow',g('1.5','1fr 1fr 1fr','1fr',['pop-yellow-1','set-yellow-door','set-yellow-lemons'].map(im).join(''))],
+    ['monochrome','Monochrome',g('2.2','1fr 1fr 1fr','1fr',['col-mono-wind','col-mono-bird','col-mono-tree'].map(im).join(''))],
+    ['summer','Summer',g('1.5','1fr 1fr 1fr','1fr',['col-summer-terrace','col-summer-riviera','col-summer-parasol'].map(im).join(''))],
+    ['pink','Pink',g('1.5','1fr 1fr 1fr','1fr',['set-pink-stairs','set-pink-doors','set-pink-tower'].map(im).join(''))],
+    ['gallery','Gallery',g('2','1fr 1fr','1fr',['col-gallery-arch','col-gallery-oculus'].map(im).join(''))],
+    ['neon','Neon rain',g('1.5','2fr 1fr','1fr 1fr',big('set-neon-umbrella','set-neon-rain','set-neon-street'))],
+    ['holiday','Holiday',g('1.5','2fr 1fr','1fr 1fr',big('hero-laundry','hero-yellow-wall','hero-cat'))],
+    ['colour-story','Colour story',g('1.5','1fr 1fr 1fr','1fr',['col-colour-shoreline','col-colour-pines','col-colour-grass'].map(im).join(''))],
+    ['colour-line','Colour and line',g('1.2','1fr 1fr','2fr 1fr',top('set-line-corridor','set-line-steps','set-line-stripes'))]];
+   const cc=document.createElement('div');cc.className='scard';cc.dataset.s='collection';
+   cc.innerHTML=`<div class="spre scol" style="--n:${CP.length}">${CP.map(([k,n,h])=>`<button type="button" data-col="${k}"><span class="pv">${h}</span><small>${n}</small></button>`).join('')}</div><h2 class="mine">Start from a <i>collection.</i></h2><p>Our looks, ready to go. Swap in your own photos.</p><button type="button" data-pick hidden tabindex="-1" aria-hidden="true"></button>`;
+   sc.insertBefore(cc,bc.nextSibling)}}
   /* the empty Layout tab shows the same four layouts as the start page */
   {const e=$('#lEmpty');if(e){e.classList.add('wle');const h=e.querySelector('h2');[...e.children].forEach(c=>{if(c!==h&&c.id!=='lPickBtn')c.hidden=true});
    h.className='mine';h.innerHTML='Create my own <i>layout.</i>';
@@ -3953,28 +3984,31 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
  tv.addEventListener('drop',async e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('[data-slot]');const f=await filesFromDrop(e.dataTransfer);if(f.length)tplFill(b?+b.dataset.slot:Math.max(0,SLOTS.findIndex(s=>s==null)),f)},true);
  /* start page: a layout card opens its empty frame; a border card opens the photo picker with that look */
  document.addEventListener('click',e=>{const a=e.target.closest('[data-lp]');if(a){e.stopPropagation();e.preventDefault();tplOpen(a.dataset.lp);return}
-  const b=e.target.closest('[data-bp]');if(b){e.stopPropagation();e.preventDefault();btOpen(b.dataset.bp)}},true);
+  const b=e.target.closest('[data-bp]');if(b){e.stopPropagation();e.preventDefault();btOpen(b.dataset.bp);return}
+  const c=e.target.closest('#startScr [data-col]');if(c){e.stopPropagation();e.preventDefault();try{startScr.close()}catch(x){}if(window.__loadCol)window.__loadCol(c.dataset.col)}},true);
 
  /* phone start screen, design 5D (Louis, 26 Dec 2026): the chosen look shown big on a wall, both lists with names and photo counts, one button.
     On a phone a tap on a look only chooses it; the button opens it and the photo picker together. */
  {const ss=$('#startScr');if(ss){
-  const N={side:2,across:3,big:3,grid:4},WALL={side:'#f6e2e3',across:'#dbeee6',big:'#f6eec4',grid:'#d9e2cf',clean:'#f6e2e3',gallery:'#e7e1ee',black:'#dbeee6',polaroid:'#f6eec4'};
+  const N={side:2,across:3,big:3,grid:4},WALL={side:'#f6e2e3',across:'#dbeee6',big:'#f6eec4',grid:'#d9e2cf',clean:'#f6e2e3',gallery:'#e7e1ee',black:'#dbeee6',polaroid:'#f6eec4',birds:'#f4efe3',yellow:'#f6eec4',monochrome:'#e9e6e1',summer:'#f6e2e3',pink:'#f6e2e3','colour-story':'#e4e6dc',neon:'#e7e1ee',holiday:'#f3e3dc','colour-line':'#f3ece6'};
   const hero=document.createElement('div');hero.id='sHero';hero.innerHTML='<div class="hw"><div class="hf"></div><div class="hc"></div></div>';
   const go=document.createElement('div');go.id='sGo';go.innerHTML='<button type="button" class="go"></button>';
   const sc=ss.querySelector('.sc');if(sc){ss.insertBefore(hero,sc);ss.appendChild(go);ss.classList.add('v5d')}
-  ss.querySelectorAll('.scard[data-s=layout] .spre,.scard[data-s=border] .spre').forEach(sp=>{const lay=!!sp.closest('[data-s=layout]');
-   const h=document.createElement('div');h.className='sh5';h.innerHTML=lay?'Several photos <i>in one print</i>':'One photo <i>with a border</i>';sp.before(h);
-   sp.querySelectorAll('button').forEach(b=>{const n=lay?N[b.dataset.lp]:1;const e=document.createElement('em');e.textContent=n+(n>1?' photos':' photo');b.appendChild(e)})});
+  const CN={birds:5,gallery:2};
+  ss.querySelectorAll('.scard[data-s=layout] .spre,.scard[data-s=border] .spre,.scard[data-s=collection] .spre').forEach(sp=>{const lay=!!sp.closest('[data-s=layout]'),col=!!sp.closest('[data-s=collection]');
+   const h=document.createElement('div');h.className='sh5';h.innerHTML=col?'Start from <i>a collection</i>':lay?'Several photos <i>in one print</i>':'One photo <i>with a border</i>';sp.before(h);
+   sp.querySelectorAll('button').forEach(b=>{const n=col?(CN[b.dataset.col]||3):lay?N[b.dataset.lp]:1;const e=document.createElement('em');e.textContent=n+(n>1?' photos':' photo');b.appendChild(e)})});
   let SEL=null;
   const sel=b=>{if(!b)return;SEL=b;ss.querySelectorAll('.spre button').forEach(x=>x.classList.toggle('sel',x===b));
-   const k=b.dataset.lp||b.dataset.bp,n=b.dataset.lp?N[k]:1,w=hero.querySelector('.hw'),f=hero.querySelector('.hf');
+   const k=b.dataset.lp||b.dataset.bp||b.dataset.col,n=b.dataset.col?(CN[k]||3):b.dataset.lp?N[k]:1,w=hero.querySelector('.hw'),f=hero.querySelector('.hf');
    w.style.background=WALL[k]||'#dbeee6';document.body.style.setProperty('--wall',WALL[k]||'#dbeee6');f.innerHTML='';const pv=b.querySelector('.pv').firstElementChild;if(pv)f.appendChild(pv.cloneNode(true));
    f.dataset.k=k;f.classList.toggle('bd',!!b.dataset.bp);
    hero.querySelector('.hc').innerHTML='<b>'+b.querySelector('small').textContent+'</b><span> · '+n+(n>1?' photos':' photo')+'</span>';
-   go.firstChild.textContent=n>1?'Choose '+n+' photos':'Choose a photo'};
+   go.firstChild.textContent=b.dataset.col?'Use this collection':n>1?'Choose '+n+' photos':'Choose a photo';if(b.dataset.col)hero.querySelector('.hc span').textContent=' · ready to swap in '+n+' of your photos'};
   window.addEventListener('click',e=>{if(!document.body.classList.contains('ph'))return;const b=e.target.closest('#startScr .spre button');if(!b)return;
    e.stopPropagation();e.preventDefault();sel(b)},true);
   go.firstChild.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(!SEL)return;const k=SEL.dataset.lp;
+   if(SEL.dataset.col){try{startScr.close()}catch(x){}if(window.__loadCol)window.__loadCol(SEL.dataset.col);return}
    if(k){tplOpen(k);pick(false,f=>tplFill(0,f))}
    else{btOpen(SEL.dataset.bp);pick(false,f=>{if(!f.length)return;WPREF.blook=BK;bt.hidden=true;sendTo.border(f)})}});
   sel(ss.querySelector('[data-lp=across]'))}}
@@ -4180,10 +4214,11 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
  body.ph #startScr{padding-top:14px!important}
  body.ph #startScr .sc{gap:14px!important;padding:0 10px 18px!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;box-sizing:border-box}
  body.ph #startScr{padding-left:0!important;padding-right:0!important}
- body.ph #startScr .scard:is([data-s=layout],[data-s=border]){display:flex!important;flex-direction:column;align-items:center;gap:12px;padding:16px 14px 16px!important;min-height:0!important}
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border],[data-s=collection]){display:flex!important;flex-direction:column;align-items:center;gap:12px;padding:16px 14px 16px!important;min-height:0!important}
  body.ph #startScr .scard>svg,body.ph #startScr .scard>p,body.ph #startScr .scard>.sx,body.ph #startScr .scard>.st,body.ph #startScr .scard [data-dir]{display:none!important}
  body.ph #startScr .scard>h2{order:-1;margin:0!important;font-size:28px!important}
- body.ph #startScr .scard:not([data-s=layout]):not([data-s=border]){display:none!important}
+ body.ph #startScr .scard:not([data-s=layout]):not([data-s=border]):not([data-s=collection]){display:none!important}
+ body.ph #startScr .scard[data-s=collection]{display:flex!important;flex-direction:column}
  body.ph #startScr .spre{--ph:38px;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0!important}
  body.ph #startScr .spre button{padding:8px 2px!important;min-height:0!important;gap:0!important}
  body.ph #startScr .spre .pv{height:52px!important}
@@ -4195,7 +4230,7 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
  body.ph #startScr .spre{--ph:min(12vw,7dvh);gap:8px}
  body.ph #startScr .spre .pv{height:calc(var(--ph) * 1.3)!important}
  body.ph #startScr .spre button{padding:10px 2px!important}
- body.ph #startScr .scard:is([data-s=layout],[data-s=border]){padding:18px 12px 18px!important;gap:14px}
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border],[data-s=collection]){padding:18px 12px 18px!important;gap:14px}
  body.ph.ph-shop main>.mode:not([hidden]){overflow-y:auto;display:block!important}
  body.ph.ph-shop main>.mode>.stage,body.ph.ph-shop main>.mode>.panel{max-height:none;height:auto!important;overflow:visible}
  body.ph.ph-shop .shopstage{padding:16px}
@@ -4332,7 +4367,7 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
 }
 /* start screen: the four choices in each card as 2 x 2, bigger, filling the screen */
 @media (max-width:700px){
- body.ph #startScr .scard:is([data-s=layout],[data-s=border]){justify-content:center}
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border],[data-s=collection]){justify-content:center}
  body.ph #startScr .spre{grid-template-columns:repeat(2,minmax(0,1fr))!important;--ph:min(21vw,7dvh)!important;gap:10px!important;max-width:330px}
  body.ph #startScr .spre .pv{height:calc(var(--ph) * 1.25)!important}
  body.ph #startScr .spre button{padding:10px 4px!important}
@@ -4341,13 +4376,13 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
  /* Polaroid: real proportions, square photo 79mm on an 88 x 107mm frame (sides 4.5, top 6, bottom 22) */
  body.ph #startScr [data-s=border] .spre [data-bp=polaroid] .bx{--pw:calc(var(--ph) * .767);padding:calc(var(--pw) * .076) calc(var(--pw) * .057) calc(var(--pw) * .278)!important}
  body.ph #startScr [data-s=border] .spre [data-bp=polaroid] .bx img{width:var(--pw)!important;aspect-ratio:1/1}
- body.ph #startScr .scard:is([data-s=layout],[data-s=border]){gap:12px!important;padding:14px 12px!important}
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border],[data-s=collection]){gap:12px!important;padding:14px 12px!important}
 }
 /* short phones (e.g. iPhone SE): a little tighter so the start screen still fits */
 @media (max-width:700px) and (max-height:700px){
  body.ph #startScr h1{font-size:32px!important;margin-bottom:6px!important}
  body.ph #startScr{padding-top:8px!important}
- body.ph #startScr .scard:is([data-s=layout],[data-s=border]){padding:12px 12px!important;gap:10px}
+ body.ph #startScr .scard:is([data-s=layout],[data-s=border],[data-s=collection]){padding:12px 12px!important;gap:10px}
  body.ph #startScr .scard>h2{font-size:24px!important}
  body.ph #startScr .sc{gap:10px!important}
  body.ph #startScr .sb .go{height:40px}
@@ -4560,7 +4595,7 @@ body.ph #startScr.v5d #sHero{display:block;flex:none;width:100%;align-self:stret
 #sHero .hc b{font:400 24px/1 "Instrument Serif",Georgia,serif}
 #sHero .hc span{font-size:13px;color:#5f5c57}
 body.ph #startScr.v5d .sc{padding:12px 12px 8px!important;gap:14px!important}
-body.ph #startScr.v5d .scard:is([data-s=layout],[data-s=border]){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;align-items:stretch!important;gap:7px!important}
+body.ph #startScr.v5d .scard:is([data-s=layout],[data-s=border],[data-s=collection]){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;align-items:stretch!important;gap:7px!important}
 body.ph #startScr.v5d .scard>h2,body.ph #startScr.v5d .scard .sb{display:none!important}
 body.ph #startScr.v5d .sh5{font:400 22px/1.1 "Instrument Serif",Georgia,serif;color:#1b1b1a}
 body.ph #startScr.v5d .sh5 i{color:#8fb3d9}
@@ -4601,6 +4636,20 @@ html body.ph #lNoCrop{background:#fff!important;color:#1b1b1a!important;border:1
 
 /* phone layouts: Remove all photos sits under the print, so the small caption there makes way for it */
 html body.ph #mL .phwall{display:none!important}
+
+/* phone start screen: Collections as a row you swipe sideways (Louis, 26 Dec 2026) */
+body.ph #startScr.v5d .spre.scol{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:7px!important;padding-bottom:4px;--ph:min(10.5vw,5dvh)!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.ph #startScr.v5d .spre.scol::-webkit-scrollbar{display:none}
+body.ph #startScr.v5d .spre.scol button{flex:0 0 calc((100% - 21px) / 4);scroll-snap-align:start}
+body.ph #startScr.v5d .scard[data-s=collection]>p{display:none!important}
+#sHero .hf .g>span{display:block;min-height:0}#sHero .hf .g>span img{width:100%;height:100%;object-fit:cover;display:block}
+
+body.ph #startScr.v5d #sHero .hw{height:min(240px,27dvh)!important}
+body.ph #startScr.v5d #sHero .hf{--ph:min(118px,15dvh)!important;margin-top:-22px!important}
+body.ph #startScr.v5d .sc{gap:10px!important;padding-top:8px!important}
+body.ph #startScr.v5d .sh5{font-size:20px!important}
+body.ph #startScr.v5d .spre .pv{height:calc(var(--ph) * 1.15)!important}
+body.ph #startScr.v5d .spre button{padding:7px 3px 6px!important}
 </style>
 <script>
 (()=>{
