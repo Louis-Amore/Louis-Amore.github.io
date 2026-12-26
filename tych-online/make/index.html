@@ -1573,7 +1573,7 @@ ov.addEventListener('wheel',e=>{if(L.ratio==='auto')return;const cell=e.target.c
 /* ---------- selected photo: size and position inside its own space ---------- */
 let selN=null;
 {const N={tl:'Top left',t:'Top',tr:'Top right',l:'Left',c:'Centre',r:'Right',bl:'Bottom left',b:'Bottom',br:'Bottom right'};$('#lSelPos').innerHTML=Object.keys(N).map(p=>`<button data-v="${p}" aria-label="${N[p]}" title="${N[p]}"></button>`).join('')}
-function selectCell(n){if(n&&window.tychPhone&&tychPhone()){if(selN){selN=null;overlay();lSelSync(true)}return}const changed=selN!==n;selN=n;if(changed&&/^lSelSn?$/.test(document.activeElement&&document.activeElement.id))document.activeElement.blur();overlay();lSelSync(changed);const sec=$('#lSel');if(sec.scrollIntoView)sec.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function selectCell(n){if(n&&window.__yEmptyPick&&window.__yEmptyPick(n))return;if(n&&window.tychPhone&&tychPhone()){if(selN){selN=null;overlay();lSelSync(true)}return}const changed=selN!==n;selN=n;if(changed&&/^lSelSn?$/.test(document.activeElement&&document.activeElement.id))document.activeElement.blur();overlay();lSelSync(changed);const sec=$('#lSel');if(sec.scrollIntoView)sec.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function lSelSync(force){const ok=selN&&L.root&&leaves(L.root).includes(selN);if(!ok)selN=null;$('#lSel').hidden=!selN;if(!selN)return;
  $('#lSelName').textContent=IM.get(selN.img)?.name||'';const v=Math.round((selN.s||1)*100);
  ['#lSelS','#lSelSn'].forEach(id=>{if(force||document.activeElement!==$(id))$(id).value=v});
@@ -3615,14 +3615,7 @@ function putShares(nd,st){if(!nd||nd.t==='i'||!st)return;nd.k.forEach((ch,j)=>pu
 const isEmp=id=>String(id).startsWith(EMP);
 function makeEmpty(l,n){const m=IM.get(l.img)||{},w=m.w||300,h=m.h||300,k=1000/Math.max(w,h);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
  /* an empty box: a soft picture icon and "Add your picture" (Louis, 26 Dec 2026) */
- const x=c.getContext('2d'),W=c.width,H=c.height,u=Math.min(W,H);x.fillStyle='#efede8';x.fillRect(0,0,W,H);
- const iw=u*.26,ih=iw*.74,ix=W/2-iw/2,iy=H/2-ih/2-u*.07,lw=Math.max(3,u*.012);
- x.strokeStyle='#8f897f';x.lineWidth=lw;x.lineJoin=x.lineCap='round';
- const rr=(X,Y,A,B,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+A,Y,X+A,Y+B,R);x.arcTo(X+A,Y+B,X,Y+B,R);x.arcTo(X,Y+B,X,Y,R);x.arcTo(X,Y,X+A,Y,R);x.closePath()};
- rr(ix,iy,iw,ih,iw*.09);x.stroke();
- x.save();rr(ix,iy,iw,ih,iw*.09);x.clip();x.beginPath();x.moveTo(ix,iy+ih*.86);x.lineTo(ix+iw*.36,iy+ih*.46);x.lineTo(ix+iw*.58,iy+ih*.7);x.lineTo(ix+iw*.72,iy+ih*.56);x.lineTo(ix+iw,iy+ih*.86);x.stroke();x.restore();
- x.beginPath();x.arc(ix+iw*.72,iy+ih*.28,iw*.08,0,Math.PI*2);x.stroke();
- const fs=Math.round(u*.085);x.fillStyle='#6f6a62';x.textAlign='center';x.textBaseline='top';x.font=`italic ${fs}px "Instrument Serif", Georgia, serif`;x.fillText('Add your picture',W/2,iy+ih+u*.06);
+ const x=c.getContext('2d'),W=c.width,H=c.height,u=Math.min(Math.max(W,H)*.6,Math.min(W,H));x.fillStyle='#efede8';x.fillRect(0,0,W,H);
  const id=EMP+Date.now().toString(36)+(n||0);IM.set(id,{id,name:'',w,h,th:c,file:new File([],'empty-box.png',{type:'image/png'})});l.img=id;l.px=l.py=.5;l.z=1;window.__wSample.add(id)}
 function emptyAll(){if(!L.root)return;snap(true);leaves(L.root).forEach((l,n)=>makeEmpty(l,n));
  window.__wColName='';try{removeUnused()}catch(e){}update();smpBar()}
@@ -4441,6 +4434,52 @@ body:not(.ph) #mP .pitem .pclose{display:none}
 @media(max-width:1099px){body:not(.ph) #ysLeft{display:none}}
 body:not(.ph) #phMag{display:none!important}`;
   document.head.appendChild(st)}}
+ /* empty boxes: the picture icon and "Add your picture", sized to each box on screen so every box looks the same (Louis, 26 Dec 2026) */
+ {const ov=$('#lOv');if(ov){const IC='<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="1" y="1" width="38" height="28" rx="3.5"/><path d="M1 25 14 13l8 8 5-5 12 10"/><circle cx="28.5" cy="9" r="3"/></svg>';
+  const dec=()=>{if(!G||!G.cells)return;ov.querySelectorAll('.cell').forEach(c=>{const n=(G.cells[+c.dataset.i]||{}).n,e=n&&isEmp(n.img),d=c.querySelector(':scope>.yemp');
+   if(e&&!d){const x=document.createElement('div');x.className='yemp';x.innerHTML=IC+'<span>Add your picture</span>';c.prepend(x)}else if(!e&&d)d.remove()})};
+  new MutationObserver(()=>dec()).observe(ov,{childList:true});
+  const st=document.createElement('style');st.textContent=`#lOv .cell{container-type:size}
+#lOv .yemp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(6px,2cqmin);pointer-events:none;color:#8f897f}
+#lOv .yemp svg{width:clamp(18px,14cqmin,46px);height:auto}
+#lOv .yemp span{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:clamp(10px,7cqmin,19px);line-height:1.1;color:#6f6a62;white-space:nowrap}
+@container (max-width:70px){#lOv .yemp span{display:none}}`;document.head.appendChild(st)}}
+ /* clicking an empty box opens the photo picker and fills that box; more photos fill the other empty boxes (Louis, 26 Dec 2026) */
+ window.__yEmptyPick=n=>{if(!n||!isEmp(n.img))return false;try{if(selN){selN=null;lSelSync(true);overlay()}}catch(x){}
+  pick(false,async f=>{const ids=await loadMany(f);if(!ids.length)return;snap(true);const box=[n,...leaves(L.root).filter(l=>l!==n&&isEmp(l.img))];
+   ids.slice(0,box.length).forEach((id,j)=>{const l=box[j];l.img=id;l.px=l.py=.5;l.z=1;delete l.s;delete l.ax;delete l.ay});try{removeUnused()}catch(x){}update();try{smpBar()}catch(x){}});return true};
+ /* the layout's border settings, the same as the Border panel (Louis, 26 Dec 2026): colour White / Black / Custom and border width up front,
+    everything else under Advanced settings */
+ {const yLB=t=>{const fine=$('#wLook .wfine'),cols=$('[data-colors=L]'),all=$('#lAll');if(!(fine&&cols&&all)){if(t<60)setTimeout(()=>yLB(t+1),250);return}if($('#wLook .yadjb'))return;
+  const a=document.createElement('div');a.className='yadjb';
+  a.innerHTML='<div class="ycol"><span>Border colour</span><button type="button" data-c="#ffffff"><i style="background:#fff"></i>White</button><button type="button" data-c="#000000"><i style="background:#000"></i>Black</button><button type="button" data-c="custom"><i class="cu"></i>Custom</button></div><label class="yspace"><span>Border width</span><input type="range"><output></output></label>';
+  fine.before(a);
+  const ri=a.querySelector('input'),o=a.querySelector('output');
+  const sy=()=>{ri.min=all.min;ri.max=all.max;ri.step=all.step||1;if(document.activeElement!==ri)ri.value=all.value;const u=($('#lUnit [aria-pressed=true]')||{}).dataset;o.textContent=all.value+(u&&u.unit==='%'?'%':u&&u.unit==='cm'?' cm':' px')};
+  ri.addEventListener('input',()=>{all.value=ri.value;all.dispatchEvent(new Event('input',{bubbles:true}));sy()});
+  const cur=()=>{const s=cols.querySelector('.sw[aria-pressed=true]');return s?s.dataset.c:''};
+  const syc=()=>a.querySelectorAll('.ycol button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c==='custom'?(cur()!=='#ffffff'&&cur()!=='#000000'):b.dataset.c===cur())));
+  a.querySelector('.ycol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.c==='custom'){const d=$('#wLook .yadv');if(d){d.open=true;const t=cols.closest('div[style]')||cols;setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),50)}}else{const s=cols.querySelector(`.sw[data-c="${b.dataset.c}"]`);if(s)s.click()}setTimeout(syc,60)});
+  setInterval(()=>{if(document.body.classList.contains('ph'))return;sy();syc()},600);sy();
+  const d=document.createElement('details');d.className='yadv';d.innerHTML='<summary>Advanced settings</summary>';fine.before(d);d.appendChild(fine);
+  const fh=fine.querySelector('.wfh');if(fh)fh.hidden=true;
+  /* the Gap control is already up top as Photo spacing */
+  const g=fine.querySelector('h3.hx');if(g&&/gap/i.test(g.textContent)){g.textContent='Photo spacing'}};yLB(0);
+  const st=document.createElement('style');st.textContent=`body:not(.ph) #wLook>.hint{display:none}
+body:not(.ph) #wLook .yadjb{margin:16px 0 4px}body:not(.ph) #wLook .yadjb .ycol{margin:0 0 4px}
+body.ph #wLook .yadjb{display:none}
+body:not(.ph) .yadv .wfine h3.hx{font-family:inherit;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;background:none;padding:0;color:var(--ink);display:block;width:auto;margin:14px 0 6px}
+body:not(.ph) .yadv .wfine .ohd{font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)}
+body:not(.ph) #lPanel details.cust>summary,body:not(.ph) .ybp details.cust>summary{background:#fff!important;border:1px solid var(--line);color:var(--ink)}`;document.head.appendChild(st)}
+ /* the old empty pages ("Create my own layout / border") are gone: an empty Layout or Border page shows the start screen instead (Louis, 26 Dec 2026) */
+ {const chk=()=>{if(document.documentElement.classList.contains('colload'))return;const ss=$('#startScr');if(!ss||!ss.hidden)return;
+   const le=$('#lEmpty'),be=$('#bEmpty'),m=(document.querySelector('.modes [aria-current=page],.modes .on,.modes [aria-pressed=true]')||{}).id||'';
+   const lay=le&&!le.hidden&&!L.root&&$('#mL')&&$('#mL').offsetParent!==null,bor=be&&!be.hidden&&!BF.length&&$('#mB')&&$('#mB').offsetParent!==null;
+   if(lay||bor){try{startScr.open()}catch(x){}}};
+  ['#lEmpty','#bEmpty'].forEach(q=>{const e=$(q);if(e)new MutationObserver(()=>setTimeout(chk,450)).observe(e,{attributes:true,attributeFilter:['hidden']})});
+  ['#mL','#mB'].forEach(q=>{const e=$(q);if(e)new MutationObserver(()=>setTimeout(chk,450)).observe(e,{attributes:true,attributeFilter:['hidden','class','style']})});
+  const st=document.createElement('style');st.textContent='#lEmpty,#bEmpty{visibility:hidden!important}';document.head.appendChild(st)}
  /* ----- One last look (stage 08 of the redesign, Louis, 26 Dec 2026): Go to checkout opens a review of the print first.
     A tick that the layout and crops are right, then Continue to secure payment runs the usual checkout (Stripe). ----- */
  {const go=$('#pGo');if(go&&!$('#yLast')){
