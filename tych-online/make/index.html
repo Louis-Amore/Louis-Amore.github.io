@@ -3442,7 +3442,7 @@ $('#pGo').onclick=async()=>{if(!SHOP.length)return;
  btn.dataset.t=old;btn.disabled=true;ckMsg('');window.__ckBusy=1;
  try{
   /* back from Stripe without paying: the files are already with us, so go straight back to payment */
-  if(last&&last.sig===ckSig()){btn.textContent='Opening secure payment…';try{const p=await ckJSON(`/api/pay/${last.id}?t=${last.token}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({back:location.origin+location.pathname})});return go(p.url)}
+  if(last&&last.sig===ckSig()){btn.textContent='Opening secure payment…';try{const p=await ckJSON(`/api/pay/${last.id}?t=${last.token}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({back:location.origin+location.pathname,...(last.files?{files:last.files}:{})})});return go(p.url)}
    /* only an order the server no longer has starts a new one; anything else keeps this order and says what happened, so a payment
       can never be split across two orders (audit 3, 26 Dec 2026) */
    catch(e){if(e.status!==404)throw e;try{sessionStorage.removeItem('tychweb.ck')}catch(_){}}}
@@ -3460,6 +3460,8 @@ $('#pGo').onclick=async()=>{if(!SHOP.length)return;
    try{r=await fetch(`${CHECKOUT_API}/api/upload/${o.id}/${i}?t=${o.token}`,{method:'PUT',headers:{'Content-Type':'image/jpeg','X-Sha256':sha},body:blob})}catch(e){r=null}
    if(!r||!r.ok){let j={};try{j=await r.json()}catch(e){}throw new Error(j.error||'A print file didn’t send. Check your connection and try again. Nothing has been charged.')}}
   if(ckSig()!==snapSig)throw new Error('Your Print shop changed while your prints were sending. Please press the button again. Nothing has been charged.');
+  /* the order is remembered before payment is asked for: if that answer is lost, the next press goes back to this same order (audit 4) */
+  try{sessionStorage.setItem('tychweb.ck',JSON.stringify({id:o.id,token:o.token,sig:snapSig,files:shas}))}catch(e){}
   btn.textContent='Opening secure payment…';
   const p=await ckJSON(`/api/pay/${o.id}?t=${o.token}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({back:location.origin+location.pathname,files:shas})});
   try{sessionStorage.setItem('tychweb.ck',JSON.stringify({id:o.id,token:o.token,sig:snapSig}))}catch(e){}
@@ -3637,7 +3639,7 @@ function smpNote(n){const o=$('#lOrder');if(!o)return;let x=$('#smpNote');if(!x)
 function smpBar(){let b=$('#smpBar');const n=smpLeft();try{smpNote(n)}catch(e){}
  if(!n){if(b)b.hidden=true;return}
  if(!b){b=document.createElement('div');b.id='smpBar';b.innerHTML='<p><b>These are our example photos.</b> <span></span></p><button type="button" class="go"></button><button type="button" class="smpx smpclr">Clear the examples</button><button type="button" class="smpx smpst">Start again</button>';
-  b.querySelector('.smpclr').addEventListener('click',()=>{emptyAll()});
+  b.querySelector('.smpclr').addEventListener('click',()=>{clearExamples()});
   b.querySelector('.smpst').addEventListener('click',()=>{snap(true);L.root=null;window.__wSample.clear();try{removeUnused()}catch(e){}update();smpBar();try{startScr.open()}catch(e){}});
   const pn=$('#lPanel');if(pn)pn.insertBefore(b,pn.firstChild);
   b.querySelector('button.go').addEventListener('click',()=>pick(false,async fs=>{fs=fs.filter(isImg);if(!fs.length)return;snap(true);const keepSh=window.__wWhole?null:sharesOf(L.root);
@@ -3665,8 +3667,11 @@ function makeEmpty(l,n){const m=IM.get(l.img)||{},w=m.w||300,h=m.h||300,k=1000/M
  /* an empty box: a soft picture icon and "Add your picture" (Louis, 26 Dec 2026) */
  const x=c.getContext('2d'),W=c.width,H=c.height,u=Math.min(Math.max(W,H)*.6,Math.min(W,H));x.fillStyle='#efede8';x.fillRect(0,0,W,H);
  const id=EMP+Date.now().toString(36)+(n||0);IM.set(id,{id,name:'',w,h,th:c,file:new File([],'empty-box.png',{type:'image/png'})});l.img=id;l.px=l.py=.5;l.z=1;window.__wSample.add(id)}
-/* only our example photos are cleared: photos the customer added stay where they are (audit 3, 26 Dec 2026) */
-function emptyAll(){if(!L.root)return;snap(true);leaves(L.root).forEach((l,n)=>{if(window.__wSample.has(l.img)&&!isEmp(l.img))makeEmpty(l,n)});
+/* Remove all photos: every box empty, the layout kept */
+function emptyAll(){if(!L.root)return;snap(true);leaves(L.root).forEach((l,n)=>makeEmpty(l,n));
+ window.__wColName='';try{removeUnused()}catch(e){}update();smpBar()}
+/* Clear the examples: only our example photos go; photos the customer added stay where they are (audits 3 and 4, 26 Dec 2026) */
+function clearExamples(){if(!L.root)return;snap(true);leaves(L.root).forEach((l,n)=>{if(window.__wSample.has(l.img)&&!isEmp(l.img))makeEmpty(l,n)});
  window.__wColName='';try{removeUnused()}catch(e){}update();smpBar()}
 /* the bin on one photo (Louis, 26 Dec 2026): takes that photo out and leaves its box empty, ready for another; the bin on an empty box removes the box */
 document.addEventListener('click',e=>{const btn=e.target.closest('#lOv button[data-a=del]');if(!btn||!G||!G.cells)return;const cell=btn.closest('.cell');if(!cell)return;
