@@ -4401,17 +4401,37 @@ body:not(.ph) #pSum>div:has(+.tot)>span:first-child::before{content:"";flex:0 0 
 body:not(.ph) #pSum .tot{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:18px;font-weight:600}body:not(.ph) #pFile .pfile-h{font-family:"Schibsted Grotesk",system-ui,sans-serif!important;font-size:18px!important;font-weight:600!important;letter-spacing:0!important}
 body:not(.ph) #pPanel details.pcodew>summary{display:none}body:not(.ph) #mP .pitem:only-child h4{display:none}`;
   document.head.appendChild(st)}}
+ /* rooms to see the print in (Louis, 26 Dec 2026; backgrounds made for Tych). Sizes come from the furniture: sofa 200 cm, console 200 cm,
+    headboard 150 cm, sideboard 160 cm; the print is placed at that scale, so it is an approximate size in the room. */
+ window.__yRooms={living:{n:'Living room',img:'room-living-room',pxcm:8.98,cx:.5,cy:.32,bot:.585},hallway:{n:'Hallway',img:'room-hallway',pxcm:7.76,cx:.5,cy:.33,bot:.625},
+  bedroom:{n:'Bedroom',img:'room-bedroom',pxcm:8.13,cx:.5,cy:.34,bot:.615}};
+ /* rooms only for bigger prints: below this longest edge (finished size, cm) the shelf scene shows it better (Louis, 26 Dec 2026). The kitchen is held back for now. */
+ window.__yRoomMin=50;
+ try{window.__yRoom=localStorage.getItem('tych.room')||'living'}catch(e){window.__yRoom='living'}
+ if(window.__yRoom!=='plain'&&!window.__yRooms[window.__yRoom])window.__yRoom='living';
+ window.__yBig=d=>!!d&&Math.max(d[0],d[1])>=window.__yRoomMin;
+ window.__yDims=t=>{t=String(t||'').replace(/\u00a0/g,' ');const m=t.match(/about ([\d.]+) × ([\d.]+) cm/)||t.match(/([\d.]+) × ([\d.]+) cm with the mount/)||t.match(/([\d.]+) × ([\d.]+) cm/);return m?[+m[1],+m[2]]:null};
+ window.__yRoomHTML=(pimg,dims,ar,key)=>{const R=__yRooms[key];if(!R||!dims||!ar||!__yBig(dims))return '';const a=Math.max(dims[0],dims[1]),b=Math.min(dims[0],dims[1]);const wc=ar>=1?a:b,hc=ar>=1?b:a;
+  const W=2400,H=1600,w=wc*R.pxcm,h=hc*R.pxcm;let cy=R.cy*H;const lim=R.bot*H-24;if(cy+h/2>lim)cy=lim-h/2;const tooBig=cy-h/2<10;
+  return `<div class="yroom" style="background-image:url(../img/${R.img}.webp)"><div class="yrp" style="left:${(R.cx*W-w/2)/W*100}%;top:${(cy-h/2)/H*100}%;width:${w/W*100}%">${pimg}</div></div>${tooBig?'<p class="yrwarn">This print is bigger than the space on this wall. It will still be made at its full size.</p>':''}`};
+ window.__yRoomTabs=cur=>`<div class="yrtabs" role="group" aria-label="See it in a room">${[['plain','Plain wall'],...Object.entries(__yRooms).map(([k,r])=>[k,r.n])].map(([k,n])=>`<button type="button" data-room="${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;
  /* stage 07: the print large on the left, as it will look (frame, mount, border), with the frame and mount up close underneath (Louis, 26 Dec 2026) */
  {const ps=$('#pStage');if(ps&&!$('#ysLeft')){
   const col=document.createElement('div');col.className='yscol1';ps.before(col);
-  const L1=document.createElement('div');L1.id='ysLeft';L1.innerHTML='<div class="ysbig"></div><p class="yscap">On the wall</p><div class="ysdet"><div class="yszoom"></div><p class="yscap">Print detail</p></div><p class="kick ysshelf">On a shelf, to scale</p>';
+  const L1=document.createElement('div');L1.id='ysLeft';L1.innerHTML=__yRoomTabs(window.__yRoom)+'<div class="ysbig"></div><p class="yscap">On the wall</p><div class="ysdet"><div class="yszoom"></div><p class="yscap">Print detail</p></div><p class="kick ysshelf">On a shelf, to scale</p>';
   col.appendChild(L1);col.appendChild(ps);
   const big=L1.querySelector('.ysbig'),det=L1.querySelector('.yszoom');let k1='';
   const mir=()=>{if(document.body.classList.contains('ph'))return;const it=$('#pList .pitem.sel')||$('#pList .pitem');
    const pi=it&&it.querySelector('.pimg'),pc=it&&it.querySelector('.pclose>div');
    const a=pi?pi.outerHTML:'',b=pc?pc.innerHTML:'';
-   if(a!==k1){k1=a;big.innerHTML=a;det.innerHTML=a;[big,det].forEach(x=>{const c=x.firstElementChild;if(c){c.removeAttribute('data-pick');c.removeAttribute('title')}})}
+   const cap=(it&&it.querySelector('.prow span')||{}).textContent||'',r0=pi&&pi.getBoundingClientRect(),ar=r0&&r0.height?r0.width/r0.height:0,rk=window.__yRoom;
+   const key=a+'|'+cap+'|'+rk+'|'+(ar>=1);
+   if(key!==k1){k1=key;det.innerHTML=a;const rh=rk!=='plain'?__yRoomHTML(a,__yDims(cap),ar,rk):'';big.innerHTML=rh||a;big.classList.toggle('inroom',!!rh);const bigp=__yBig(__yDims(cap));L1.querySelector('.yrtabs').hidden=!bigp;L1.classList.toggle('small',!bigp);L1.querySelector('.yscap').textContent=rh?'Approximate size in the room':'On the wall';
+    [big,det].forEach(x=>x.querySelectorAll('.pimg').forEach(c=>{c.removeAttribute('data-pick');c.removeAttribute('title')}))}
    L1.hidden=!a};
+  L1.querySelector('.yrtabs').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;window.__yRoom=b.dataset.room;try{localStorage.setItem('tych.room',b.dataset.room)}catch(x){}
+   L1.querySelectorAll('.yrtabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));k1='';mir()});
+  window.__ysMir=mir;setInterval(()=>{if(!document.body.classList.contains('ph')&&$('#mP')&&$('#mP').offsetParent)mir()},1200);
   {const pl=$('#pList');if(pl)new MutationObserver(()=>{clearTimeout(window.__ysT);window.__ysT=setTimeout(mir,40)}).observe(pl,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});setTimeout(mir,300)}
   const st=document.createElement('style');st.textContent=`
 .yscol1{display:contents}
@@ -4423,6 +4443,7 @@ body:not(.ph) #ysLeft .ysbig{display:flex;justify-content:center;align-items:cen
 body:not(.ph) #ysLeft .ysbig .pimg{width:min(100%,900px,calc((100vh - 260px) * 1.35));max-width:none;cursor:default}
 body:not(.ph) #ysLeft .ysbig .pimg:not(.framed){box-shadow:0 10px 30px rgba(0,0,0,.18)}
 body:not(.ph) #ysLeft .yscap{margin:10px 0 0;font-size:14px;color:var(--mute)}
+body:not(.ph) #ysLeft .ysbig.inroom{padding:0;background:none}
 body:not(.ph) #ysLeft .ysdet{margin:22px 0 0}
 body:not(.ph) #ysLeft .yszoom{position:relative;aspect-ratio:2.4/1;overflow:hidden;background:#ebe8e2;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}body:not(.ph) #ysLeft .yszoom>.pimg{position:absolute;width:160%;max-width:none;right:5%;top:8%;pointer-events:none}
 body:not(.ph) #ysLeft .ysdet figure{margin:0}
@@ -4432,7 +4453,14 @@ body:not(.ph) #ysLeft .ysshelf{margin:26px 0 8px}
 body:not(.ph) #mP .pitem .pclose{display:none}
 }
 @media(max-width:1099px){body:not(.ph) #ysLeft{display:none}}
-body:not(.ph) #phMag{display:none!important}`;
+body:not(.ph) #phMag{display:none!important}
+.yrtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.yrtabs[hidden],.ylrt[hidden]{display:none}
+.yrtabs button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:13px;padding:7px 14px;min-height:34px;cursor:pointer;color:var(--ink)}
+.yrtabs button[aria-pressed=true]{border-color:#3d82c4;box-shadow:0 0 0 1px #3d82c4;background:#f1f7fc}
+.yroom{position:relative;width:100%;aspect-ratio:3/2;background-size:100% 100%;border-radius:4px;overflow:hidden}
+.yroom .yrp{position:absolute;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18)) drop-shadow(0 1px 2px rgba(0,0,0,.15))}
+.yroom .yrp .pimg{width:100%!important;max-width:none!important;box-shadow:none!important;cursor:default}.yroom .yrp .pimg:not(.framed){padding:3.6%!important;background:#fff;height:auto!important}.yroom .yrp .pimg:not(.framed)>img{display:block;width:100%!important;height:auto!important;max-width:none!important}
+.yrwarn{margin:8px 0 0;font-size:13px;color:#8a5a00}`;
   document.head.appendChild(st)}}
  /* empty boxes: the picture icon and "Add your picture", sized to each box on screen so every box looks the same (Louis, 26 Dec 2026) */
  {const ov=$('#lOv');if(ov){const IC='<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="1" y="1" width="38" height="28" rx="3.5"/><path d="M1 25 14 13l8 8 5-5 12 10"/><circle cx="28.5" cy="9" r="3"/></svg>';
@@ -4484,16 +4512,22 @@ body:not(.ph) #lPanel details.cust>summary,body:not(.ph) .ybp details.cust>summa
     A tick that the layout and crops are right, then Continue to secure payment runs the usual checkout (Stripe). ----- */
  {const go=$('#pGo');if(go&&!$('#yLast')){
   const ov=document.createElement('div');ov.id='yLast';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','One last look');
-  ov.innerHTML=`<div class="ylin"><div class="ylmain"><h2>One last <i>look.</i></h2><p class="ylsub">Make sure everything is just right.</p><div class="ylpics"></div>
+  ov.innerHTML=`<div class="ylin"><div class="ylmain"><h2>One last <i>look.</i></h2><p class="ylsub">Make sure everything is just right.</p><div class="ylrt"></div><div class="ylpics"></div>
    <label class="yltick"><input type="checkbox"><span>I’ve checked my layout and crops.</span></label></div>
    <aside class="ylcard"><h3>Your <i>order</i></h3><div class="ylrows"></div><button type="button" class="ylback2">Edit print</button><div class="yltot"></div>
    <button type="button" class="go ylgo" disabled>Continue to secure payment</button><button type="button" class="ghost ylback">Back to print shop</button><p class="ylnote">Made to order. Tracked delivery.</p></aside></div>`;
   document.body.appendChild(ov);
   const tick=ov.querySelector('.yltick input'),cont=ov.querySelector('.ylgo');let pass=false;
+  {const rt=ov.querySelector('.ylrt');if(window.__yRoomTabs){rt.innerHTML=__yRoomTabs(window.__yRoom||'living');rt.addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;window.__yRoom=b.dataset.room;try{localStorage.setItem('tych.room',b.dataset.room)}catch(x){}const t=tick.checked;open();tick.checked=t;cont.disabled=!t;try{window.__ysMir&&__ysMir()}catch(x){}})}}
   const close=()=>{ov.hidden=true;document.body.classList.remove('ylon')};
   const open=()=>{const pics=ov.querySelector('.ylpics');pics.innerHTML='';
-   $$('#pList .pitem').forEach(it=>{const pi=it.querySelector('.pimg');if(!pi)return;const f=document.createElement('figure');const c=pi.cloneNode(true);c.removeAttribute('data-pick');c.removeAttribute('title');f.appendChild(c);
-    const m=it.querySelector('.prow span');if(m){const cap=document.createElement('figcaption');cap.textContent=m.textContent.replace(/\s*·\s*£[\d.,]+.*$/,'');f.appendChild(cap)}pics.appendChild(f)});
+   {const anyBig=$$('#pList .prow span').some(x=>__yBig(__yDims(x.textContent)));const t=ov.querySelector('.ylrt');if(t)t.hidden=!anyBig}
+   const rk=window.__yRoom||'living';ov.querySelectorAll('.yrtabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===rk)));
+   $$('#pList .pitem').forEach(it=>{const pi=it.querySelector('.pimg');if(!pi)return;const f=document.createElement('figure');const m=it.querySelector('.prow span'),txt=m?m.textContent:'';
+    const r0=pi.getBoundingClientRect(),ar=r0.height?r0.width/r0.height:1.4;const rh=rk!=='plain'&&window.__yRoomHTML?__yRoomHTML(pi.outerHTML,__yDims(txt),ar,rk):'';
+    if(rh){f.classList.add('inroom');f.innerHTML=rh}else{const c=pi.cloneNode(true);f.appendChild(c)}
+    f.querySelectorAll('.pimg').forEach(c=>{c.removeAttribute('data-pick');c.removeAttribute('title')});
+    if(m){const cap=document.createElement('figcaption');cap.textContent=txt.replace(/\s*·\s*£[\d.,]+.*$/,'')+(rh?' · approximate size in the room':'');f.appendChild(cap)}pics.appendChild(f)});
    pics.classList.toggle('many',pics.children.length>1);
    const rows=ov.querySelector('.ylrows'),tot=ov.querySelector('.yltot');rows.innerHTML='';tot.innerHTML='';
    $$('#pSum>div').forEach(d=>{const s=d.querySelectorAll('span');if(s.length<2)return;const r=document.createElement('div');r.innerHTML='<span></span><span></span>';r.children[0].textContent=s[0].textContent;r.children[1].textContent=s[1].textContent;(d.classList.contains('tot')?tot:rows).appendChild(r)});
@@ -4513,7 +4547,7 @@ body.ylon{overflow:hidden}
 #yLast .ylsub{margin:8px 0 26px;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:24px;color:var(--ink)}
 #yLast .ylpics{display:grid;gap:22px}#yLast .ylpics.many{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 #yLast figure{margin:0;background:#ebe8e2;padding:36px 32px 18px;border-radius:4px;display:flex;flex-direction:column;align-items:center}
-#yLast figure .pimg{width:min(100%,620px);max-width:none;cursor:default}
+#yLast figure .pimg{width:min(100%,620px);max-width:none;cursor:default}#yLast figure.inroom{padding:0;background:none}#yLast figure.inroom .yroom{border-radius:4px}#yLast .ylrt .yrtabs{margin:0 0 12px}
 #yLast .ylpics.many figure .pimg{width:100%}
 #yLast figure .pimg:not(.framed){box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #yLast figcaption{margin-top:16px;font-size:13px;color:var(--mute);text-align:center}
