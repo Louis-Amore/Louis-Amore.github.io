@@ -486,6 +486,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 #startScr .sc{grid-template-columns:repeat(2,minmax(0,410px))!important;justify-content:center}
 @media(max-width:760px){#startScr .sc{grid-template-columns:minmax(0,420px)!important}}
 .kick{margin:0 0 8px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:light-dark(#3d76a6,var(--acc))}
+html.colload #lCv,html.colload #lOv{opacity:0!important}#lCv{transition:opacity .25s}
 #smpBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff8e6}#smpBar[hidden]{display:none}#smpBar p{margin:0;flex:1;min-width:200px;font-size:14px;line-height:1.4;color:#1b1b1a}#smpBar .go{flex:none;background:#1b1b1a!important;border-color:#1b1b1a!important;color:#fff!important;border-radius:8px!important}
 .peditlast{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 20px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff}.peditlast[hidden]{display:none}.peditlast span{font-size:13px;color:var(--mute);flex:1;min-width:200px}
 .shoph{margin:0 0 22px;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.01em;line-height:1.1}
@@ -3524,6 +3525,7 @@ const COLS={
 window.__wSample=new Set();
 const smpLeft=()=>L.root?leaves(L.root).filter(l=>window.__wSample.has(l.img)).length:0;
 {const cid=new URLSearchParams(location.search).get('c'),C=COLS[cid];
+ if(C){document.documentElement.classList.add('colload');setTimeout(()=>document.documentElement.classList.remove('colload'),6000)}
  if(C)(async()=>{try{
   try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}
   const files=await Promise.all(C.f.map(async n=>{const r=await fetch('../img/'+n+'.webp');if(!r.ok)throw 0;const b=await r.blob();return new File([b],n+'.webp',{type:'image/webp'})}));
@@ -3539,7 +3541,7 @@ const smpLeft=()=>L.root?leaves(L.root).filter(l=>window.__wSample.has(l.img)).l
    else{try{window.__tSetArr(C.arr,true)}catch(e){}leaves(L.root).forEach((l,j)=>{const id=byName(C.f[j]);if(id)l.img=id})}
    if(C.ratio)L.ratio=C.ratio;
    try{window.__tSetLook(C.look,true)}catch(e){}L.color=C.col;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()};
-  apply();setTimeout(apply,900);setTimeout(apply,2200);
+  apply();setTimeout(apply,900);setTimeout(()=>{apply();document.documentElement.classList.remove('colload')},1600);
   window.__wColName=C.name;
   {const lum=h=>{const n=parseInt(h.slice(1),16);return(((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11)};document.body.style.setProperty('--wall',C.wall||(lum(C.col)<150||lum(C.col)>245?'#e7e1ee':C.col))}
   update();smpBar()}catch(e){try{toast('Sorry, that collection couldn’t be opened. Choose your own photos to start.')}catch(x){}}})()}
@@ -3548,15 +3550,36 @@ function smpBar(){let b=$('#smpBar');const n=smpLeft();
  if(!n){if(b)b.hidden=true;return}
  if(!b){b=document.createElement('div');b.id='smpBar';b.innerHTML='<p><b>These are our example photos.</b> <span></span></p><button type="button" class="go"></button>';
   const pn=$('#lPanel');if(pn)pn.insertBefore(b,pn.firstChild);
-  b.querySelector('button').addEventListener('click',()=>pick(false,async fs=>{fs=fs.filter(isImg);if(!fs.length)return;snap(true);
+  b.querySelector('button').addEventListener('click',()=>pick(false,async fs=>{fs=fs.filter(isImg);if(!fs.length)return;snap(true);const keepSh=window.__wWhole?null:sharesOf(L.root);
    for(const f of fs){const l=leaves(L.root).find(x=>window.__wSample.has(x.img));if(!l)break;try{l.img=await loadImg(f)}catch(e){}}
-   update();smpBar();if(!smpLeft())try{toast('All your own photos now. Lovely!')}catch(e){}}))}
- b.hidden=false;const t=leaves(L.root).length;
- b.querySelector('span').textContent=(window.__wColName?window.__wColName+': ':'')+'swap in your own to print it. '+(n===t?'':(t-n)+' of '+t+' are yours.');
- b.querySelector('button').textContent=n>1?'Choose '+n+' of my photos':'Choose 1 of my photos'}
+   try{if(keepSh)putShares(L.root,keepSh)}catch(e){}update();smpBar();if(!smpLeft())try{toast(leaves(L.root).length?'All your own photos now. Lovely!':'')}catch(e){}}))}
+ b.hidden=false;const t=leaves(L.root).length,emp=!leaves(L.root).some(l=>window.__wSample.has(l.img)&&!isEmp(l.img));
+ b.querySelector('b').textContent=emp?'Your layout and border are ready.':'These are our example photos.';
+ b.querySelector('span').textContent=emp?(n===t?'Add your photos to fill the boxes.':(t-n)+' of '+t+' boxes filled.'):(window.__wColName?window.__wColName+': ':'')+'swap in your own to print it. '+(n===t?'':(t-n)+' of '+t+' are yours.');
+ b.querySelector('button').textContent=emp?(n>1?'Choose '+n+' photos':'Choose 1 photo'):(n>1?'Choose '+n+' of my photos':'Choose 1 of my photos')}
 setInterval(()=>{if(window.__wSample.size)smpBar()},700);
+/* Remove all photos keeps the layout and border (Louis, 26 Dec 2026): the photos come out and empty boxes, the same shape,
+   stay in their place. The bar above asks for photos and fills the boxes in order; Undo brings the photos back. */
+const EMP='__tychempty';
+/* keep every box's size when its photo changes: read each box's share before, put the shares back after */
+function sharesOf(nd){if(!nd||nd.t==='i'||!nd.f)return null;const A=nd.k.map(ch=>meas(ch,L.gap).A);return{s:nd.f.map((f,j)=>nd.t==='r'?f*A[j]:f/A[j]),k:nd.k.map(sharesOf)}}
+function putShares(nd,st){if(!nd||nd.t==='i'||!st)return;nd.k.forEach((ch,j)=>putShares(ch,st.k[j]));if(st.s.length!==nd.k.length)return;const A=nd.k.map(ch=>meas(ch,L.gap).A);nd.f=st.s.map((v,j)=>nd.t==='r'?v/A[j]:v*A[j])}
+
+const isEmp=id=>String(id).startsWith(EMP);
+function makeEmpty(l,n){const m=IM.get(l.img)||{},w=m.w||300,h=m.h||300,k=300/Math.max(w,h);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ const x=c.getContext('2d');x.fillStyle='#ecebe7';x.fillRect(0,0,c.width,c.height);const cx=c.width/2,cy=c.height/2,r=Math.min(c.width,c.height)*.12;
+ x.strokeStyle='#9a958d';x.lineWidth=Math.max(4,r*.28);x.lineCap='round';x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx,cy+r);x.moveTo(cx-r,cy);x.lineTo(cx+r,cy);x.stroke();
+ const id=EMP+Date.now().toString(36)+(n||0);IM.set(id,{id,name:'',w,h,th:c});l.img=id;l.px=l.py=.5;l.z=1;window.__wSample.add(id)}
+function emptyAll(){if(!L.root)return;snap(true);leaves(L.root).forEach((l,n)=>makeEmpty(l,n));
+ window.__wColName='';try{removeUnused()}catch(e){}update();smpBar()}
+/* the bin on one photo (Louis, 26 Dec 2026): takes that photo out and leaves its box empty, ready for another; the bin on an empty box removes the box */
+document.addEventListener('click',e=>{const btn=e.target.closest('#lOv button[data-a=del]');if(!btn||!G||!G.cells)return;const cell=btn.closest('.cell');if(!cell)return;
+ const n=(G.cells[+cell.dataset.i]||{}).n;if(!n||isEmp(n.img)||leaves(L.root).length<2)return;e.preventDefault();e.stopImmediatePropagation();
+ snap(true);makeEmpty(n,1);try{removeUnused()}catch(x){}update();smpBar();try{toast('Photo removed. Its space is ready for another.','Undo',()=>{const u=$('#undo');if(u)u.click()})}catch(x){}},true);
+document.addEventListener('click',e=>{if(!e.target.closest('#lRmAll')||!L.root)return;e.preventDefault();e.stopImmediatePropagation();emptyAll();
+ try{toast('Photos removed. Your layout and border are still here.','Undo',()=>{const u=$('#undo');if(u)u.click()})}catch(x){}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('#lOrder,#lExport');if(!b||!smpLeft())return;
- e.preventDefault();e.stopImmediatePropagation();try{toast('Swap in your own photos first: our example photos can’t be printed or downloaded.')}catch(x){}const s=$('#smpBar');if(s)s.scrollIntoView({block:'nearest'})},true);
+ e.preventDefault();e.stopImmediatePropagation();try{toast(leaves(L.root).some(l=>isEmp(l.img))?'Add a photo to every box first.':'Swap in your own photos first: our example photos can’t be printed or downloaded.')}catch(x){}const s=$('#smpBar');if(s)s.scrollIntoView({block:'nearest'})},true);
 const _setMode=setMode;
 setMode=function(m){const shop=m==='shop';$('#mP').hidden=!shop;$('#tabP').setAttribute('aria-selected',shop);
  if(!shop){const r=_setMode(m);editUI();return r}
@@ -4188,7 +4211,7 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
  body.ph.ph-shop .pitem .pleft .pedit .plbl{min-width:0!important;white-space:nowrap;line-height:1.2}
  body.ph.ph-shop .pitem .pleft .pedit svg{flex:0 0 auto;width:16px;height:16px}
  body.ph .ibar{display:none!important}
- body.ph #lBoard .oadd,body.ph #lRmAll{display:none!important}
+ body.ph #lBoard .oadd{display:none!important}
  body.ph #bIbar{display:none!important}
  body.ph .lbsw{display:none!important}
  body.ph .wkrow{display:none!important}
@@ -4472,7 +4495,7 @@ html body.ph #lCv,html body.ph #bCv{box-shadow:0 30px 50px -20px rgba(0,0,0,.65)
 .phwall{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:italic 400 14px/1 "Instrument Serif",Georgia,serif;color:rgba(255,255,255,.7);pointer-events:none}
 body.ph-photos .phwall,body.ph-empty .phwall{display:none}
 /* Border page: room under "Remove all photos" so the caption sits below it, not on top of it */
-body.ph #bRmAll{margin-bottom:30px!important}
+body.ph #bRmAll,body.ph #lRmAll{margin-bottom:30px!important}
 /* Louis, 21 Dec 2026: a clear Start again button under Add photos instead of the small Clear link */
 html body.ph .phstart{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin:10px 0 0;border:1.5px solid #26302a;border-radius:0;background:#fff;color:#26302a;font:500 16px/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer}
 html body.ph.ph-photos #phCancel{display:none!important}
@@ -4575,6 +4598,9 @@ html body.ph #lNoCrop{background:#fff!important;color:#1b1b1a!important;border:1
 
 /* very small phones (320 px): drop the word TYCH beside the logo so Undo doesn't sit on top of LAYOUT */
 @media (max-width:350px){html body.ph .brand .bw{display:none!important}}
+
+/* phone layouts: Remove all photos sits under the print, so the small caption there makes way for it */
+html body.ph #mL .phwall{display:none!important}
 </style>
 <script>
 (()=>{
