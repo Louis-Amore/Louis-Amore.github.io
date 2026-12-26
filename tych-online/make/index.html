@@ -3521,9 +3521,10 @@ function eqLay(k){if(k==='mix'||window.__wWhole||!L.root)return false;const top=
 const COLS={
  birds:{f:['set-birds-book','set-birds-beeeaters','set-birds-robin','set-birds-roller','set-birds-warbler'],tree:a=>({t:'r',k:[a[0],{t:'c',k:[{t:'r',k:[a[1],a[2]]},{t:'r',k:[a[3],a[4]]}]}]}),eq:'big',look:'gallery',col:'#f4efe3',name:'Birds'},
  yellow:{f:['pop-yellow-1','set-yellow-door','set-yellow-lemons'],arr:'big',look:'gallery',col:'#f6eec4',name:'Yellow'},
- monochrome:{f:['col-mono-wind','col-mono-bird','col-mono-tree'],arr:'across',look:'gallery',col:'#fbfaf6',ratio:'auto',wall:'#e9e6e1',name:'The Monochrome'},
+ monochrome:{f:['col-mono-wind','col-mono-bird','col-mono-tree'],arr:'across',look:'gallery',mount:[7,7,7,7],mgap:1,col:'#fbfaf6',ratio:'auto',wall:'#e9e6e1',name:'The Monochrome'},
  summer:{f:['col-summer-terrace','col-summer-riviera','col-summer-parasol'],arr:'across',look:'gallery',col:'#f6e2e3',name:'Summer Memories'},
  pink:{f:['set-pink-stairs','set-pink-doors','set-pink-tower'],tree:a=>({t:'r',k:a}),eq:'mid',look:'gallery',col:'#f6e2e3',name:'Pink'},
+ wedding:{f:['wed-kiss','wed-rings','wed-veil','wed-holding-hands'],arr:'grid',ratio:'3:2',look:'clean',col:'#ffffff',mount:[4,4,4,4],mgap:.6,name:'The Wedding'},
  gallery:{f:['col-gallery-arch','col-gallery-oculus'],arr:'side',look:'gallery',col:'#fdfcf9',ratio:'auto',name:'The Gallery'},
  neon:{f:['set-neon-umbrella','set-neon-rain','set-neon-street'],tree:a=>({t:'r',k:[{t:'c',k:[a[1],a[2]]},a[0]]}),eq:'bigr',look:'gallery',col:'#1d1d1c',wall:'#e7e1ee',name:'Neon rain'},
  holiday:{f:['hero-laundry','hero-yellow-wall','hero-cat'],arr:'big',look:'gallery',col:'#f3e3dc',name:'Holiday'},
@@ -3556,7 +3557,7 @@ async function loadCol(cid){const C=COLS[cid];if(!C)return;
    if(C.tree){L.root=norm(C.tree(C.f.map(n=>mk(byName(n)))));L.warr=C.eq||'';L.arr='w';if(C.eq)eqLay(C.eq)}
    else{try{window.__tSetArr(C.arr,true)}catch(e){}leaves(L.root).forEach((l,j)=>{const id=byName(C.f[j]);if(id)l.img=id})}
    if(C.ratio)L.ratio=C.ratio;
-   try{window.__tSetLook(C.look,true)}catch(e){}L.color=C.col;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()};
+   try{window.__tSetLook(C.look,true)}catch(e){}L.color=C.col;if(C.mount)try{window.__tSetBord(C.mount,C.mgap)}catch(e){}try{syncL()}catch(e){}try{syncLc()}catch(e){}update()};
   apply();setTimeout(apply,900);setTimeout(()=>{apply();document.documentElement.classList.remove('colload')},1600);
   window.__wColName=C.name;
   {const lum=h=>{const n=parseInt(h.slice(1),16);return(((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11)};document.body.style.setProperty('--wall',C.wall||(lum(C.col)<150||lum(C.col)>245?'#e7e1ee':C.col))}
@@ -3866,7 +3867,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
  const defArr=n=>n===2?'side':n===3?'big':'grid';
  function setLook(k,quiet){const o=WL[k],W=lW();if(!quiet)snap(true);[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.link=o[1].every(x=>x===o[1][0]);L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();L.wlook=k;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()}
  function setArr(k,quiet){const n0=leaves(L.root).length,c=cands(n0).find(x=>x[0]===k);if(!c)return;const o=c[3]||{};
- window.__tSetArr=setArr;window.__tSetLook=setLook;
+ window.__tSetArr=setArr;window.__tSetLook=setLook;window.__tSetBord=(b,gp)=>{const W=lW();[L.bt,L.br,L.bb,L.bl]=b.map(p=>conv(p,W));L.link=b.every(x=>x===b[0]);if(gp!=null)L.gap=Math.round(gp*W/100);try{syncL()}catch(e){}try{syncLc()}catch(e){}update()};
   const fr=$('#lStage')&&$('#lStage').classList.contains('framing');
   if(fr&&!(o.need&&n0<o.need)){const x=$('#lFrameScr [data-x]');window.__wKeep=1;if(x)x.click();window.__wKeep=0;window.__wFr=''}
   if(o.need&&n0<o.need)window.__wFr=k;
@@ -4058,14 +4059,15 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
   const r2=(a,b,c)=>`<span style="grid-row:span 2;min-height:0">${im(a)}</span>${im(b)}${im(c)}`,c2=(a,b,c)=>`<span style="grid-column:span 2;min-height:0">${im(a)}</span>${im(b)}${im(c)}`;
   const C=[['birds','Birds','moments',G('1.5','2fr 1fr 1fr','1fr 1fr',`<span style="grid-row:span 2;min-height:0">${im('set-birds-book')}</span>`+['set-birds-beeeaters','set-birds-robin','set-birds-roller','set-birds-warbler'].map(im).join(''))],
    ['yellow','Yellow','colour',G('1.5','2fr 1fr','1fr 1fr',r2('pop-yellow-1','set-yellow-door','set-yellow-lemons'))],
-   ['monochrome','Monochrome','looks',G('2.92','1fr 1fr 1fr','1fr',['col-mono-wind','col-mono-bird','col-mono-tree'].map(im).join(''))],
+   ['monochrome','The Monochrome','looks',G('3.04','1fr 1fr 1fr','1fr',['col-mono-wind','col-mono-bird','col-mono-tree'].map(im).join('')).replace('class="gg" style="','class="gg" style="padding:7%;gap:3px;background:#fbfaf6;box-shadow:0 0 0 5px #1d1d1c,0 4px 12px rgba(20,20,20,.2);')],
    ['summer','Summer Memories','moments',G('1.5','1fr 1fr 1fr','1fr',['col-summer-terrace','col-summer-riviera','col-summer-parasol'].map(im).join(''))],
    ['pink','Pink','colour',G('1.5','1fr 1.6fr 1fr','1fr',['set-pink-stairs','set-pink-doors','set-pink-tower'].map(im).join(''))],
-   ['gallery','The Gallery','looks',G('1.67','1fr 1fr','1fr',['col-gallery-arch','col-gallery-oculus'].map(im).join(''))],
+   ['wedding','The Wedding','moments',G('1.5','1fr 1fr','1fr 1fr',['wed-kiss','wed-rings','wed-veil','wed-holding-hands'].map(im).join('')).replace('class="gg" style="','class="gg" style="padding:4%;gap:2px;')],
    ['neon','Neon rain','colour',G('1.5','1fr 2fr','1fr 1fr',`<span style="grid-column:2;grid-row:1/3;min-height:0">${im('set-neon-umbrella')}</span>${im('set-neon-rain')}${im('set-neon-street')}`)],
    ['holiday','Holiday','moments',G('1.5','2fr 1fr','1fr 1fr',r2('hero-laundry','hero-yellow-wall','hero-cat'))],
    ['colour-story','The Colour Story','colour looks',G('1.5','1fr 1fr 1fr','1fr',['col-colour-shoreline','col-colour-pines','col-colour-grass'].map(im).join(''))],
    ['colour-line','Colour and line','colour',G('1.5','1fr 1fr','2fr 1fr',c2('set-line-corridor','set-line-steps','set-line-stripes'))]];
+  const TX={"birds": ["Birds", "An old bird book and four real birds. One big, four small: a whole collection in one frame.", "5 photos · One big, four small"], "yellow": ["Yellow", "An ice cream, a front door, a bowl of lemons. Three things, one colour, one border.", "3 photos · One big, two small"], "monochrome": ["The Monochrome", "Atmospheric and expressive.", "3 photos · In a row · Black frame"], "summer": ["Summer Memories", "Bring your holidays home.", "3 photos · Three across · White frame"], "pink": ["Pink", "Two doorways in the middle, the stairs and a tower either side. One colour, three shapes.", "3 photos · Wide in the middle"], "wedding": ["The Wedding", "One wedding day in four: the kiss, the rings, the veil, their hands.", "4 photos · A grid of four"], "neon": ["Neon rain", "A pink umbrella under the signs, rain on the glass, the street lit up.", "3 photos · One big, two small"], "holiday": ["Holiday", "Washing day, a yellow wall, the street cat. Three photos from one walk.", "3 photos · One big, two small"], "colour-story": ["The Colour Story", "Soft, calm and all one colour.", "3 photos · Three across · Oak frame"], "colour-line": ["Colour and line", "A rainbow corridor on top, steps and stripes below. Tied by line, not by place.", "3 photos · Big on top"]};
   const card=(k,h,pic,p,b)=>`<div class="gc" data-gs="${k}"><h2>${h}</h2><div class="gp">${pic}</div><p>${p}</p><button type="button" class="gb">${b}</button></div>`;
   const s1=document.createElement('div');s1.id='gs1';s1.className='gs';
   s1.innerHTML=`<h1>Let’s get <i>creative.</i></h1><p class="gsub">How would you like to start?</p><div class="gcs">`+
@@ -4076,7 +4078,7 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
   const s2=document.createElement('div');s2.id='gs2';s2.className='gs';s2.hidden=true;
   s2.innerHTML=`<button type="button" class="gback">← Back</button><h1>Find your <i>inspiration.</i></h1><p class="gsub">Choose a look you love, then swap in your own photos.</p>
    <div class="gtabs" role="group" aria-label="Show collections"><button type="button" class="on" data-t="">All</button><button type="button" data-t="colour">Colour</button><button type="button" data-t="moments">Moments</button><button type="button" data-t="looks">Looks</button></div>
-   <div class="gcols">${C.map(([k,n,t,pic])=>`<div class="gcol" data-col="${k}" data-tab="${t}" role="button" tabindex="0"><div class="gp">${pic}</div><h3>${n}</h3><button type="button" class="gb">Use this layout</button></div>`).join('')}</div>
+   <div class="gcols">${C.map(([k,n,t,pic])=>`<div class="gcol" data-col="${k}" data-tab="${t}" role="button" tabindex="0"><div class="gp">${pic}</div><h3>${n}</h3>${TX[k]?`<p class="gd">${TX[k][1]}</p><p class="gm">${TX[k][2]}</p>`:''}<button type="button" class="gb">Use this layout</button></div>`).join('')}</div>
    <p class="gnote">Collections use our example photos: swap in your own before you print.</p>`;
   ss.prepend(s2);ss.prepend(s1);ss.classList.add('gsv');
   const show=n=>{s1.hidden=n!==1;s2.hidden=n!==2;ss.scrollTop=0};
@@ -4121,7 +4123,7 @@ body.ph .wpro-max{margin-top:8px;font-size:13px}
 #startScr .gcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%}
 #startScr .gcol[hidden]{display:none}
 #startScr .gcol{padding:18px 18px 20px;gap:12px}
-#startScr .gcol h3{margin:0;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:28px;line-height:1.1;color:var(--ink)}
+#startScr .gcol{align-items:stretch;text-align:left}#startScr .gcol h3{margin:4px 0 0;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:500;font-size:20px;letter-spacing:-.2px;line-height:1.25;color:var(--ink)}#startScr .gcol .gd,#startScr .gcol .gm{margin:-4px 0 0;font-size:15px;line-height:1.45;color:#5a5a5a}#startScr .gcol .gd{flex:1}#startScr .gcol .gb{align-self:flex-start;margin-top:4px}#startScr .gcol[data-col=monochrome] .gg{width:calc(100% - 10px)}
 #startScr .gcol .gb{padding:9px 22px;font-size:14px;min-height:40px}
 @media(max-width:860px){#startScr .gcs{grid-template-columns:1fr;max-width:460px}#startScr .gcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body.ph #startScr.gsv{padding:12px 0 28px!important}body.ph #startScr .gs{padding:0 14px;box-sizing:border-box}body.ph #gs1{justify-content:flex-start}
@@ -4132,10 +4134,10 @@ body.ph #startScr .gc{display:grid;grid-template-columns:42% 1fr;grid-template-a
 body.ph #startScr .gc .gp{grid-area:p}body.ph #startScr .gc h2{grid-area:h;font-size:26px;align-self:end}body.ph #startScr .gc p{grid-area:t;font-size:13.5px;max-width:none}body.ph #startScr .gc .gb{grid-area:b;justify-self:start;padding:10px 16px;font-size:14px;align-self:start}
 body.ph #startScr .gg{padding:4px;gap:3px}body.ph #startScr .gbx{padding:7px}
 body.ph #startScr .gdrop{display:none}
-body.ph #startScr .gcols{gap:10px}body.ph #startScr .gcol{padding:10px 10px 12px;gap:8px}body.ph #startScr .gcol h3{font-size:21px}
+body.ph #startScr .gcols{gap:10px}body.ph #startScr .gcol{padding:10px 10px 12px;gap:8px}body.ph #startScr .gcol h3{font-size:16px}body.ph #startScr .gcol .gd{display:none}body.ph #startScr .gcol .gm{font-size:12.5px;flex:1}
 body.ph #startScr .gcol .gb{padding:8px 12px;font-size:13px;min-height:38px;width:100%}
 body.ph #startScr .gtabs{gap:6px;margin-bottom:14px}body.ph #startScr .gtabs button{padding:8px 14px}
-@media(max-width:350px){body.ph #startScr .gc{grid-template-columns:38% 1fr}body.ph #startScr .gc h2{font-size:22px}body.ph #startScr .gcol h3{font-size:18px}}`;
+@media(max-width:350px){body.ph #startScr .gc{grid-template-columns:38% 1fr}body.ph #startScr .gc h2{font-size:22px}body.ph #startScr .gcol h3{font-size:15px}}`;
   document.head.appendChild(st)}}
  /* ----- Border template: tap a look on the start page and a blank print with that border appears ----- */
  {const bs=document.createElement('style');bs.textContent=`
