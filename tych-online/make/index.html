@@ -4408,7 +4408,7 @@ body:not(.ph) #pPanel details.pcodew>summary{display:none}body:not(.ph) #mP .pit
   hallway:{n:'Hallway',img:'room-hallway',pxcm:8.79,cx:.505,cy:.29,bot:.51,top:.02,wide:{maxw:.26,bot:.29}},
   bedroom:{n:'Bedroom',img:'room-bedroom',pxcm:6.42,cx:.5,cy:.3,bot:.5,top:.09}};
  /* rooms only for bigger prints: below this longest edge (finished size, cm) the shelf scene shows it better (Louis, 26 Dec 2026). Editorial set, second version; no kitchen. */
- window.__yRoomMin=50;
+ window.__yRoomMin=Infinity; /* rooms switched off for now (Louis, 26 Dec 2026: 'let me think about this more'); set back to 50 to show them for big prints */
  try{window.__yRoom=localStorage.getItem('tych.room')||'living'}catch(e){window.__yRoom='living'}
  if(window.__yRoom!=='plain'&&!window.__yRooms[window.__yRoom])window.__yRoom='living';
  window.__yBig=d=>!!d&&Math.max(d[0],d[1])>=window.__yRoomMin;
