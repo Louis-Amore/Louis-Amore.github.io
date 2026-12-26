@@ -3442,17 +3442,19 @@ $('#pGo').onclick=async()=>{if(!SHOP.length)return;
  btn.dataset.t=old;btn.disabled=true;ckMsg('');window.__ckBusy=1;
  try{
   /* back from Stripe without paying: the files are already with us, so go straight back to payment */
+  /* a print file that didn't arrive (422): the files go again to this same order, then payment (audit 5) */
+  let again=null;
   if(last&&last.sig===ckSig()){btn.textContent='Opening secure payment…';try{const p=await ckJSON(`/api/pay/${last.id}?t=${last.token}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({back:location.origin+location.pathname,...(last.files?{files:last.files}:{})})});return go(p.url)}
    /* only an order the server no longer has starts a new one; anything else keeps this order and says what happened, so a payment
       can never be split across two orders (audit 3, 26 Dec 2026) */
-   catch(e){if(e.status!==404)throw e;try{sessionStorage.removeItem('tychweb.ck')}catch(_){}}}
+   catch(e){if(e.status===422)again={id:last.id,token:last.token};else if(e.status!==404)throw e;else try{sessionStorage.removeItem('tychweb.ck')}catch(_){}}}
   const lost=SHOP.find(it=>!FULL.get(it.id));
   if(lost)throw new Error(`The photos for “${lost.name||lost.kind}” were closed when the page reloaded. Make it again (or remove it), then check out.`);
   btn.textContent='Preparing your order…';
   try{sessionStorage.removeItem('tychweb.ck')}catch(e){}
   /* a copy of the cart as it is now: changes made while it uploads can't mix into this order */
   const snapI=SHOP.map(it=>({...it})),snapF=snapI.map(it=>FULL.get(it.id)),snapSig=ckSig();
-  const o=await ckJSON('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:PSET.country,code:PSET.code||'',items:ckItemsOf(snapI)})});
+  const o=again||await ckJSON('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:PSET.country,code:PSET.code||'',items:ckItemsOf(snapI)})});
   const shas=[];for(let i=0;i<snapI.length;i++){btn.textContent=snapI.length>1?`Sending print ${i+1} of ${snapI.length}…`:'Sending your print…';
    const blob=await printFile(snapI[i],snapF[i]);let r;
    /* the file's fingerprint goes with it: the server checks it arrived whole, and payment opens only for exactly these files */
