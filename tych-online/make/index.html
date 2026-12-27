@@ -3947,13 +3947,15 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
     if(o.fr){L.ratio=o.ratio;const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}
     G=geom();const ph=window.tychPhone&&tychPhone(),u=ph?'':shot(220);
     /* phones: the layout as a line drawing (Louis's mock-up, 27 Dec 2026) */
-    const ico=ph?(()=>{const C=G.cells,x0=Math.min(...C.map(c=>c.x)),y0=Math.min(...C.map(c=>c.y)),W=Math.max(...C.map(c=>c.x+c.w))-x0,H=Math.max(...C.map(c=>c.y+c.h))-y0,sw=Math.max(W,H)/70;const ih=44,iw=Math.min(96,ih*(W+2*sw)/(H+2*sw));return `<svg class="wico" width="${iw.toFixed(1)}" height="${(iw*(H+2*sw)/(W+2*sw)).toFixed(1)}" viewBox="${x0-sw} ${y0-sw} ${W+2*sw} ${H+2*sw}" aria-hidden="true">${G.cells.map(c=>`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="none" stroke="#1d1d1c" stroke-width="${sw}"/>`).join('')}</svg>`})():'';
+    const ico=ph&&window.phIco?(()=>{const C=G.cells,x0=Math.min(...C.map(c=>c.x)),y0=Math.min(...C.map(c=>c.y)),W=Math.max(...C.map(c=>c.x+c.w))-x0,H=Math.max(...C.map(c=>c.y+c.h))-y0;return phIco({W,H,sep:true,cells:C.map(c=>({x:c.x-x0,y:c.y-y0,w:c.w,h:c.h}))})})():'';
     L.root=keep.root;L.ratio=keep.ratio;if(a2!==a)plus=true;
     const on=frm?window.__wFr===id:!(o.need&&n<o.need)&&sh===cur&&(hasW?L.warr===id:!o.fr);return card(id,name,ico||(u?`<img src="${u}" alt="">`:''),on)}).join('');phOut();
    const ph=sLay.querySelector('.wplus');if(ph)ph.hidden=!plus;
    G=geom();const W=lW();
-   sLook.querySelector('.wgrid').innerHTML=Object.entries(WL).map(([id,o])=>{[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();G=geom();const u=shot(220);const on=L.wlook===id&&keep.color===L.color&&keep.bt===L.bt&&keep.bb===L.bb&&keep.gap===L.gap;
-    Object.assign(L,{bt:keep.bt,br:keep.br,bb:keep.bb,bl:keep.bl,gap:keep.gap,color:keep.color});return card(id,o[0],u?`<img src="${u}" alt="">`:'',on)}).join('')}
+   sLook.querySelector('.wgrid').innerHTML=Object.entries(WL).map(([id,o])=>{[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();G=geom();const phL=window.tychPhone&&tychPhone()&&window.phIco,u=phL?'':shot(220);
+    const icoL=phL?(()=>{/* borders drawn about twice as deep so each look reads at icon size */const C=G.cells,x0=Math.min(...C.map(c=>c.x)),y0=Math.min(...C.map(c=>c.y)),iw=Math.max(...C.map(c=>c.x+c.w))-x0,ih=Math.max(...C.map(c=>c.y+c.h))-y0,M=Math.max(G.W,G.H)/100,k=2.2,[t,r,bm,l]=o[1].map(v=>v*k*M),sx=(G.W-l-r)/iw,sy=(G.H-t-bm)/ih;
+     return phIco({W:G.W,H:G.H,frame:id!=='none',fill:(L.color||'#fff').toLowerCase()==='#ffffff'?'#fff':L.color,sep:id==='none',cells:C.map(c=>({x:l+(c.x-x0)*sx,y:t+(c.y-y0)*sy,w:c.w*sx,h:c.h*sy}))})})():'';const on=L.wlook===id&&keep.color===L.color&&keep.bt===L.bt&&keep.bb===L.bb&&keep.gap===L.gap;
+    Object.assign(L,{bt:keep.bt,br:keep.br,bb:keep.bb,bl:keep.bl,gap:keep.gap,color:keep.color});return card(id,o[0],icoL||(u?`<img src="${u}" alt="">`:''),on)}).join('')}
   finally{phOut();Object.assign(L,keep);G=geom();busy=false}}
  sLay.onclick=e=>{const b=e.target.closest('.wcard');if(b)setArr(b.dataset.w)};
  sLook.onclick=e=>{const b=e.target.closest('.wcard');if(b)setLook(b.dataset.w)};
@@ -4752,6 +4754,9 @@ body.ylon{overflow:hidden}
     try{const d=x.getImageData(t.width>>1,t.height>>1,1,1).data;if(!d[3]){bKey='';setTimeout(()=>{try{bPaint()}catch(e){}},400);return}}catch(e){}}bSrc=t.toDataURL('image/jpeg',.82);
    sB.querySelector('.wgrid').innerHTML=Object.entries(WB).map(([id,o])=>{const col=o[2]||B.wcol||bColour();const [tt,rr,bb,ll]=o[1];
     const on=B.wlook===id&&B.unit==='%'&&B.t===tt&&B.b===bb&&B.color===(o[2]||B.wcol);
+    if(window.tychPhone&&tychPhone()&&window.phIco){const r=c.width/c.height,W=r>=1?100:100*r,H=r>=1?100/r:100,L0=Math.max(W,H)/100*1.8,pt=tt*L0,pr=rr*L0,pb=bb*L0,pl=ll*L0;
+     const ow=id==='polaroid'?Math.min(W,H)+pl+pr:W+pl+pr,oh=id==='polaroid'?Math.min(W,H)+pt+pb:H+pt+pb,iw=id==='polaroid'?Math.min(W,H):W,ih=id==='polaroid'?Math.min(W,H):H;
+     return card(id,o[0],phIco({W:ow,H:oh,frame:true,fill:col.toLowerCase()==='#ffffff'?'#fff':col,cells:[{x:pl,y:pt,w:iw,h:ih}]}),on)}
     return card(id,o[0],id==='polaroid'?`<span style="background:${col};padding:4% 4% 18% 4%;width:52%;margin:0 auto;display:block"><img src="${bSrc}" alt="" style="aspect-ratio:1/1;object-fit:cover;width:100%;height:auto;display:block"></span>`:`<span style="background:${col};padding:${tt*0.8}% ${rr*0.8}% ${bb*0.8}% ${ll*0.8}%"><img src="${bSrc}" alt=""></span>`,on)}).join('')}
   function setB(k){const o=WB[k];if(!o[2]&&!B.wcol)B.wcol=bColour();B.unit='%';[B.t,B.r,B.b,B.l]=o[1];B.link=o[1].every(x=>x===o[1][0]);B.color=o[2]||B.wcol;B.wlook=k;B.sq=k==='polaroid';try{syncB()}catch(e){}try{syncBc()}catch(e){}return paintB()}
   sB.onclick=e=>{const b=e.target.closest('.wcard');if(b)setB(b.dataset.w)};
@@ -5349,8 +5354,32 @@ html body.ph #wLay .wcard .wpv svg.wico{display:block;margin:0 auto;flex:none}ht
 @media (max-width:410px){html body.ph.phmine #phEx{font-size:12px;gap:6px;padding-left:14px;padding-right:14px}#phEx button{padding:0 9px;font-size:12.5px}}@media (max-width:370px){html body.ph.phmine #phEx{font-size:11px}#phEx button{font-size:12px;padding:0 8px;gap:4px}}
 html body.ph #wLay .wcard .wn{font:500 15px/1.2 "Schibsted Grotesk",system-ui,sans-serif}
 html body.ph #wLay .wcard[aria-pressed=true] .wn{font-weight:600}
+/* the same card style on every step: Layout, Shape, Dress it up (Layout and Border) */
+html body.ph #eShape .phblk.phico{display:flex!important;align-items:center;justify-content:center;height:36px;width:auto;background:none;box-shadow:none}
+html body.ph #eShape .phblk.phico b{display:none}
+html body.ph #eShape .tile>svg.ti{display:none!important}
+html body.ph #eShape .phblk.phico>svg.wico{display:block!important;max-width:100%;height:auto}
+html body.ph #eShape .tile{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px 8px!important;min-height:78px}
+html body.ph :is(#wLook,#wBLook) .wgrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+html body.ph :is(#wLay,#wLook,#wBLook) .wcard{position:relative;min-height:96px;padding:14px 8px 12px;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(29,29,28,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:none}
+html body.ph :is(#wLook,#wBLook) .wcard>.wpv{display:flex!important;justify-content:center!important;align-items:center;align-self:stretch;width:100%!important;height:auto!important;aspect-ratio:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;overflow:visible!important}
+html body.ph :is(#wLook,#wBLook) .wcard .wn{font:500 15px/1.2 "Schibsted Grotesk",system-ui,sans-serif}
+html body.ph :is(#wLay,#wLook,#wBLook) .wcard[aria-pressed=true]{border:1px solid #1d1d1c!important;background:rgba(255,255,255,.85);box-shadow:none!important;outline:0!important}
+html body.ph :is(#wLook,#wBLook) .wcard[aria-pressed=true] .wn{font-weight:600}
+html body.ph :is(#wLook,#wBLook) .wcard[aria-pressed=true]::after,html body.ph #eShape .tile[aria-pressed=true]::after,html body.ph #eShape .tile.on::after{content:"";position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:50%;background:#1d1d1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+html body.ph #eShape .tile{position:relative;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(29,29,28,.12);box-shadow:none}
+html body.ph #eShape .tile[aria-pressed=true],html body.ph #eShape .tile.on{border:1px solid #1d1d1c!important;outline:0!important;box-shadow:none!important}
 </style>
 <script>
+/* One drawing style for every choice on the phone (Louis's mock-up, 27 Dec 2026): thin dark outlines, each photo its own box.
+   phIco({W,H,cells:[{x,y,w,h}],frame:bool,fill:colour,sep:bool}) → an svg about 32 px tall. */
+window.phIco=function(o){const W=o.W,H=o.H,hpx=Math.min(34,34*Math.min(1,(W/H)>2.2?2.2*H/W:1)),wpx=Math.min(74,hpx*W/H),k=W/wpx,sw=1.15*k,pad=sw;
+ const g=o.sep?Math.max(W,H)*.045:0,dark=o.fill&&/^#(0|1|2)/.test(o.fill);
+ let out=`<svg class="wico" width="${wpx.toFixed(1)}" height="${(wpx*H/W).toFixed(1)}" viewBox="${-pad} ${-pad} ${W+2*pad} ${H+2*pad}" aria-hidden="true">`;
+ if(o.frame)out+=`<rect x="0" y="0" width="${W}" height="${H}" rx="${k*1.5}" fill="${o.fill||'none'}" stroke="#1d1d1c" stroke-width="${sw}"/>`;
+ for(const c of o.cells){const x=c.x+g/2,y=c.y+g/2,w=Math.max(k,c.w-g),h=Math.max(k,c.h-g);out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${k*1.2}" fill="${o.frame?'#fff':'none'}" stroke="${dark&&o.frame?'#fff':'#1d1d1c'}" stroke-width="${sw}"/>`}
+ return out+'</svg>'};
+
 (()=>{
 const mq=matchMedia('(max-width:700px)'),$1=s=>document.querySelector(s);
 const ic={photos:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>',
@@ -5415,7 +5444,7 @@ function tag(){
     if(c.classList.contains('wkrow'))set(c,'off');
     else if(c.querySelector('[data-arr]'))set(c,'layout');
     else if(/^Ratio/.test(t.trim())){set(c,'shape');{const h=c.querySelector('#lShapeHint');if(h)h.textContent=h.textContent.replace(/^Auto keeps/,'Original keeps')}c.querySelectorAll('#eShape [data-ratio]').forEach(b=>{if(b.querySelector('.phblk'))return;const k=b.dataset.ratio,v=k==='auto'?null:k==='a4p'?[1,1.414]:k==='a4l'?[1.414,1]:k.split(':').map(Number);
- const i=document.createElement('span');i.className='phblk';if(v){const r=v[0]/v[1];i.innerHTML=`<b style="width:${Math.round(r>=1?30:30*r)}px;height:${Math.round(r>=1?30/r:30)}px"></b>`}else{i.classList.add('orig');i.innerHTML='<b></b><b></b>'}b.prepend(i)});c.querySelectorAll('[data-ratio=auto]').forEach(b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.nodeValue.trim()==='Auto')n.nodeValue=n.nodeValue.replace('Auto','Original')})}
+ const i=document.createElement('span');i.className='phblk phico';if(v){const r=v[0]/v[1];i.innerHTML=phIco({W:r>=1?100:100*r,H:r>=1?100/r:100,cells:[{x:0,y:0,w:r>=1?100:100*r,h:r>=1?100/r:100}]})}else{i.classList.add('orig');i.innerHTML=phIco({W:150,H:100,sep:true,cells:[{x:0,y:0,w:90,h:100},{x:90,y:0,w:60,h:100}]})}b.prepend(i)});c.querySelectorAll('[data-ratio=auto]').forEach(b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.nodeValue.trim()==='Auto')n.nodeValue=n.nodeValue.replace('Auto','Original')})}
     else if(/^Border/.test(t.trim())){set(c,'off');c.before(adjRows('L'))}
     else if(/^Caption|^Watermark/.test(t.trim()))set(c,'text');
     else if(/^Saved settings/.test(t.trim()))set(c,'off');
