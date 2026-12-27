@@ -1461,7 +1461,7 @@ function paint(){if(!G)return;const cv=$('#lCv'),dpr=Math.min(2,window.devicePix
  cv.style.width=G.W*sc+'px';cv.style.height=G.H*sc+'px';cv.width=Math.round(G.W*sc*dpr);cv.height=Math.round(G.H*sc*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';drawL(ctx,G,sc,id=>IM.get(id).th)}
 
-function fitScale(){const st=$('#lStage'),ph=window.tychPhone&&tychPhone(),pad=ph?28:38*2+24;let k=Math.min((st.clientWidth-pad)/G.W,(st.clientHeight-pad-(ph?(document.body.classList.contains('phmine')?62:36):70))/G.H);if(window.tychHold&&window.tychHold.L)k=Math.min(window.tychHold.L,k);window.tychK=window.tychK||{};window.tychK.L=k;return k}
+function fitScale(){const st=$('#lStage'),ph=window.tychPhone&&tychPhone(),pad=ph?28:38*2+24;let k=Math.min((st.clientWidth-pad)/G.W,(st.clientHeight-pad-(ph?36:70))/G.H);if(window.tychHold&&window.tychHold.L)k=Math.min(window.tychHold.L,k);window.tychK=window.tychK||{};window.tychK.L=k;return k}
 function update(){persist();const has=!!L.root;if(typeof pressSync==='function')try{pressSync()}catch(e){}$('#lIbar').hidden=!has;$('#lEmpty').hidden=has;$('#lBoard').hidden=!has;$('#lExport').disabled=!has;
  G=has?geom():null;
  if(!G){$('#lInfo').textContent='';return}
@@ -3945,8 +3945,11 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
     L.root=norm(f(a2));const sh=shapeOf(L.root),sk=sh+(o.fr||o.need?id:'');if(seen.has(sk)){L.root=keep.root;return ''}seen.add(sk);
     if(!o.fr)eqLay(id);
     if(o.fr){L.ratio=o.ratio;const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}
-    G=geom();const u=shot(220);L.root=keep.root;L.ratio=keep.ratio;if(a2!==a)plus=true;
-    const on=frm?window.__wFr===id:!(o.need&&n<o.need)&&sh===cur&&(hasW?L.warr===id:!o.fr);return card(id,name,u?`<img src="${u}" alt="">`:'',on)}).join('');phOut();
+    G=geom();const ph=window.tychPhone&&tychPhone(),u=ph?'':shot(220);
+    /* phones: the layout as a line drawing (Louis's mock-up, 27 Dec 2026) */
+    const ico=ph?(()=>{const C=G.cells,x0=Math.min(...C.map(c=>c.x)),y0=Math.min(...C.map(c=>c.y)),W=Math.max(...C.map(c=>c.x+c.w))-x0,H=Math.max(...C.map(c=>c.y+c.h))-y0,sw=Math.max(W,H)/32;const ih=44,iw=Math.min(96,ih*(W+2*sw)/(H+2*sw));return `<svg class="wico" width="${iw.toFixed(1)}" height="${(iw*(H+2*sw)/(W+2*sw)).toFixed(1)}" viewBox="${x0-sw} ${y0-sw} ${W+2*sw} ${H+2*sw}" aria-hidden="true">${G.cells.map(c=>`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="none" stroke="#1d1d1c" stroke-width="${sw}"/>`).join('')}</svg>`})():'';
+    L.root=keep.root;L.ratio=keep.ratio;if(a2!==a)plus=true;
+    const on=frm?window.__wFr===id:!(o.need&&n<o.need)&&sh===cur&&(hasW?L.warr===id:!o.fr);return card(id,name,ico||(u?`<img src="${u}" alt="">`:''),on)}).join('');phOut();
    const ph=sLay.querySelector('.wplus');if(ph)ph.hidden=!plus;
    G=geom();const W=lW();
    sLook.querySelector('.wgrid').innerHTML=Object.entries(WL).map(([id,o])=>{[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();G=geom();const u=shot(220);const on=L.wlook===id&&keep.color===L.color&&keep.bt===L.bt&&keep.bb===L.bb&&keep.gap===L.gap;
@@ -5326,13 +5329,26 @@ html body.ph #phSteps button{position:relative}html body.ph #phSteps button::aft
 .cell .add::after{content:"";position:absolute;inset:0}.cell .add.t::after{top:-5px;bottom:-6px}.cell .add.b::after{bottom:-5px;top:-6px}.cell .add.l::after{left:-5px;right:-6px}.cell .add.r::after{right:-5px;left:-6px}
 /* phone: each step's choices come straight under its heading; the example-photos note moves below them (Louis, 27 Dec 2026) */
 html body.ph #lPanel{display:flex;flex-direction:column}html body.ph #lPanel>#smpBar{order:1;margin-top:16px}
-/* phone: "Choose 3 of my photos" also right under the print, beside Remove all photos, while our examples are showing (Louis, 27 Dec 2026) */
-#phMine{display:none}
-/* Choose my photos in the middle, Remove all photos small underneath it (Louis, 27 Dec 2026) */
-/* both buttons sit in the space just under the print, so a short phone's step panel can't cover them */
-html body.ph #lBoard>#lRmAll,html body.ph #lBoard>#phMine{top:auto;bottom:2px;margin-top:0!important;margin-bottom:0!important}
-html body.ph.phmine #lBoard>#phMine{bottom:auto;top:calc(100% - 36px)}html body.ph.phmine #lBoard>#lRmAll{bottom:auto;top:calc(100% - 2px);height:26px;min-height:26px;font-size:12px;background:none;border-color:transparent}
-html body.ph.phmine #phMine{display:inline-flex;align-items:center;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin:0;height:32px;padding:0 14px;border-radius:8px;border:0;background:#1d1d1c;color:#fff;font:600 13px/1 "Schibsted Grotesk",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+/* phone, as Louis's mock-up (27 Dec 2026): a slim "Example photos · Replace with yours  [+ Add my photos]" line at the top while our
+   examples show; the page and the step panel share the collection's colour; layouts as line drawings in two columns, a tick on the one chosen */
+html body.ph #lBoard>#lRmAll{top:auto;bottom:2px;margin-top:0!important;margin-bottom:0!important}
+html body.ph.phmine #lRmAll{display:none!important}
+#phEx{display:none}
+html body.ph.phmine #phEx{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 2px;flex:none;white-space:nowrap;font:400 12.5px/1.3 "Schibsted Grotesk",system-ui,sans-serif;color:#1d1d1c}
+#phEx span{overflow:hidden;text-overflow:ellipsis;min-width:0}#phEx button{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:1px solid #1d1d1c;border-radius:8px;background:rgba(255,255,255,.55);color:#1d1d1c;font:600 13px/1 "Schibsted Grotesk",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+#phEx button svg{flex:none;width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
+html body.ph.phmine #lPanel>#smpBar>p,html body.ph.phmine #lPanel>#smpBar>.go{display:none}
+html body.ph.phmine #lPanel>#smpBar{background:none;border:0;padding:4px 0 0;box-shadow:none}
+html body.ph #mL #phHead,html body.ph #mL #lPanel{background:transparent!important}
+html body.ph #wLay .wgrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+html body.ph #wLay .wcard{position:relative;min-height:104px;padding:14px 8px 12px;border-radius:12px;background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+html body.ph #wLay .wcard[aria-pressed=true]{border:2px solid #1d1d1c;background:rgba(255,255,255,.8)}
+html body.ph #wLay .wcard[aria-pressed=true]::after{content:"";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:#1d1d1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+html body.ph #wLay .wcard .wpv{background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;overflow:visible!important;display:block;border:0!important}
+html body.ph #wLay .wcard .wpv svg.wico{display:block;margin:0 auto}html body.ph #wLay .wcard .wpv{align-self:stretch;text-align:center}
+@media (max-width:410px){html body.ph.phmine #phEx{font-size:12px;gap:6px;padding-left:14px;padding-right:14px}#phEx button{padding:0 9px;font-size:12.5px}}@media (max-width:370px){html body.ph.phmine #phEx{font-size:11px}#phEx button{font-size:12px;padding:0 8px;gap:4px}}
+html body.ph #wLay .wcard .wn{font:500 15px/1.2 "Schibsted Grotesk",system-ui,sans-serif}
+html body.ph #wLay .wcard[aria-pressed=true] .wn{font-weight:600}
 </style>
 <script>
 (()=>{
@@ -5462,7 +5478,7 @@ function render(){
  if(g){const S=STEPS[p],i=st.step[p];tool=S[i][0];st.far[p]=Math.max(st.far[p],i);
   $1('#phSteps').hidden=false;
   $1('#phSteps').innerHTML=S.map((s,k)=>`<li><button type="button" data-step="${k}" data-k="${s[0]}" class="${k<i?'done':''}"${k===i?' aria-current="step"':''}><i></i><span>${s[1]}</span></button></li>`).join('');
-  document.body.dataset.phs=S[i][0];$1('#phTitle').className='phserif';$1('#phTitle').innerHTML=S[i][2];{const W=['one','two','three','four','five','six','seven'];$1('#phKick').textContent=`Step ${W[i]} of ${W[S.length-1]}`;}
+  document.body.dataset.phs=S[i][0];$1('#phTitle').className='phserif';$1('#phTitle').innerHTML=S[i][2];{$1('#phKick').textContent=`Step ${i+1} of ${S.length}`;}
   $1('#phSteps').style.gridTemplateColumns=`repeat(${S.length},minmax(0,1fr))`;
   $1('#phBack').hidden=i===0;$1('#phNext').hidden=i===S.length-1;$1('#phNext').textContent='Next: '+S[Math.min(i+1,S.length-1)][1];$1('#phReset').hidden=S[i][0]!=='adjust';document.body.classList.toggle('ph-adjust',S[i][0]==='adjust');document.body.classList.toggle('ph-photos',S[i][0]==='photos');if(window.phZoomReset&&document.body.dataset.phs!==S[i][0])setTimeout(()=>window.phZoomReset(),0);if(p==='border'&&typeof paintB==='function')setTimeout(()=>{try{paintB()}catch(e){}},30);
   foot.hidden=false;nav.hidden=true;$1('#phToSteps').hidden=true}
@@ -5626,13 +5642,15 @@ window.tychPhone=()=>on;
 render();setTimeout(render,300);setTimeout(render,1500);
 })();
 
-/* the button under the print does exactly what the note's main button does */
-(()=>{const sync=()=>{const bar=document.getElementById('smpBar'),go=bar&&bar.querySelector('.go'),board=document.getElementById('lBoard');
-  const on=document.body.classList.contains('ph')&&!!(go&&bar.offsetParent&&getComputedStyle(bar).display!=='none'&&board);
-  let b=document.getElementById('phMine');
-  if(on&&!b){b=document.createElement('button');b.type='button';b.id='phMine';b.addEventListener('click',()=>{const g=document.querySelector('#smpBar .go');if(g)g.click()});}
-  if(b&&board&&b.parentElement!==board)board.appendChild(b);
-  if(b&&go&&b.textContent!==go.textContent)b.textContent=go.textContent;
+/* the top line's button does exactly what the note's main button does (choose my photos) */
+(()=>{const sync=()=>{const bar=document.getElementById('smpBar'),go=bar&&bar.querySelector('.go'),mL=document.getElementById('mL'),st=document.getElementById('lStage');
+  const on=document.body.classList.contains('ph')&&!!(go&&bar.offsetParent&&getComputedStyle(bar).display!=='none'&&mL&&st);
+  let x=document.getElementById('phEx');
+  if(on&&!x){x=document.createElement('div');x.id='phEx';x.innerHTML='<span>Example photos · Replace with yours</span><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add my photos</button>';
+   x.querySelector('button').addEventListener('click',()=>{const g=document.querySelector('#smpBar .go');if(g)g.click()})}
+  if(x&&st&&x.nextElementSibling!==st)st.parentElement.insertBefore(x,st);
+  /* the buttons' strip at the bottom takes the page's colour too */
+  {const f=document.getElementById('phFoot');if(f&&mL){const c=document.body.classList.contains('ph')?getComputedStyle(mL).backgroundColor:'';if(f.dataset.bg!==c){f.dataset.bg=c;c?f.style.setProperty('background',c,'important'):f.style.removeProperty('background')}}}
   if(document.body.classList.contains('phmine')!==on){document.body.classList.toggle('phmine',on);dispatchEvent(new Event('resize'))}};
  setInterval(sync,500);addEventListener('load',sync)})();
 </script>
