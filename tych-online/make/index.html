@@ -3947,7 +3947,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
     if(o.fr){L.ratio=o.ratio;const ms=L.root.k.map(x=>meas(x,L.gap));L.root.f=o.fr.map((v,j)=>v/(L.root.t==='r'?ms[j].A:1/ms[j].A))}
     G=geom();const ph=window.tychPhone&&tychPhone(),u=ph?'':shot(220);
     /* phones: the layout as a line drawing (Louis's mock-up, 27 Dec 2026) */
-    const ico=ph?(()=>{const C=G.cells,x0=Math.min(...C.map(c=>c.x)),y0=Math.min(...C.map(c=>c.y)),W=Math.max(...C.map(c=>c.x+c.w))-x0,H=Math.max(...C.map(c=>c.y+c.h))-y0,sw=Math.max(W,H)/32;const ih=44,iw=Math.min(96,ih*(W+2*sw)/(H+2*sw));return `<svg class="wico" width="${iw.toFixed(1)}" height="${(iw*(H+2*sw)/(W+2*sw)).toFixed(1)}" viewBox="${x0-sw} ${y0-sw} ${W+2*sw} ${H+2*sw}" aria-hidden="true">${G.cells.map(c=>`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="none" stroke="#1d1d1c" stroke-width="${sw}"/>`).join('')}</svg>`})():'';
+    const ico=ph?(()=>{const C=G.cells,x0=Math.min(...C.map(c=>c.x)),y0=Math.min(...C.map(c=>c.y)),W=Math.max(...C.map(c=>c.x+c.w))-x0,H=Math.max(...C.map(c=>c.y+c.h))-y0,sw=Math.max(W,H)/70;const ih=44,iw=Math.min(96,ih*(W+2*sw)/(H+2*sw));return `<svg class="wico" width="${iw.toFixed(1)}" height="${(iw*(H+2*sw)/(W+2*sw)).toFixed(1)}" viewBox="${x0-sw} ${y0-sw} ${W+2*sw} ${H+2*sw}" aria-hidden="true">${G.cells.map(c=>`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="none" stroke="#1d1d1c" stroke-width="${sw}"/>`).join('')}</svg>`})():'';
     L.root=keep.root;L.ratio=keep.ratio;if(a2!==a)plus=true;
     const on=frm?window.__wFr===id:!(o.need&&n<o.need)&&sh===cur&&(hasW?L.warr===id:!o.fr);return card(id,name,ico||(u?`<img src="${u}" alt="">`:''),on)}).join('');phOut();
    const ph=sLay.querySelector('.wplus');if(ph)ph.hidden=!plus;
@@ -5342,10 +5342,10 @@ html body.ph.phmine #lPanel>#smpBar{background:none;border:0;padding:4px 0 0;box
 html body.ph #mL #phHead,html body.ph #mL #lPanel{background:transparent!important}
 html body.ph #wLay .wgrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
 html body.ph #wLay .wcard{position:relative;min-height:104px;padding:14px 8px 12px;border-radius:12px;background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-html body.ph #wLay .wcard[aria-pressed=true]{border:2px solid #1d1d1c;background:rgba(255,255,255,.8)}
+html body.ph #wLay .wcard[aria-pressed=true]{border:1px solid #1d1d1c!important;box-shadow:none!important;outline:0!important;background:rgba(255,255,255,.8)}
 html body.ph #wLay .wcard[aria-pressed=true]::after{content:"";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:#1d1d1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 html body.ph #wLay .wcard .wpv{background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;overflow:visible!important;display:block;border:0!important}
-html body.ph #wLay .wcard .wpv svg.wico{display:block;margin:0 auto}html body.ph #wLay .wcard .wpv{align-self:stretch;text-align:center}
+html body.ph #wLay .wcard .wpv svg.wico{display:block;margin:0 auto;flex:none}html body.ph #wLay .wcard>.wpv{display:flex!important;justify-content:center!important;align-items:center;align-self:stretch;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;text-align:center}
 @media (max-width:410px){html body.ph.phmine #phEx{font-size:12px;gap:6px;padding-left:14px;padding-right:14px}#phEx button{padding:0 9px;font-size:12.5px}}@media (max-width:370px){html body.ph.phmine #phEx{font-size:11px}#phEx button{font-size:12px;padding:0 8px;gap:4px}}
 html body.ph #wLay .wcard .wn{font:500 15px/1.2 "Schibsted Grotesk",system-ui,sans-serif}
 html body.ph #wLay .wcard[aria-pressed=true] .wn{font-weight:600}
