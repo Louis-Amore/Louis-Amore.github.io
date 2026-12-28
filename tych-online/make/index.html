@@ -4205,18 +4205,29 @@ body.ph #startScr .gtabs{gap:6px;margin-bottom:14px}body.ph #startScr .gtabs but
    const draw=(cv,id)=>{const m=IM.get(id),x=cv.getContext('2d');x.fillStyle='#efede8';x.fillRect(0,0,cv.width,cv.height);const t=m&&m.th;if(!t)return;const tw=t.width||t.naturalWidth,th=t.height||t.naturalHeight;if(!tw||!th)return;
     const k=Math.max(cv.width/tw,cv.height/th);x.drawImage(t,(cv.width-tw*k)/2,(cv.height-th*k)/2,tw*k,th*k)};
    let from=-1,sig='';
+   const mv=(fr,to)=>{if(fr<0||fr===to)return;const ls2=leaves(L.root);const a=ls2[fr],z=ls2[to];if(!a||!z)return;
+    snap(true);const ids=ls2.map(l=>l.img);const [m]=ids.splice(fr,1);ids.splice(to,0,m);ls2.forEach((l,j)=>{if(l.img!==ids[j]){l.img=ids[j];l.px=l.py=.5;l.z=1;delete l.s;delete l.ax;delete l.ay}});update()};
    const strip=()=>{const ls=L.root?leaves(L.root):[];const ns=ls.filter(l=>!isEmp(l.img)).length;
     c.textContent=ls.length?(ns===ls.length?`${ns} photo${ns>1?'s':''} added`:`${ns} of ${ls.length} boxes filled`):'';
     const k=ls.map(l=>l.img).join('|');if(k===sig)return;sig=k;s.innerHTML='';
     ls.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.className='yth';b.draggable=true;b.title='Drag to change the order';b.dataset.i=i;
-     const cv=document.createElement('canvas');cv.width=120;cv.height=84;draw(cv,l.img);b.appendChild(cv);s.appendChild(b);
+     const cv=document.createElement('canvas');cv.width=120;cv.height=window.tychPhone&&tychPhone()?120:84;draw(cv,l.img);b.appendChild(cv);s.appendChild(b);
      b.addEventListener('dragstart',e=>{from=i;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(i))}catch(x){}b.classList.add('drag')});
      b.addEventListener('dragend',()=>{b.classList.remove('drag');s.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
      b.addEventListener('dragover',e=>{if(from<0)return;e.preventDefault();e.stopPropagation();b.classList.add('over')});
      b.addEventListener('dragleave',()=>b.classList.remove('over'));
-     b.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();const to=i,fr=from;from=-1;if(fr<0||fr===to)return;const ls2=leaves(L.root);const a=ls2[fr],z=ls2[to];if(!a||!z)return;
-      snap(true);const ids=ls2.map(l=>l.img);const [m]=ids.splice(fr,1);ids.splice(to,0,m);ls2.forEach((l,j)=>{if(l.img!==ids[j]){l.img=ids[j];l.px=l.py=.5;l.z=1;delete l.s;delete l.ax;delete l.ay}});update()});
-     b.addEventListener('click',()=>{try{selectCell(leaves(L.root)[i])}catch(x){}})})};
+     b.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();const to=i,fr=from;from=-1;mv(fr,to)});
+     /* touch (phone): hold a thumbnail until it lifts, slide it onto another place, let go */
+     b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const x0=e.clientX,y0=e.clientY;let up=false,lift=false,over=null;
+      const t=setTimeout(()=>{if(up)return;lift=true;b.classList.add('drag');try{b.setPointerCapture(e.pointerId)}catch(x){}},220);
+      const move=ev=>{if(!lift){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){clearTimeout(t);end()}return}ev.preventDefault();
+       b.style.transform=`translate(${ev.clientX-x0}px,${ev.clientY-y0}px) scale(1.06)`;const el=document.elementFromPoint(ev.clientX,ev.clientY),o=el&&el.closest('#yStrip .yth');
+       if(o!==over){if(over)over.classList.remove('over');over=o&&o!==b?o:null;if(over)over.classList.add('over')}};
+      const end=ev=>{up=true;clearTimeout(t);b.removeEventListener('pointermove',move);b.removeEventListener('pointerup',end);b.removeEventListener('pointercancel',end);
+       b.classList.remove('drag');b.style.transform='';if(over)over.classList.remove('over');if(lift&&ev&&ev.type==='pointerup'&&over){b.dataset.skip='1';setTimeout(()=>delete b.dataset.skip,400);mv(i,+over.dataset.i)}};
+      b.addEventListener('pointermove',move,{passive:false});b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)});
+     b.addEventListener('contextmenu',e=>e.preventDefault());
+     b.addEventListener('click',()=>{if(b.dataset.skip)return;try{selectCell(leaves(L.root)[i])}catch(x){}})})};
    window.__yStrip=strip;
    const ov=$('#lOv');if(ov)new MutationObserver(()=>{clearTimeout(window.__yT);window.__yT=setTimeout(strip,60)}).observe(ov,{childList:true});setTimeout(strip,300)}
   /* layout cards: plain heading */
@@ -4269,7 +4280,7 @@ body.ph #startScr .gtabs{gap:6px;margin-bottom:14px}body.ph #startScr .gtabs but
 body:not(.ph) #lPanel{--blue:#3d82c4;display:flex;flex-direction:column}
 body:not(.ph) #lPanel .ytitle{margin:14px 0 10px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
 body:not(.ph) #lPanel .ytitle i{color:#4a90c8}
-body.ph #yHead,body.ph #yStrip,body.ph #yCount,body.ph #yNext,body.ph .ysw,body.ph .yspace,body.ph .yadjtop,body.ph .yfit,body.ph .yacts,body.ph .yh{display:none!important}
+body.ph #yHead,body.ph #yCount,body.ph #yNext,body.ph .ysw,body.ph .yspace,body.ph .yadjtop,body.ph .yfit,body.ph .yacts,body.ph .yh{display:none!important}
 body:not(.ph) #lPanel .ysub{margin:0 0 8px;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:24px;letter-spacing:0;text-transform:none;background:none;padding:0;color:var(--ink);display:block;width:auto}
 body:not(.ph) #lPanel .ysub i{color:var(--ink)}
 body:not(.ph) #lPanel .yphotos>h3{display:none}
@@ -4470,7 +4481,7 @@ body:not(.ph) #pPanel details.pcodew>summary{display:none}body:not(.ph) #mP .pit
   hallway:{n:'Hallway',img:'room-hallway',pxcm:8.79,cx:.505,cy:.29,bot:.51,top:.02,wide:{maxw:.26,bot:.29}},
   bedroom:{n:'Bedroom',img:'room-bedroom',pxcm:6.42,cx:.5,cy:.3,bot:.5,top:.09}};
  /* rooms only for bigger prints: below this longest edge (finished size, cm) the shelf scene shows it better (Louis, 26 Dec 2026). Editorial set, second version; no kitchen. */
- window.__yRoomMin=Infinity; /* rooms switched off for now (Louis, 26 Dec 2026: 'let me think about this more'); set back to 50 to show them for big prints */
+ window.__yRoomMin=50; /* rooms back (Louis, 27 Dec 2026, mobile redesign board 05) for prints 50 cm and over; smaller prints stay on the shelf */  /* rooms switched off for now (Louis, 26 Dec 2026: 'let me think about this more'); set back to 50 to show them for big prints */
  try{window.__yRoom=localStorage.getItem('tych.room')||'living'}catch(e){window.__yRoom='living'}
  if(window.__yRoom!=='plain'&&!window.__yRooms[window.__yRoom])window.__yRoom='living';
  window.__yBig=d=>!!d&&Math.max(d[0],d[1])>=window.__yRoomMin;
@@ -5369,6 +5380,202 @@ html body.ph :is(#wLook,#wBLook) .wcard[aria-pressed=true] .wn{font-weight:600}
 html body.ph :is(#wLook,#wBLook) .wcard[aria-pressed=true]::after,html body.ph #eShape .tile[aria-pressed=true]::after,html body.ph #eShape .tile.on::after{content:"";position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:50%;background:#1d1d1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 html body.ph #eShape .tile{position:relative;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(29,29,28,.12);box-shadow:none}
 html body.ph #eShape .tile[aria-pressed=true],html body.ph #eShape .tile.on{border:1px solid #1d1d1c!important;outline:0!important;box-shadow:none!important}
+
+/* ===== Board 01 (Louis's approved mobile redesign, 27 Dec 2026): Start and Explore collections ===== */
+html body.ph #startScr.gsv{background:#fbf7ef!important}
+html body.ph #startScr .gs{padding:0 18px!important}
+html body.ph #startScr .gs h1{text-align:left!important;margin:14px 0 2px!important;font-size:44px!important;line-height:1.02}
+html body.ph #startScr .gs h1 i{color:#6fa3d2}
+html body.ph #gs1 .gsub{text-align:left!important;font-family:"Instrument Serif",Georgia,serif!important;font-size:25px!important;line-height:1.15;margin:4px 0 18px!important;color:#1d1d1c}
+html body.ph #gs1 .gcs{gap:12px!important;max-width:none!important;width:100%}
+html body.ph #startScr .gc{grid-template-columns:47% 1fr!important;grid-template-areas:"p h" "p b"!important;row-gap:14px!important;column-gap:16px!important;padding:18px 14px!important;background:#fffdf8!important;border:1px solid rgba(29,29,28,.1);border-radius:12px!important;box-shadow:none!important;align-content:center}
+html body.ph #startScr .gc>p{display:none!important}
+html body.ph #startScr .gc h2{font:400 19px/1.05 "Bebas Neue",sans-serif!important;letter-spacing:.12em!important;align-self:end;margin:0!important}
+html body.ph #startScr .gc .gb,html body.ph #startScr .gcol .gb{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#1d1d1c;color:#fff;border-radius:9px;font:500 15px/1 "Schibsted Grotesk",system-ui,sans-serif!important;min-height:44px;padding:0 16px!important;justify-self:stretch;align-self:start;width:100%;box-sizing:border-box}
+html body.ph #startScr .gc .gb::after,html body.ph #startScr .gcol .gb::after{content:"→";font-size:18px;line-height:1}
+html body.ph #startScr .gc .gp.phalt{display:flex!important}
+html body.ph #startScr .gc .gp:not(.phalt){display:none!important}
+html body:not(.ph) #startScr .gp.phalt{display:none!important}
+html body.ph #startScr .gp.phalt .pim{display:flex;gap:4px;width:100%;align-items:center;justify-content:center}
+html body.ph #startScr .gp.phalt img{display:block;object-fit:cover;min-width:0}
+html body.ph #startScr .gp.phalt .pw{background:#fff;padding:7%;box-shadow:0 2px 8px rgba(20,20,20,.14);box-sizing:border-box}
+html body.ph #gs1 .gdrop{display:none}
+html body.ph #gs2 h1{margin-top:6px!important}
+html body.ph #gs2 .gsub{display:none}
+html body.ph #gs2 .gback{margin:6px 0 0;padding:6px 0;min-height:44px;background:none;border:0;font:500 15px "Schibsted Grotesk",system-ui,sans-serif;color:#1d1d1c}
+html body.ph #startScr .gtabs{justify-content:flex-start!important;flex-wrap:nowrap!important;gap:8px!important;margin:14px 0 16px!important;overflow-x:auto}
+html body.ph #startScr .gtabs button{font:400 16px/1 "Bebas Neue",sans-serif!important;letter-spacing:.12em;border:1px solid #1d1d1c!important;border-radius:999px!important;background:transparent!important;padding:0 16px!important;min-height:40px!important;flex:1 0 auto;color:#1d1d1c}
+html body.ph #startScr .gtabs button.on{background:#1d1d1c!important;color:#fff!important}
+html body.ph #startScr .gcols{gap:10px!important}
+html body.ph #startScr .gcol{background:#fffdf8!important;border:1px solid rgba(29,29,28,.1);border-radius:12px!important;box-shadow:none!important;padding:12px 12px 14px!important;gap:10px!important}
+html body.ph #startScr .gcol h3{font:400 18px/1.05 "Bebas Neue",sans-serif!important;letter-spacing:.1em!important;margin:2px 0 0!important}
+html body.ph #startScr .gcol .gm,html body.ph #startScr .gcol .gd{display:none!important}
+html body.ph #startScr .gcol .gb{font-size:14px!important;gap:8px;min-height:40px;padding:0 10px!important}
+html body.ph #startScr .gnote{font-size:13px;color:#5f5f5d;text-align:left}
+@media(max-width:340px){html body.ph #startScr .gcols{grid-template-columns:1fr!important}html body.ph #startScr .gs h1{font-size:38px!important}html body.ph #gs1 .gsub{font-size:21px!important}html body.ph #startScr .gc{grid-template-columns:42% 1fr!important}html body.ph #startScr .gc h2{font-size:17px!important}html body.ph #startScr .gtabs button{padding:0 11px!important;font-size:15px!important}}
+
+html body.ph #startScr .gs{align-items:stretch!important}
+html body.ph #startScr .gs h1,html body.ph #gs1 .gsub{align-self:stretch;width:100%}
+html body.ph #startScr .gc{grid-template-columns:42% 1fr!important;column-gap:14px!important}
+html body.ph #startScr .gc .gb{font-size:14.5px!important;padding:0 12px!important;gap:8px;white-space:nowrap}
+html body:not(.ph) #gs2 h1 .phh{display:none}
+html body.ph #gs2 h1.phcolh .phh{display:inline}html body.ph #gs2 h1.phcolh .dkh{display:none}
+@media(max-width:374px){html body.ph #startScr .gc{grid-template-columns:1fr!important;grid-template-areas:"p" "h" "b"!important;row-gap:10px!important;padding:14px!important}html body.ph #startScr .gc .gp.phalt .pim{max-width:240px;margin:0 auto}}
+
+/* ===== Board 02, step 1: Start with your photos ===== */
+html body.ph #yStrip{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 0;padding:0;overflow:visible}
+html body.ph #yStrip .yth{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 8px 6px;background:#fffdf8;border:1px solid rgba(29,29,28,.12);border-radius:12px;width:auto;height:auto;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s}
+html body.ph #yStrip .yth canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:7px}
+html body.ph #yStrip .yth::after{content:"";display:block;width:20px;height:9px;background:linear-gradient(#1d1d1c,#1d1d1c) 0 0/100% 1.4px no-repeat,linear-gradient(#1d1d1c,#1d1d1c) 0 50%/100% 1.4px no-repeat,linear-gradient(#1d1d1c,#1d1d1c) 0 100%/100% 1.4px no-repeat;opacity:.75}
+html body.ph #yStrip .yth.drag{z-index:5;box-shadow:0 10px 24px rgba(20,20,20,.22)}
+html body.ph #yStrip .yth.over{outline:1.5px solid #1d1d1c;outline-offset:0}
+html body.ph .yphotos .phhint{display:none!important}
+html body.ph .yphotos .phreo{display:block!important;margin:12px 0 10px;text-align:center;font:400 15px/1 "Bebas Neue",sans-serif;letter-spacing:.16em;color:#5f5f5d;padding-bottom:14px;border-bottom:1px solid rgba(29,29,28,.18)}
+html body:not(.ph) .phreo{display:none}
+html body.ph .yphotos #lAdd{background:transparent!important;color:#1d1d1c!important;border:1.3px solid #1d1d1c!important;border-radius:9px!important;min-height:46px;font:400 19px/1 "Bebas Neue",sans-serif!important;letter-spacing:.12em;box-shadow:none!important}
+html body.ph .yphotos #lAdd svg{stroke:#1d1d1c!important;width:18px;height:18px}
+html body.ph .yphotos #phStartL{background:none!important;border:0!important;min-height:44px;font:500 14px "Schibsted Grotesk",system-ui,sans-serif!important;color:#5f5f5d!important;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important;width:auto!important;margin:4px auto 0!important;display:block}
+
+/* ===== Board 02, step 3: What shape is the print? — 3 columns, More shapes, Keep whole photo switch ===== */
+html body.ph #eShape{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+html body.ph #eShape .tile{min-height:88px!important;font:400 15px/1.2 "Schibsted Grotesk",system-ui,sans-serif!important;background:#fffdf8!important}
+html body.ph #eShape .tile[aria-pressed=true]{font-weight:600!important}
+html body.ph #eShape [data-ratio="1:1"]{order:1}html body.ph #eShape [data-ratio="4:5"]{order:2}html body.ph #eShape [data-ratio="3:2"]{order:3}html body.ph #eShape [data-ratio="2:3"]{order:4}html body.ph #eShape [data-ratio="a4l"]{order:5}
+html body.ph #eShape [data-ratio="9:16"],html body.ph #eShape [data-ratio="5:4"],html body.ph #eShape [data-ratio="16:9"],html body.ph #eShape [data-ratio="a4p"]{order:6}
+html body.ph #eShape:not(.phall) .tile.phmore:not([aria-pressed=true]){display:none!important}
+html body.ph .phmorebtn{display:block;margin:12px auto 4px;background:none;border:0;min-height:44px;padding:0 10px;font:500 15px "Schibsted Grotesk",system-ui,sans-serif;color:#1d1d1c;text-decoration:underline;text-underline-offset:4px}
+html body:not(.ph) .phmorebtn{display:none}
+html body.ph .phdk{display:none}
+html body.ph #lNoCropHint,html body.ph #lShapeHint{display:none!important}
+html body.ph #lNoCrop{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:56px;margin:8px 0 0!important;padding:0 4px!important;background:none!important;border:0!important;border-top:1px solid rgba(29,29,28,.18)!important;border-bottom:1px solid rgba(29,29,28,.18)!important;border-radius:0!important;font-size:0!important;color:#1d1d1c!important;box-shadow:none!important}
+html body.ph #lNoCrop::before{content:"Keep whole photo";font:400 16px "Schibsted Grotesk",system-ui,sans-serif}
+html body.ph #lNoCrop::after{content:"";width:50px;height:28px;border-radius:14px;background:#d8d4cc radial-gradient(circle at 14px 50%,#fff 10px,transparent 10.5px);box-shadow:inset 0 0 0 1px rgba(29,29,28,.15);transition:background .15s}
+html body.ph #lNoCrop.on::after{background:#1d1d1c radial-gradient(circle at 36px 50%,#fff 10px,transparent 10.5px)}
+
+/* ===== Board 03, step 5 / board 04 step 3: Fine-tune the border ===== */
+html body.ph .phadj .phrowx{display:grid!important;grid-template-columns:1fr auto!important;grid-template-areas:"l v" "r r";align-items:center;row-gap:4px;column-gap:10px;padding:10px 0 6px!important;border:0!important}
+html body.ph .phadj .phrowx>.phl{grid-area:l;font:400 16px "Schibsted Grotesk",system-ui,sans-serif!important}
+html body.ph .phadj .phrowx>.phl small{display:inline;margin-left:8px;font-size:12px;color:#5f5f5d}
+html body.ph .phadj .phrowx>input[type=range]{grid-area:r;width:100%!important;margin:4px 0 0!important;accent-color:#1d1d1c}
+html body.ph .phadj .phrowx>.phv{grid-area:v;display:flex;align-items:center;gap:0;background:#fffdf8;border:1px solid rgba(29,29,28,.25);border-radius:8px;padding:0 10px;min-height:36px}
+html body.ph .phadj .phrowx>.phv input{width:58px!important;border:0!important;background:none!important;text-align:right;font:400 15px "Schibsted Grotesk",system-ui,sans-serif;padding:0 3px 0 0!important;min-height:34px;box-shadow:none!important}
+html body.ph .phadj .phrowx>.phv .phu{font-size:15px;color:#1d1d1c}
+html body.ph .phadj .phrowx:has(.phdots){grid-template-areas:"r r"!important;padding-top:14px!important}
+html body.ph .phadj .phrowx:has(.phdots)>.phl{display:none!important}
+html body.ph .phadj .phdots{grid-area:r;display:flex!important;align-items:flex-start;gap:14px;flex-wrap:wrap}
+html body.ph .phadj .phdots>button{position:relative;width:38px!important;height:38px!important;border-radius:50%!important;border:1px solid rgba(29,29,28,.22)!important;margin:0 0 20px!important;flex:0 0 auto;box-shadow:none!important}
+html body.ph .phadj .phdots>button::after{content:attr(aria-label);position:absolute;top:44px;left:50%;transform:translateX(-50%);font:400 13px "Schibsted Grotesk",system-ui,sans-serif;color:#1d1d1c;white-space:nowrap}
+html body.ph .phadj .phdots>button[aria-pressed=true]{outline:2px solid #1d1d1c!important;outline-offset:3px}
+html body.ph .phadj .phdots>.phpick{display:flex!important;align-items:center;gap:8px;margin-left:auto!important;height:42px;padding:0 12px!important;border:1px solid rgba(29,29,28,.35)!important;border-radius:8px!important;background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m14.5 5.5 4 4M4 20l1.2-4.2L15 6l3 3-9.8 9.8z'/%3E%3C/svg%3E") 10px 50%/18px no-repeat!important;padding-left:34px!important;width:auto!important;font:400 13px/1.1 "Schibsted Grotesk",system-ui,sans-serif;position:relative;overflow:hidden}
+html body.ph .phadj .phdots>.phpick::after{content:"Custom colour";white-space:nowrap}
+html body.ph .phadj .phdots>.phpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+html body.ph .phtog{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin:8px 0 0;padding:0 14px;background:#fffdf8;border:1px solid rgba(29,29,28,.18);border-radius:8px;font:400 16px "Schibsted Grotesk",system-ui,sans-serif;color:#1d1d1c;text-align:left}
+html body.ph .phtog::before{content:"";width:8px;height:8px;border:solid #1d1d1c;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+html body.ph .phtog[aria-expanded=true]::before{transform:translateY(2px) rotate(-135deg)}
+html body:not(.ph) .phtog,html body:not(.ph) .phadv{display:none}
+html body.ph .phadv>.phadvb{padding:6px 2px 4px}
+html body.ph .phadv>.phadvb[hidden]{display:none!important}
+html body.ph .phadv .wfine{display:block!important}
+html body.ph .phadv .wfh{display:none!important}
+html body.ph:not(.phcwopen) #mL #lCapSec,html body.ph:not(.phcwopen) #mL .panel section.wm{display:none!important}
+html body.ph #mL #lCapSec>h3:first-child,html body.ph #mL .panel section.wm>h3:first-child{background:none!important;color:#5f5f5d!important;padding:0!important;font:400 15px "Bebas Neue",sans-serif!important;letter-spacing:.14em;margin:14px 0 6px!important}
+
+html body.ph.ph-guided #lPanel #eShape{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+html body.ph #eShape .tile span.phonly{font:inherit!important;font-size:inherit!important;font-style:normal!important}
+html body.ph .phadv .wfine h3.hx,html body.ph .phadv .wfine label.f[data-hx],html body.ph .phadv .wfine label.ydup,html body.ph .phadv .wfine label.f:has(.ohd){display:none!important}
+html body.ph #mL .phadv .wfine label.f:not(:has(.ohd)):not([data-hx]){display:none!important}
+html body.ph .phadv .phsub{margin:16px 0 8px;font:400 15px "Bebas Neue",sans-serif;letter-spacing:.14em;color:#5f5f5d}
+html body.ph .phadv .colors[data-colors]{display:block!important}
+/* Border: where it goes, as two plain buttons under the sliders (board 04: Inside / Outside) */
+html body.ph .phplace{margin:14px 0 2px}
+html body.ph .phplace .hint{margin:0 0 8px!important;font:400 15px "Bebas Neue",sans-serif!important;letter-spacing:.14em;color:#5f5f5d!important}
+html body.ph .phplace #bPlace{display:grid!important;grid-template-columns:1fr 1fr;gap:0;border:1px solid rgba(29,29,28,.3);border-radius:8px;overflow:hidden}
+html body.ph .phplace #bPlace button{min-height:44px;border:0!important;border-radius:0!important;background:#fffdf8!important;color:#1d1d1c!important;box-shadow:none!important}
+html body.ph .phplace #bPlace button span{display:none!important}
+html body.ph .phplace #bPlace button b{font-weight:400;font-size:15px}
+html body.ph .phplace #bPlace button[aria-pressed=true],html body.ph .phplace #bPlace button.on{background:#1d1d1c!important;color:#fff!important}
+
+/* ===== Board 03 step 6 / board 04 step 4: Ready to print? — a short summary of the real settings ===== */
+html body:not(.ph) .phsum{display:none}
+html body.ph .phsum{margin:4px 0 14px;background:#fffdf8;border:1px solid rgba(29,29,28,.14);border-radius:12px;padding:4px 14px}
+html body.ph .phsum.grid{display:grid;grid-template-columns:1fr 1fr}
+html body.ph .phsum .it{display:flex;align-items:center;gap:12px;padding:12px 0;min-width:0}
+html body.ph .phsum.grid .it:nth-child(odd){padding-right:10px;border-right:1px solid rgba(29,29,28,.14)}
+html body.ph .phsum.grid .it:nth-child(even){padding-left:14px}
+html body.ph .phsum.grid .it:nth-child(-n+2){border-bottom:1px solid rgba(29,29,28,.14)}
+html body.ph .phsum .ic{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:30px}
+html body.ph .phsum .ic svg{display:block;max-width:30px;max-height:24px;width:auto;height:auto}
+html body.ph .phsum .k{display:block;font:400 14px/1 "Bebas Neue",sans-serif;letter-spacing:.14em;color:#5f5f5d;margin-bottom:4px}
+html body.ph .phsum .v{display:block;font:400 14.5px/1.25 "Schibsted Grotesk",system-ui,sans-serif;color:#1d1d1c;overflow-wrap:anywhere}
+html body.ph .phsum.tbl{padding:0 2px;background:none;border:0;border-radius:0}
+html body.ph .phsum.tbl .it{display:grid;grid-template-columns:40% 1fr;padding:11px 0;border-bottom:1px solid rgba(29,29,28,.14)}
+html body.ph .phsum.tbl .it:first-child{border-top:1px solid rgba(29,29,28,.14)}
+html body.ph .phsum.tbl .k{margin:0;font-size:15px;color:#1d1d1c}
+html body.ph[data-phs=print] #mL .panel .wpro>.wpro-h,html body.ph[data-phs=print] #mL .panel .wpro>.wpro-s{display:none!important}
+html body.ph[data-phs=print] #mL .panel .wpro{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+html body.ph #lOrder,html body.ph #bOrder{min-height:52px!important;border-radius:9px!important;font-size:17px!important}
+
+/* ===== Board 04 step 1: Start with your photo ===== */
+html body.ph #mB #bPick2{background:#1d1d1c!important;color:#fff!important;border:0!important;border-radius:9px!important;min-height:54px!important;font:500 17px "Schibsted Grotesk",system-ui,sans-serif!important;gap:12px}
+html body.ph #mB #bPick2 svg{display:none}
+html body.ph #mB #bPick2::before{content:"";width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.5' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Ccircle cx='15.5' cy='9' r='1.6'/%3E%3Cpath d='m4 18 5-6 4 4 2.5-2.5L20 18'/%3E%3C/svg%3E") center/contain no-repeat}
+html body.ph #mB .phbatch{display:block!important;margin:12px 0 0;font:400 14px/1.4 "Schibsted Grotesk",system-ui,sans-serif;color:#5f5f5d}
+html body:not(.ph) .phbatch{display:none}
+html body.ph #mB #phStartB{background:none!important;border:0!important;min-height:44px;font:500 14px "Schibsted Grotesk",system-ui,sans-serif!important;color:#5f5f5d!important;text-decoration:underline;text-underline-offset:3px;box-shadow:none!important;width:auto!important;margin:4px auto 0!important;display:block}
+html body.ph[data-phs=print] #mB .panel .wpro>.wpro-h,html body.ph[data-phs=print] #mB .panel .wpro>.wpro-s{display:none!important}
+html body.ph[data-phs=print] #mB .panel .wpro{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+html body.ph #bShopOne{min-height:52px!important;border-radius:9px!important;font-size:17px!important;background:#1d1d1c!important}
+
+/* ===== Board 05: the Print shop on phones in three steps: Your print → Your order → One last look ===== */
+html body:not(.ph) #phShopFoot,html body:not(.ph) .phshk,html body:not(.ph) .phrooms,html body:not(.ph) .phrnote,html body:not(.ph) .phroomv{display:none!important}
+html body.ph.ph-shop #mP .shopwrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+html body.ph.ph-shop.phshop #mP #pPanel{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+html body.ph.ph-shop.phshop #mP .shopwrap>p.kick{display:none!important}
+html body.ph .phshk{margin:0 0 4px;font:400 14px/1 "Bebas Neue",sans-serif;letter-spacing:.14em;color:#5f5f5d}
+html body.ph.phshop[data-shs="1"] #mP #pPanel,html body.ph.phshop[data-shs="1"] #mP .pitem .pf,html body.ph.phshop[data-shs="1"] #mP .pitem .ppaper,html body.ph.phshop[data-shs="1"] #mP .pitem .prow,html body.ph.phshop[data-shs="1"] #mP #pFile{display:none!important}
+html body.ph.phshop[data-shs="2"] #mP .pitem .pfins,html body.ph.phshop[data-shs="2"] #mP .phrooms,html body.ph.phshop[data-shs="2"] #mP .phrnote,html body.ph.phshop[data-shs="2"] #mP #pFile,html body.ph.phshop[data-shs="2"] #mP .pitem .pleft .pedit{display:none!important}
+html body.ph.phshop[data-shs="2"] #mP #pGo{display:none!important}
+html body.ph.phshop #mP .pfins::before{content:"Choose your finish";display:block;margin:4px 0 10px;font:400 16px/1 "Bebas Neue",sans-serif;letter-spacing:.14em;color:#1d1d1c}
+html body.ph #phShopFoot{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fbf7ef;border-top:1px solid rgba(29,29,28,.12)}
+html body.ph #phShopFoot[hidden]{display:none!important}
+html body.ph #phShopFoot button{min-height:52px;border-radius:9px;font:500 17px "Schibsted Grotesk",system-ui,sans-serif}
+html body.ph #phShopFoot .bk{flex:0 0 auto;padding:0 22px;background:#fffdf8;border:1.3px solid #1d1d1c;color:#1d1d1c}
+html body.ph #phShopFoot .nx{flex:1;background:#1d1d1c;border:0;color:#fff}
+html body.ph #phShopFoot .nx:disabled{opacity:.45}
+html body.ph .phrooms{display:flex;gap:8px;justify-content:center;margin:10px 0 0;flex-wrap:wrap}
+html body.ph .phrooms button{min-height:40px;padding:0 16px;border-radius:8px;background:#fffdf8;border:1px solid rgba(29,29,28,.2);font:400 15px "Schibsted Grotesk",system-ui,sans-serif;color:#1d1d1c}
+html body.ph .phrooms button[aria-pressed=true]{border:1.3px solid #1d1d1c;font-weight:500}
+html body.ph .phrooms[aria-disabled=true]{opacity:.45}
+html body.ph .phrnote{margin:8px 0 0;text-align:center;font:400 13px/1.35 "Schibsted Grotesk",system-ui,sans-serif;color:#5f5f5d}
+html body.ph #pStage .phroomv{position:absolute;z-index:2;background:#fbf7ef;overflow:hidden}html body.ph #pStage .phroomv .yrwarn{position:absolute;left:0;right:0;bottom:0;margin:0;padding:6px 10px;background:rgba(251,247,239,.92);font-size:12.5px;z-index:3}
+html body.ph #pStage .phroomv .yroom{position:relative;width:100%;height:100%;background-size:cover;background-position:center}
+html body.ph #pStage .phroomv .yrp{position:absolute}
+html body.ph #pStage .phroomv .yrp .pimg{width:100%!important;height:auto!important}
+html body.ph .phedit{display:block;margin:10px auto 0;background:none;border:0;min-height:40px;font:500 15px "Schibsted Grotesk",system-ui,sans-serif;color:#1d1d1c;text-decoration:underline;text-underline-offset:4px}
+html body.ph.phshop #mP .pitem .pleft .pedit:not(.prmb){display:none!important}
+
+html body.ph.phshop #pRoomSeg{display:flex!important;margin:12px auto 0!important;width:max-content;border:1px solid rgba(29,29,28,.25)!important;border-radius:999px!important;padding:3px!important;background:#fffdf8!important}
+html body.ph.phshop #pRoomSeg button{min-height:38px!important;padding:0 26px!important;border-radius:999px!important;border:0!important;background:none!important;font:500 15px "Schibsted Grotesk",system-ui,sans-serif!important;color:#1d1d1c!important;box-shadow:none!important}
+html body.ph.phshop #pRoomSeg button[aria-pressed=true]{background:#1d1d1c!important;color:#fff!important}
+
+html body.ph.phshop #mP .pitem .pf{display:block!important}
+html body.ph.phshop #mP .pitem .pf>label{display:grid!important;grid-template-columns:36% 1fr;align-items:center;column-gap:10px;margin:0 0 12px!important;font:400 16px/1.1 "Bebas Neue",sans-serif!important;letter-spacing:.12em;color:#1d1d1c}
+html body.ph.phshop #mP .pitem .pf>label>select,html body.ph.phshop #mP .pitem .pf>label>input,html body.ph.phshop #mP .pitem .pf .phqty{grid-column:2;width:100%;min-height:46px;border:1px solid rgba(29,29,28,.3)!important;border-radius:8px!important;background-color:#fffdf8!important;font:400 15px "Schibsted Grotesk",system-ui,sans-serif!important;letter-spacing:0!important;color:#1d1d1c;box-sizing:border-box}
+html body.ph.phshop #mP .pitem .pf>label>small{grid-column:1/-1;font:400 12.5px/1.35 "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:0;color:#5f5f5d;margin-top:6px}
+html body.ph.phshop #mP .pitem .pf .phqty{display:flex;align-items:center;width:max-content;padding:0}
+html body.ph.phshop #mP .pitem .pf .phqty input{width:52px!important;min-height:44px;border:0!important;background:none!important;text-align:center;font:400 16px "Schibsted Grotesk",system-ui,sans-serif;-moz-appearance:textfield;padding:0!important}
+html body.ph.phshop #mP .pitem .pf .phqty input::-webkit-inner-spin-button{display:none}
+html body.ph.phshop #mP .pitem .pf .phqty button{width:46px;min-height:44px;border:0;background:none;font:300 24px/1 "Schibsted Grotesk",system-ui,sans-serif;color:#1d1d1c}
+html body.ph.phshop #mP #pPanel .pctl{display:grid!important;grid-template-columns:36% 1fr;align-items:center;column-gap:10px;font:400 16px/1.1 "Bebas Neue",sans-serif!important;letter-spacing:.12em}
+html body.ph.phshop #mP #pPanel .pctl>select{min-height:46px;border-radius:8px!important;background-color:#fffdf8!important;font:400 15px "Schibsted Grotesk",system-ui,sans-serif!important;letter-spacing:0}
+html body.ph.phshop #mP #pPanel details.pcodew{display:block!important;border-top:1px solid rgba(29,29,28,.18);border-bottom:1px solid rgba(29,29,28,.18);padding:4px 0}
+html body.ph.phshop #mP #pPanel details.pcodew>summary{min-height:44px;display:flex;align-items:center;font:400 16px "Bebas Neue",sans-serif;letter-spacing:.12em;text-decoration:none;color:#1d1d1c}
+
+/* Louis, 27 Dec 2026: the reference boards' cream on every phone page (instead of each collection's tint) */
+html body.ph{--phcream:#fbf7ef;--wall:#fbf7ef!important}
+html body.ph #mL,html body.ph #mB,html body.ph #mP,html body.ph #mP .stage,html body.ph #mP .shopwrap,html body.ph #mP #pPanel,html body.ph #lPanel,html body.ph #mB .panel{background:#fbf7ef!important}
+html body.ph #mB .panel,html body.ph #mL .panel{box-shadow:none!important}
+html body.ph #phHead,html body.ph #yLast{background:#fbf7ef!important}
 </style>
 <script>
 /* One drawing style for every choice on the phone (Louis's mock-up, 27 Dec 2026): thin dark outlines, each photo its own box.
@@ -5430,10 +5637,12 @@ function adjRows(m){const box=document.createElement('section');box.className='p
  box._sync=sync;setTimeout(sync,0);return box}
 setInterval(()=>{if(on)document.querySelectorAll('.phadj').forEach(b=>{if(b.offsetParent)b._sync()})},700);
 /* which tool each part of the panel belongs to */
-function tag(){
+function tag(){tagL();tagB()}
+/* tag again whenever a page's sliders are missing: the panels can be built after the first look */
+function tagL(){
  const set=(el,g)=>{if(el)el.dataset.ph=g};
  // Layout page
- const lp=$1('#mL .panel');if(lp){
+ const lp=$1('#mL .panel');if(lp&&!lp.querySelector('.phadj')){
   set($1('#lSel'),'adjust');/* a selected photo's size and position are adjustments: they live on Adjust */const ls=$1('#lAdd')&&$1('#lAdd').closest('section');set(ls,'photos');
   if(ls&&!ls.querySelector('.phhint')){const h=document.createElement('p');h.className='hint phhint phonly';h.textContent='To swap two photos, hold one until it lifts, then drag it onto the other. A quick drag moves a photo inside its box.';ls.appendChild(h)}
   {const a=$1('#bPick2');if(a&&!$1('#phStartB')){const b=document.createElement('button');b.type='button';b.id='phStartB';b.className='phstart phonly';b.textContent='Start again';b.onclick=()=>$1('#phCancel').click();(a.closest('.row')||a).after(b)}}
@@ -5451,7 +5660,10 @@ function tag(){
     else set(c,'print')})}
   [...lp.children].forEach(c=>{if(!c.dataset.ph)set(c,'print')})}
  // Border page
- const bp=$1('#mB .panel');if(bp){
+ }
+/* the Border page is rebuilt when Border is first opened: tag it again whenever its sliders are missing */
+function tagB(){const set=(el,g)=>{if(el)el.dataset.ph=g};
+ const bp=$1('#mB .panel');if(bp&&!bp.querySelector('.phadj')){
   set($1('#bList')&&$1('#bList').closest('section'),'photos');set($1('#wBLook'),'look');
   const cu=bp.querySelector('details.cust');if(cu){cu.open=true;set(cu,'*');
    [...cu.children].forEach(c=>{if(c.tagName==='SUMMARY')return;const t=((c.querySelector('h3')||{}).textContent||'').trim();
@@ -5464,7 +5676,7 @@ function tag(){
     else set(c,'adjust')})}
   [...bp.children].forEach(c=>{if(!c.dataset.ph)set(c,'print')})}
  tagged=true}
-function show(p,g){setTimeout(()=>document.querySelectorAll('.phadj').forEach(b=>b._sync&&b._sync()),0);const ok=STEP_SHOWS[g]||[g];document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&!ok.includes(v))})}
+function show(p,g){setTimeout(()=>document.querySelectorAll('.phadj').forEach(b=>b._sync&&b._sync()),0);{/* the Border look cards are built after the steps are set up: give them their step */[['wBLook','look'],['wLook','look'],['wLay','layout']].forEach(([i,g])=>{const e=document.getElementById(i);if(e&&!e.dataset.ph)e.dataset.ph=g})}const ok=STEP_SHOWS[g]||[g];document.querySelectorAll(`#m${p==='layout'?'L':'B'} .panel [data-ph]`).forEach(el=>{const v=el.dataset.ph;el.classList.toggle('phx',on&&v!=='*'&&!ok.includes(v))})}
 /* the pieces we add */
 const head=document.createElement('div');head.id='phHead';head.className='phonly';head.hidden=true;
 head.innerHTML='<div class="phrow"><div class="phhd"><p id="phKick"></p><h2 id="phTitle"></h2></div><button type="button" id="phToSteps" hidden>Step by step</button><button type="button" id="phReset" hidden>Reset border</button><button type="button" id="phCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>';
@@ -5492,7 +5704,7 @@ function render(){
  const p=pg();on=mq.matches;document.body.classList.toggle('ph',on);
  document.body.classList.toggle('ph-shop',on&&p==='shop');if(p!=='layout'&&p!=='border')['ph-empty','ph-photos','ph-adjust'].forEach(c=>document.body.classList.remove(c));
  if(!on){document.querySelectorAll('.phx').forEach(e=>e.classList.remove('phx'));head.hidden=foot.hidden=nav.hidden=true;document.body.classList.remove('ph-guided');return}
- if(!tagged)tag();
+ if(!tagged)tag();else{if(p==='border'&&!$1('#mB .phadj'))tagB();if(p==='layout'&&!$1('#mL .phadj'))tagL()}
  {const ls=$1('#lAdd')&&$1('#lAdd').closest('section'),sel=$1('#lSel');if(ls&&sel&&sel.parentNode===ls.parentNode&&ls.compareDocumentPosition(sel)&Node.DOCUMENT_POSITION_PRECEDING)sel.before(ls)}/* Add photos stays at the top of Photos on phones */
  const work=p==='layout'||p==='border',g=work&&guide();
  document.body.classList.toggle('ph-guided',!!g);
@@ -5682,6 +5894,106 @@ render();setTimeout(render,300);setTimeout(render,1500);
   {const f=document.getElementById('phFoot');if(f&&mL){const c=document.body.classList.contains('ph')?getComputedStyle(mL).backgroundColor:'';if(f.dataset.bg!==c){f.dataset.bg=c;c?f.style.setProperty('background',c,'important'):f.style.removeProperty('background')}}}
   if(document.body.classList.contains('phmine')!==on){document.body.classList.toggle('phmine',on);dispatchEvent(new Event('resize'))}};
  setInterval(sync,500);addEventListener('load',sync)})();
+
+/* Board 01: the phone start cards use the Yellow set, like the approved mock-up (computer keeps its own pictures) */
+(function(){const run=()=>{const g=document.getElementById('gs1');if(!g){return setTimeout(run,300)}if(g.querySelector('.phalt'))return;
+ const I=n=>`../img/${n}.webp`;
+ const P={layout:`<span class="pim" style="aspect-ratio:1.9"><img src="${I('pop-yellow-1')}" alt="" style="width:52%;aspect-ratio:1/1.04"><img src="${I('set-yellow-door')}" alt="" style="width:46%;aspect-ratio:.9"></span>`,
+  border:`<span class="pim"><span class="pw" style="width:72%"><img src="${I('set-yellow-door')}" alt="" style="width:100%;aspect-ratio:1.15"></span></span>`,
+  collections:`<span class="pim"><span class="pw" style="width:56%;padding:5%;display:flex;gap:2px"><img src="${I('pop-yellow-1')}" alt="" style="width:40%;aspect-ratio:.6"><img src="${I('set-yellow-door')}" alt="" style="width:30%;aspect-ratio:.45"><img src="${I('set-yellow-lemons')}" alt="" style="width:30%;aspect-ratio:.45"></span><span class="pw" style="width:40%;padding:6%"><img src="${I('col-mono-wind')}" alt="" style="width:100%;aspect-ratio:.85"></span></span>`};
+ {const h=document.querySelector('#gs2 h1');if(h&&!h.classList.contains("phcolh")){h.innerHTML=`<span class="dkh">${h.innerHTML}</span><span class="phh">Explore <i>collections.</i></span>`;h.classList.add("phcolh")}}
+ g.querySelectorAll('.gc').forEach(c=>{const k=c.dataset.gs;if(!P[k])return;const d=document.createElement('div');d.className='gp phalt';d.innerHTML=P[k];c.querySelector('.gp').after(d)})};run()})();
+
+(function(){const run=()=>{const s=document.getElementById('yStrip');if(!s)return setTimeout(run,300);if(document.querySelector('.phreo'))return;const p=document.createElement('p');p.className='phreo';p.textContent='Drag photos to reorder';s.after(p);
+ /* the strip comes before the Add photos button, as on the board */const sec=s.closest('.yphotos'),row=sec&&sec.querySelector('#lAdd')&&sec.querySelector('#lAdd').closest('.row');if(row&&window.tychPhone&&tychPhone()){const st=sec.querySelector('#phStartL');p.after(row);if(st)row.after(st)}};run()})();
+
+(function(){const run=()=>{const g=document.getElementById('eShape'),nb=document.getElementById('lNoCrop');if(!g||!nb)return setTimeout(run,300);if(g.dataset.phm)return;g.dataset.phm=1;
+ ['9:16','5:4','16:9','a4p'].forEach(k=>{const t=g.querySelector(`[data-ratio="${k}"]`);if(t)t.classList.add('phmore')});
+ {const t=g.querySelector('[data-ratio=a4l]');if(t){const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.nodeValue.trim()==='A4 wide'){n.nodeValue=n.nodeValue.replace('A4 wide','A4 wide');const sp=document.createElement('span');sp.className='phonly';sp.textContent='A4 landscape';const dk=document.createElement('span');dk.className='phdk';dk.textContent=n.nodeValue;n.replaceWith(dk,sp);break}}}
+ const mb=document.createElement('button');mb.type='button';mb.className='phmorebtn';mb.setAttribute('aria-expanded','false');mb.textContent='More shapes';
+ mb.onclick=()=>{const o=g.classList.toggle('phall');mb.textContent=o?'Fewer shapes':'More shapes';mb.setAttribute('aria-expanded',String(o))};g.after(mb);
+ nb.setAttribute('role','switch');nb.setAttribute('aria-label','Keep whole photo');const sy=()=>nb.setAttribute('aria-checked',String(nb.classList.contains('on')));new MutationObserver(sy).observe(nb,{attributes:true,attributeFilter:['class']});sy();
+ if(window.tychPhone&&tychPhone())mb.after(nb)};run()})();
+
+/* Board 03/04: Fine-tune shows the main sliders and colours; the rest sits under Advanced settings and Caption & watermark */
+(function(){const moved=[];
+ const tog=(label,ph,onT)=>{const b=document.createElement('button');b.type='button';b.className='phtog';b.textContent=label;b.setAttribute('aria-expanded','false');b.dataset.ph=ph;b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));onT(o)};return b};
+ const place=()=>{if(!(window.tychPhone&&tychPhone()))return false;let done=true;
+  [['L','#wLook'],['B','#wBLook']].forEach(([m,w])=>{const P=document.querySelector(`#m${m} .panel`),adj=P&&P.querySelector('.phadj'),f=P&&P.querySelector(`${w} .wfine`);
+   if(P&&P.querySelector('.phadv'))return;if(!adj||!f||!P.querySelector(`${w} .yadjb`)){done=false;return}
+   const box=document.createElement('section');box.className='phadv';box.dataset.ph='adjust';const body=document.createElement('div');body.className='phadvb';body.hidden=true;
+   box.appendChild(tog('Advanced settings','adjust',o=>{body.hidden=!o}));box.appendChild(body);
+   moved.push([f,f.parentNode,f.nextSibling]);body.appendChild(f);adj.after(box);
+   {const c=P.querySelector(`.colors[data-colors=${m}]`);if(c&&!f.contains(c)){const h=document.createElement('p');h.className='phsub';h.textContent='More colours';moved.push([c,c.parentNode,c.nextSibling]);body.appendChild(h);body.appendChild(c)}
+    else if(c){const h=document.createElement('p');h.className='phsub';h.textContent='More colours';c.before(h)}}
+   if(m==='B'){const pl=f.querySelector('#bPlaceSec');if(pl){const w=document.createElement('div');w.className='phplace';w.dataset.ph='adjust';const q=pl.querySelector('.hint');if(q)q.textContent='Border position';moved.push([pl,pl.parentNode,pl.nextSibling]);w.appendChild(pl);box.before(w)}}
+   if(m==='L'){const cap=P.querySelector('#lCapSec');if(cap&&!P.querySelector('.phcwt')){const t=tog('Caption & watermark','text',o=>document.body.classList.toggle('phcwopen',o));t.classList.add('phcwt');cap.before(t)}}});
+  return done};
+ const run=()=>{if(!place())setTimeout(run,400)};run();
+ new MutationObserver(()=>{if(!document.body.classList.contains('ph')&&moved.length){moved.splice(0).forEach(([f,p,n])=>{try{p.insertBefore(f,n&&n.parentNode===p?n:null)}catch(e){}});document.querySelectorAll('.phadv,.phplace').forEach(x=>x.remove());document.querySelectorAll('.phsub').forEach(x=>x.remove())}else if(document.body.classList.contains('ph')&&!moved.length)run()}).observe(document.body,{attributes:true,attributeFilter:['class']})})();
+
+/* Ready to print?: what the print will be, read from the controls themselves */
+(function(){const $q=(r,q)=>r&&r.querySelector(q);
+ const val=(P,i)=>{const n=$q(P,`.phadj input[data-n="${i}"]`),u=$q(P,`.phadj .phu[data-v="${i}"]`);return n?`${n.value||0}${u&&u.textContent?' '+u.textContent:''}`:''};
+ const ic={gap:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1d1d1c" stroke-width="1.4"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
+  cor:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1d1d1c" stroke-width="1.4"><path d="M5 19V10a5 5 0 0 1 5-5h9"/></svg>'};
+ const it=(k,v,i)=>`<div class="it">${i!=null?`<span class="ic">${i}</span>`:''}<span><span class="k">${k}</span><span class="v">${v}</span></span></div>`;
+ const build=()=>{if(!(window.tychPhone&&tychPhone())||document.body.dataset.phs!=='print')return;
+  const L=document.querySelector('#mL .panel'),B=document.querySelector('#mB .panel');
+  if(L&&L.offsetParent!==null||L&&document.querySelector('#mL:not([hidden])')){const o=L.querySelector('#lOrder');if(o){let sm=L.querySelector('.phsum');if(!sm){sm=document.createElement('div');sm.className='phsum grid';sm.dataset.ph='print';const w=o.closest('.wprint')||o.parentNode;(L.querySelector('.wpro')||o).before(sm)}
+   const lay=$q(L,'#wLay .wcard[aria-pressed=true]'),look=$q(L,'#wLook .wcard[aria-pressed=true]');const cr=+(($q(L,'.phadj input[data-n="2"]')||{}).value||0);
+   const h=it('Layout',lay?lay.querySelector('.wn').textContent:'Your own',lay?(lay.querySelector('svg')||{}).outerHTML||'':'')+it('Border',(look?look.querySelector('.wn').textContent+' · ':'')+val(L,0),look?(look.querySelector('svg')||{}).outerHTML||'':'')+it('Gap',val(L,1),ic.gap)+it('Corners',cr?'Rounded · '+val(L,2):'Square',ic.cor);
+   if(sm.innerHTML!==h)sm.innerHTML=h}}
+  if(B){const o=B.querySelector('#bShopOne');if(o){let sm=B.querySelector('.phsum');if(!sm){sm=document.createElement('div');sm.className='phsum tbl';sm.dataset.ph='print';(o.closest('.row')||o).before(sm)}
+   const look=$q(B,'#wBLook .wcard[aria-pressed=true]'),dot=$q(B,'.phadj .phdots button[aria-pressed=true]'),pl=$q(B,'#bPlace button[aria-pressed=true] b')||$q(B,'#bPlace button.on b');
+   const h=it('Border',look?look.querySelector('.wn').textContent:'Your own')+it('Width',val(B,0))+it('Colour',dot?dot.getAttribute('aria-label'):'Your own colour')+(pl?it('Position',pl.textContent):'');
+   if(sm.innerHTML!==h)sm.innerHTML=h}}};
+ setInterval(build,700)})();
+
+(function(){const run=()=>{const b=document.getElementById('bPick2');if(!b)return setTimeout(run,400);if(document.querySelector('.phbatch'))return;
+ const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(/Add photos/.test(n.nodeValue)){const a=document.createElement('span');a.className='phonly';a.textContent='Choose photo';const d=document.createElement('span');d.className='phdk';d.textContent=n.nodeValue;n.replaceWith(d,a);break}
+ const p=document.createElement('p');p.className='phbatch';p.textContent='Select multiple photos to create prints in a batch.';(b.closest('.row')||b).after(p)};run()})();
+
+/* Print shop in three steps on phones (board 05). Only the view changes: every control is the shop's own. */
+(function(){let step=1;const $=q=>document.querySelector(q);
+ const foot=document.createElement('div');foot.id='phShopFoot';foot.className='phonly';foot.hidden=true;foot.innerHTML='<button type="button" class="bk">Back</button><button type="button" class="nx">Continue</button>';
+ const go=n=>{step=n;document.body.dataset.shs=String(n);const sw=$('#mP .stage');if(sw)sw.scrollTop=0;window.scrollTo(0,0);try{$('#mP').scrollIntoView({block:'start'})}catch(e){}tick()};
+ foot.querySelector('.bk').onclick=()=>{if(step===2)return go(1);const t=$('#tabL');if(t)t.click()};
+ foot.querySelector('.nx').onclick=()=>{if(step===1)return go(2);const g=$('#pGo');if(g&&!g.disabled)g.click()};
+ const room=()=>{const st=$('#pStage');if(!st||!window.__yRooms)return;let seg=$('#pRoomSeg');
+  let ch=st.parentNode.querySelector('.phrooms');if(!ch&&seg){ch=document.createElement('div');ch.className='phrooms';ch.setAttribute('role','group');ch.setAttribute('aria-label','Choose a room');
+   ch.innerHTML=Object.entries(__yRooms).map(([k,r])=>`<button type="button" data-room="${k}">${r.n}</button>`).join('');const nt=document.createElement('p');nt.className='phrnote';nt.hidden=true;
+   st.after(ch);ch.after(nt);
+   const ed=document.createElement('button');ed.type='button';ed.className='phedit';ed.textContent='Edit your design';ed.onclick=()=>{const b=$('#pList .pitem.sel .pedit:not(.prmb)')||$('#pList .pitem .pedit:not(.prmb)');if(b)b.click()};nt.after(ed);
+   ch.addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;window.__yRoom=b.dataset.room;try{localStorage.setItem('tych.room',b.dataset.room)}catch(x){}
+    const r=seg&&seg.querySelector('button');if(r&&r.getAttribute('aria-pressed')!=='true')r.click();last='';tick()})}
+  if(!ch)return;const roomOn=seg&&seg.querySelector('button')&&seg.querySelector('button').getAttribute('aria-pressed')==='true';
+  const cur=window.__yRoom&&__yRooms[window.__yRoom]?window.__yRoom:'living';ch.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(roomOn&&b.dataset.room===cur)));
+  const it=$('#pList .pitem.sel')||$('#pList .pitem'),pi=it&&it.querySelector('.pimg'),cap=(it&&it.querySelector('.prow span')||{}).textContent||(($('#pStageCap')||{}).textContent||'');
+  const r0=pi&&pi.getBoundingClientRect(),ar=r0&&r0.height?r0.width/r0.height:0,dims=window.__yDims&&__yDims(cap);
+  const big=!!(dims&&window.__yBig&&__yBig(dims));const nt=ch.nextElementSibling;let v=st.querySelector('.phroomv');
+  const key=[roomOn,cur,cap,ar.toFixed(2),pi?pi.outerHTML.length:0].join('|');
+  if(roomOn&&big&&pi&&ar){if(key!==last){last=key;const h=__yRoomHTML(pi.outerHTML,dims,ar,cur);if(!v){v=document.createElement('div');v.className='phroomv';st.style.position=st.style.position||'relative';st.appendChild(v)}v.innerHTML=h;v.querySelectorAll('.pimg').forEach(c=>{c.removeAttribute('data-pick');c.removeAttribute('title')})}{const sc=$('#pScene');if(sc){v.style.top=sc.offsetTop+'px';v.style.left=sc.offsetLeft+'px';v.style.width=sc.offsetWidth+'px';v.style.height=sc.offsetHeight+'px'}}v.hidden=false;nt.hidden=true}
+  else{if(v)v.hidden=true;last='';nt.hidden=!roomOn;nt.textContent='Rooms show prints of 50 cm and over at their real size. This print is shown on a shelf.'}};
+ let last='';
+ const tick=()=>{const on=document.body.classList.contains('ph')&&document.body.classList.contains('ph-shop');const has=!!$('#pList .pitem');
+  document.body.classList.toggle('phshop',on&&has);if(!document.body.dataset.shs)document.body.dataset.shs='1';
+  if(!foot.isConnected)document.body.appendChild(foot);foot.hidden=!(on&&has)||!!($('#yLast')&&!$('#yLast').hidden);
+  if(!(on&&has))return;
+  const h=$('#ysHead');if(h){let k=h.previousElementSibling&&h.previousElementSibling.classList.contains('phshk')?h.previousElementSibling:null;if(!k){k=document.createElement('p');k.className='phshk';h.before(k)}k.textContent=`Step ${step} of 3`;
+   const want=step===1?'Your <i>print.</i>':'Your <i>order.</i>';if(h.innerHTML!==want)h.innerHTML=want;if(!h.dataset.pho){h.dataset.pho=1;new MutationObserver(()=>{if(document.body.classList.contains('phshop')){const w=step===1?'Your <i>print.</i>':'Your <i>order.</i>';if(h.innerHTML!==w)h.innerHTML=w}}).observe(h,{childList:true,characterData:true,subtree:true})}}
+  const sub=$('#pPanel .ysub2');if(sub)sub.style.display=step===2?'none':'';
+  const nx=foot.querySelector('.nx'),g=$('#pGo');nx.textContent=step===1?'Continue':'Review order';nx.disabled=step===2&&!!(g&&g.disabled);
+  {const L=$('#yLast');if(L&&!L.hidden){let k=L.querySelector('.phshk');if(!k){const t=L.querySelector('h2,h3');if(t){k=document.createElement('p');k.className='phshk';k.textContent='Step 3 of 3';t.before(k)}}}}
+  if(step===1)room()};
+ new MutationObserver(()=>{if(!document.body.classList.contains('ph-shop'))step===2&&go(1)}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ setInterval(tick,500)})();
+
+/* How many: − and + beside the number on phones (board 05), changing the shop's own box */
+setInterval(()=>{if(!document.body.classList.contains('phshop'))return;document.querySelectorAll('#pList .pf input[data-k=qty]').forEach(q=>{if(q.parentNode.classList.contains('phqty'))return;
+ const w=document.createElement('span');w.className='phqty';const m=document.createElement('button'),pl=document.createElement('button');m.type=pl.type='button';m.textContent='−';pl.textContent='+';m.setAttribute('aria-label','One fewer');pl.setAttribute('aria-label','One more');
+ q.before(w);w.append(m,q,pl);const st=d=>{const v=Math.min(+q.max||20,Math.max(+q.min||1,(+q.value||1)+d));if(v===+q.value)return;q.value=v;q.dispatchEvent(new Event('input',{bubbles:true}));q.dispatchEvent(new Event('change',{bubbles:true}))};
+ m.onclick=e=>{e.preventDefault();st(-1)};pl.onclick=e=>{e.preventDefault();st(1)}})},600);
 </script>
 </body>
 </html>
