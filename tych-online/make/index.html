@@ -1201,7 +1201,8 @@ let BF=[],bi=0;
 const persist=()=>{try{const L={...S.L};delete L.root;localStorage.setItem('tych.settings',JSON.stringify({L,B:S.B,C:S.C,K:S.K}))}catch(e){}try{hTrack()}catch(e){}};
 
 /* ---------- helpers ---------- */
-let tt;function toast(m,label,fn){const t=$('#toast');t.textContent=m;t.style.pointerEvents='';
+const PHQUIET=/^(Fresh start:|Using your settings from last time|Done\. New photos will use|Back to the default look|Photo replaced\.|Applied |Added \d+ photos?\.|Photos removed\.|Photo removed\.|.* settings reset\.)/;
+let tt;function toast(m,label,fn){const ph=window.tychPhone&&tychPhone();if(ph&&PHQUIET.test(m)&&!/Undo/.test(label||''))return;const t=$('#toast');t.classList.toggle('phok',ph&&/^(Added|Your picture is in|Saved|Opened|Deleted|Downloads unlocked|Tych is unlocked)/.test(m));t.textContent=m;t.style.pointerEvents='';
  if(label){const b=document.createElement('button');b.className='tbtn';b.textContent=label;b.onclick=()=>{t.classList.remove('on');fn()};t.append(b);t.style.pointerEvents='auto'}
  t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');t.style.pointerEvents=''},label?9000:3600)}
 /* A fresh import starts from the default look, so a big border or crop left from last time never surprises anyone.
@@ -1546,6 +1547,7 @@ function removeUnused(){const used=new Set(leaves(L.root).map(l=>l.img));for(con
 let drag=null;
 ov.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;
  const dv=e.target.closest('.dv');
+ if(dv&&e.pointerType!=='mouse'){e.preventDefault();return}
  if(dv){const d=G.divs[+dv.dataset.d];drag={kind:'div',d,x0:e.clientX,y0:e.clientY,sizes:d.sizes.slice()};snap(true);dv.setPointerCapture(e.pointerId);e.preventDefault();return}
  const cell=e.target.closest('.cell');if(!cell)return;const c=G.cells[+cell.dataset.i];
  if(swapFrom){if(swapFrom!==c.n)swap(swapFrom,c.n);cancelSwap();return}
@@ -5576,6 +5578,36 @@ html body.ph{--phcream:#fbf7ef;--wall:#fbf7ef!important}
 html body.ph #mL,html body.ph #mB,html body.ph #mP,html body.ph #mP .stage,html body.ph #mP .shopwrap,html body.ph #mP #pPanel,html body.ph #lPanel,html body.ph #mB .panel{background:#fbf7ef!important}
 html body.ph #mB .panel,html body.ph #mL .panel{box-shadow:none!important}
 html body.ph #phHead,html body.ph.ph-adjust #phHead,html body.ph #mB #phHead,html body.ph #yLast{background:#fbf7ef!important}
+
+/* the gap between photos can't be dragged on a phone: no hover colour, no resize cursor */
+html body.ph #lBoard .dv{cursor:default!important}html body.ph #lBoard .dv:hover::after{display:none}
+
+/* Louis, 28 Dec 2026: messages are a square dark pop-up just above the buttons, with a tick for good news and ! for warnings */
+html body.ph #toast{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 90px)!important;left:16px!important;right:16px!important;max-width:none!important;transform:translateY(8px)!important;display:flex!important;align-items:center;gap:12px;background:#1d1d1c!important;color:#fbf7ef!important;border:0!important;border-radius:6px!important;padding:16px 18px!important;font:500 15px/1.35 "Schibsted Grotesk",system-ui,sans-serif!important;box-shadow:0 6px 18px rgba(0,0,0,.22)!important;z-index:9999!important}
+html body.ph #toast::before{content:"!";flex:0 0 auto;display:inline-flex;width:20px;height:20px;border-radius:50%;border:1.5px solid #fbf7ef;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+html body.ph #toast.phok::before{content:"✓";border:0;background:#fbf7ef;color:#1d1d1c;width:22px;height:22px}
+html body.ph #toast.on{animation:phtoast2 3s ease forwards!important}
+html body.ph #toast.on:has(.tbtn){animation-duration:8s!important}
+html body.ph #toast .tbtn{color:#fbf7ef!important;text-decoration:underline;text-underline-offset:3px}
+@keyframes phtoast2{0%{opacity:0;transform:translateY(8px)}8%,85%{opacity:1;transform:none;pointer-events:auto}100%{opacity:0;transform:translateY(8px);pointer-events:none}}
+
+/* Louis, 28 Dec 2026: every choice on screen without scrolling — the panel grows to fit its step, the print preview takes what is left */
+html body.ph.ph-guided:not(.ph-shop) main>.mode>.panel{height:auto!important;max-height:64dvh!important;flex:0 1 auto!important}
+html body.ph.ph-guided:not(.ph-shop) main>.mode>.stage{min-height:min(200px,22dvh)!important}
+@media(max-height:700px){html body.ph #phHead{padding-top:6px!important;padding-bottom:4px!important}html body.ph #phHead h2,html body.ph #phTitle{font-size:26px!important;margin-bottom:2px!important}}
+/* screen 1: Start with your photos — smaller photo cards, one tidy row of actions */
+html body.ph #yStrip{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))!important;gap:8px!important}
+html body.ph #yStrip .yth{padding:5px 5px 3px!important;gap:3px!important;border-radius:10px!important}
+html body.ph .yphotos .phreo{margin:8px 0 8px!important;padding-bottom:10px!important;font-size:14px!important}
+html body.ph .yphotos #lAdd{min-height:42px!important}
+html body.ph .yphotos #phStartL{min-height:36px!important;margin-top:0!important}
+
+html body.ph #yStrip{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))!important}
+html body.ph #yStrip .yth canvas{max-height:84px;object-fit:cover}
+html body.ph .yphotos #phStartL{display:none!important}
+/* examples showing: "+ Add my photos" at the top already does this, so no second button */
+html body.ph.phmine .yphotos #lAdd{display:none!important}
+html body.ph.phmine .yphotos .phreo{border-bottom:0!important;padding-bottom:0!important}
 </style>
 <script>
 /* One drawing style for every choice on the phone (Louis's mock-up, 27 Dec 2026): thin dark outlines, each photo its own box.
@@ -5714,7 +5746,8 @@ function render(){
  {const rw=head.querySelector('.phrow'),h2=$1('#phTitle');if(h2.nextElementSibling!==more)h2.after(more)}if(foot.previousElementSibling!==panel)panel.after(foot);
  const vis=x=>{const e=$1(x);return !!e&&!e.hidden};const empty=p==='layout'?(!vis('#lBoard')||vis('#wTpl')):(!vis('#bView')||vis('#wBTpl'));
  document.body.classList.toggle('ph-empty',empty);
- if(lastEmpty&&!empty&&st.step[p]===0)st.step[p]=1;lastEmpty=empty;
+ /* Louis, 28 Dec 2026: every way in starts on step 1, Start with your photos (no jump past it) */
+ if(lastEmpty&&!empty)st.step[p]=0;lastEmpty=empty;
  let tool;
  if(g){const S=STEPS[p],i=st.step[p];tool=S[i][0];st.far[p]=Math.max(st.far[p],i);
   $1('#phSteps').hidden=false;
