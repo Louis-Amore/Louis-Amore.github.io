@@ -2034,7 +2034,7 @@ function bNameSync(){$$('#bNameMode button').forEach(b=>b.setAttribute('aria-pre
 $('#bMeta').onchange=e=>{B.meta=e.target.checked;persist()};
 const syncBc=colorUI($('[data-colors=B]'),()=>B.color,c=>{B.color=c;paintB()});
 
-async function renderFull(f,idx){
+async function renderFull(f,idx,print){
  const isJ=f.type==='image/jpeg'||/\.jpe?g$/i.test(f.name),isP=f.type==='image/png'||/\.png$/i.test(f.name);
  const fmt=B.fmt==='same'?(isP?'png':'jpg'):B.fmt;const keep=B.meta&&isJ&&fmt==='jpg';
  const raw=keep?new Uint8Array(await f.arrayBuffer()):null;
@@ -2043,7 +2043,7 @@ async function renderFull(f,idx){
  const ex=capOn()?{...(await readExif(f)||{}),fname:f.name}:null;if(capOn()||(B.film&&B.film!=='none'))await capFonts();const w=bmp.width,h=bmp.height,P=plan(w,h,ex,idx),T=target(w,h);
  const cv=document.createElement('canvas');cv.width=P.W;cv.height=P.H;const cx=cv.getContext('2d');cx.imageSmoothingQuality='high';
  const src=T?stepDown(bmp,P.dw,P.dh):(P.pw&&P.pw<w?stepDown(bmp,P.pw,P.ph):bmp);P.draw(cx,src,1);if(B.wm)drawWM(cx,P.W,P.H,1);if(src!==bmp)src.width=src.height=0;bmp.close();
- const dpi=B.size==='print'?B.dpi:(B.fdpi||300);let bytes=await encodeImage(cv,fmt,B.q,dpi);cv.width=cv.height=0;
+ const dpi=B.size==='print'?B.dpi:(B.fdpi||300);if(print)cv._tm=1;let bytes=await encodeImage(cv,fmt,B.q,dpi);cv.width=cv.height=0;
  if(keep){bytes=injectMeta(bytes,raw,withIcc);bytes=setDpi(bytes,dpi,false)}
  return{name:outName(f,idx),data:bytes}}
 async function exportB(all){const list=all?BF.map((f,i)=>i):[bi];if(!list.length)return;
@@ -3323,7 +3323,7 @@ function keepPhotos(id,src){if(!src)return;if(src.type==='L'){let o;try{o=JSON.p
  else{const f=BF.find(x=>sameB(x,src));if(f)KEEP.set(id,{B:f})}}
 function editUI(){$('#lOrder').textContent=EDIT&&EDIT.type==='L'?'Send back to Print shop':'Send to Print shop';$('#bShopOne').textContent=EDIT&&EDIT.type==='B'?'Send back to Print shop':'Send this photo to Print shop'}
 function putBack(id){const it=SHOP.find(x=>x.id===id);if(!it||!EDIT)return;Object.assign(it,EDIT.opts);const at=SHOP.indexOf(it);SHOP.splice(at,1);SHOP.splice(Math.min(EDIT.pos,SHOP.length),0,it);EDIT=null;shopSave()}
-const lSnap=()=>JSON.stringify({...L}),bSnap=()=>JSON.stringify(S.B);window.__T={L:()=>L,S:()=>S,G:()=>G,SHOP:()=>SHOP,IM:()=>IM,FULL:()=>FULL,BF:()=>BF,pf:i=>printFile(SHOP[i],FULL.get(SHOP[i].id)),ff:(i,j)=>frameFit(SHOP[i],j??SHOP[i].size),pUnit:(it,j,c)=>pUnit(it,j,c),pSku:(it,c)=>pSku(it,c),P:()=>({P_STD,P_FINISH,P_STYLES,P_PAPERS,P_GLAZE}),PSET:()=>PSET,rr:()=>shopRender(),maxSize:it=>maxSize(it),ckSig:()=>ckSig(),KEEP:()=>KEEP};
+const lSnap=()=>JSON.stringify({...L}),bSnap=()=>JSON.stringify(S.B);window.__T={rf:(f,i,p)=>renderFull(f,i,p),tm:c=>trialMark(c),mk:()=>marked(),L:()=>L,S:()=>S,G:()=>G,SHOP:()=>SHOP,IM:()=>IM,FULL:()=>FULL,BF:()=>BF,pf:i=>printFile(SHOP[i],FULL.get(SHOP[i].id)),ff:(i,j)=>frameFit(SHOP[i],j??SHOP[i].size),pUnit:(it,j,c)=>pUnit(it,j,c),pSku:(it,c)=>pSku(it,c),P:()=>({P_STD,P_FINISH,P_STYLES,P_PAPERS,P_GLAZE}),PSET:()=>PSET,rr:()=>shopRender(),maxSize:it=>maxSize(it),ckSig:()=>ckSig(),KEEP:()=>KEEP};
 function editable(it){const s=it.src;if(!s)return false;if(KEEP.has(it.id)||it.kept)return true;
  if(s.type==='L'){try{return treeImgs(JSON.parse(s.snap).root,[]).every(id=>IM.has(id))}catch(e){return false}}return BF.some(f=>sameB(f,s))}
 function treeImgs(n,out){if(!n)return out;if(n.t==='i')out.push(n.img);for(const k of Object.values(n))if(Array.isArray(k))k.forEach(c=>c&&typeof c==='object'&&treeImgs(c,out));return out}
@@ -3340,7 +3340,7 @@ function takeOut(i,type){const it=SHOP[i];EDIT={type,pos:i,opts:{size:it.size,fi
 async function layoutFull(k){const ids=[...new Set(G.cells.map(c=>c.n.img))],full=new Map();
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));const cv=renderAt(k||1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
-async function borderFull(i){try{const r=await renderFull(BF[i],i);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
+async function borderFull(i){try{const r=await renderFull(BF[i],i,true);return{blob:new Blob([r.data]),name:r.name}}catch(e){return null}}
 /* A picture with a coloured border keeps the same 1 cm of border-coloured paper round it inside a mount as it has printed on its own,
    so the border the customer chose still shows once it's mounted or framed (Louis, 21 Dec 2026) */
 /* A layout that isn't the shape of the paper leaves white paper round it (prints are never trimmed). paperFit says where, and the shape
@@ -3544,13 +3544,13 @@ async function keptBack(it){let v=null;try{v=await FDB.get(it.id)}catch(e){conso
  /* stored as plain bytes: some browsers (Safari in private windows) can't keep Blobs or Files in IndexedDB */
  const pack=async f=>({buf:await f.arrayBuffer(),type:f.type||'image/jpeg',name:f.name||'',lm:f.lastModified||0});
  FULL.set=(k,v)=>{set(k,v);setTimeout(async()=>{if(FULL.get(k)!==v)return;const kp=KEEP.get(k),o0=kp&&kp.L?kp.L.filter(e=>e&&e.file).map(e=>({id:e.id,file:e.file})):kp&&kp.B?[{file:kp.B}]:[];
-  let rec;try{rec={at:Date.now(),full:await pack(v.blob||v),name:v.name||'',orig:await Promise.all(o0.map(async x=>({id:x.id,f:await pack(x.file)})))}}catch(e){console.warn('Tych: this print couldn’t be kept in the browser',e);return}const o=o0;
+  let rec;try{rec={at:Date.now(),nt:1,full:await pack(v.blob||v),name:v.name||'',orig:await Promise.all(o0.map(async x=>({id:x.id,f:await pack(x.file)})))}}catch(e){console.warn('Tych: this print couldn’t be kept in the browser',e);return}const o=o0;
   FDB.put(k,rec).then(()=>{const it=SHOP.find(x=>x.id===k);if(it&&o.length&&!it.kept){it.kept=1;shopSave();try{shopRender()}catch(e){}}})
    .catch(e=>console.warn('Tych: this print couldn’t be kept in the browser (storage full?): it will need making again after a reload',e))},0);return FULL};
  FULL.delete=k=>{FDB.del(k).catch(()=>{});return del(k)};FULL.clear=()=>{[...FULL.keys()].forEach(k=>FDB.del(k).catch(()=>{}));return clr()};
  (async()=>{let ks=[];try{ks=await FDB.keys()}catch(e){return}let n=0;for(const k of ks){const it=SHOP.find(x=>x.id===k);
    if(!it){if(Date.now()-(+k||0)>3*864e5)FDB.del(k).catch(()=>{});continue}if(FULL.has(k))continue;
-   try{const v=await FDB.get(k);if(v&&v.full){const b=new Blob([v.full.buf],{type:v.full.type});set(k,v.name?{blob:b,name:v.name}:b);n++}}catch(e){console.warn('Tych: a kept print file couldn’t be read',e)}}
+   try{const v=await FDB.get(k);if(v&&v.full&&(v.nt||!(it.src&&it.src.type==='B'))){const b=new Blob([v.full.buf],{type:v.full.type});set(k,v.name?{blob:b,name:v.name}:b);n++}}catch(e){console.warn('Tych: a kept print file couldn’t be read',e)}}
   if(n)try{shopRender()}catch(e){}})()}
 async function dsnShow(){const b=$('#pEditLast');if(!b)return;let d=null;try{d=await DSN.get()}catch(e){}b.hidden=!(d&&SHOP.length&&!L.root)}
 $('#pEditLast button').addEventListener('click',async()=>{const btn=$('#pEditLast button');btn.disabled=true;
