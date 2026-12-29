@@ -6722,7 +6722,8 @@ document.addEventListener('click',e=>{if(!isPh())return;const c=e.target.closest
  /* the caption under the picture says what it shows: in a room, close up or on a shelf */
  function capFix(){const c=$('#pStageCap');if(!c)return;{const ch=$('.phrooms'),vv=$('#pStage .phroomv');if(ch)ch.hidden=!(vv&&!vv.hidden)}const v=$('#pStage .phroomv'),seg=$$('#pRoomSeg button'),close=seg[1]&&seg[1].getAttribute('aria-pressed')==='true';
   const rn=(($('.phrooms [aria-pressed=true]')||{}).textContent||'room').trim().toLowerCase();
-  const want=v&&!v.hidden?` · shown to scale in the ${rn}`:close?' · shown close up':null;if(!want)return;
+  /* when the room view goes away (a smaller size), the caption goes back to the shelf: it never names a room that isn't shown */
+  const want=v&&!v.hidden?` · shown to scale in the ${rn}`:close?' · shown close up':' · shown to scale on a shelf';if(want===' · shown to scale on a shelf'&&/shown smaller than life/.test(c.innerHTML))return;
   const h=c.innerHTML,n=h.replace(/ · shown (to scale on a shelf|smaller than life: it is bigger than this shelf|to scale in the [a-z ]+|close up)/,want);if(n!==h)c.innerHTML=n}
  foot.querySelector('.nx').onclick=()=>{const g=$('#pGo');if(g&&!g.disabled)g.click()};
  const set=(sel,v)=>{if(!sel||sel.value===String(v))return;sel.value=String(v);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))};
