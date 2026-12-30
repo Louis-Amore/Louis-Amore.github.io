@@ -3683,7 +3683,7 @@ async function loadCol(cid){const C=COLS[cid];if(!C)return;
    else{try{window.__tSetArr(C.arr,true)}catch(e){}leaves(L.root).forEach((l,j)=>{const id=byName(C.f[j]);if(id)l.img=id})}
    L.ratio='auto';/* every collection starts in Original: each photo keeps its own shape (Louis, 30 Dec 2026) */
    try{window.__tSetLook(C.look,true)}catch(e){}L.color=C.col;if(C.mount)try{window.__tSetBord(C.mount,C.mgap)}catch(e){}try{syncL()}catch(e){}try{syncLc()}catch(e){}update()};
-  apply();setTimeout(apply,900);setTimeout(()=>{apply();document.documentElement.classList.remove('colload');try{const o=JSON.parse(JSON.stringify(L));delete o.root;window.__tyColSet=JSON.stringify(o)}catch(e){}},1600);
+  apply();setTimeout(apply,900);setTimeout(()=>{apply();document.documentElement.classList.remove('colload');try{const o=JSON.parse(JSON.stringify(L));delete o.root;window.__tyColSet=JSON.stringify(o)}catch(e){}try{window.__tyColDesign=window.__tyDesign?window.__tyDesign():null}catch(e){}},1600);
   window.__wColName=C.name;
   {const lum=h=>{const n=parseInt(h.slice(1),16);return(((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11)};document.body.style.setProperty('--wall',C.wall||(lum(C.col)<150||lum(C.col)>245?'#e7e1ee':C.col))}
   update();smpBar()}catch(e){document.documentElement.classList.remove('colload');try{toast('Sorry, that collection couldn’t be opened. Choose your own photos to start.')}catch(x){}}}
@@ -7425,7 +7425,7 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
   +'html body .modes #tabB.tyon{color:#fff!important}html body.ph:not(.dk) .modes #tabL.tyoff{color:rgba(255,255,255,.45)!important}html body.ph.dk .modes #tabL.tyoff{color:#a7b1a8!important}';document.head.appendChild(st)
   setInterval(()=>{const L=document.getElementById('tabL'),B=document.getElementById('tabB');if(!L||!B)return;const on=document.body.dataset.phs==='look'&&L.getAttribute('aria-selected')==='true';B.classList.toggle('tyon',on);L.classList.toggle('tyoff',on)},300)}
  /* a collection's own settings are forgotten once the start page opens again */
- setInterval(()=>{if(document.body.classList.contains('starting'))window.__tyColSet=null},500);
+ setInterval(()=>{if(document.body.classList.contains('starting')){window.__tyColSet=null;window.__tyColDesign=null}},500);
  {const st=document.createElement('style');st.textContent='#lOv .cell .tools.tsm{top:5px!important;right:5px!important;gap:2px!important}#lOv .cell .tools.tsm button{width:24px!important;height:24px!important;border-radius:6px!important}#lOv .cell .tools.tsm svg{width:13px!important;height:13px!important}';document.head.appendChild(st)}
  /* Louis's test (22): until Prodigi confirms edge-to-edge printing, a Print only print says plainly that it keeps a 1 cm white edge */
  {const st=document.createElement('style');st.textContent='.tyedge{margin:8px 0 0;font-size:13px;line-height:1.45;color:#4a514b}';document.head.appendChild(st)
@@ -7461,6 +7461,15 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
 #tyFitQ button:focus-visible{outline:2px solid #2f6a9c;outline-offset:2px}
 #tyFitQ svg{width:100%;height:56px;display:block}
 #p2Lay .p2hint.tyfithid{display:none!important}`;document.head.appendChild(st)
+  /* each split's weights that give, in a fixed shape, exactly the sizes the photos have in Originals */
+  window.__tyFreeze=(L,root)=>{try{const g=L.gap,W0=Math.round(L.width),bd=bpx(W0),cw=W0-bd.l-bd.r,m=meas(root,g),ch=(cw-m.B)/m.A;
+   const fz=(n,w,h)=>{if(!n||n.t==='i')return;const ms=n.k.map(c=>meas(c,g)),r=n.t==='r',sz=r?ms.map(q=>q.A*h+q.B):ms.map(q=>(w-q.B)/q.A);
+    if(!sz.every(v=>isFinite(v)&&v>0))return;n.f=sz.map((v,i)=>v/(r?ms[i].A:1/ms[i].A));n.__sz=sz.slice();n.k.forEach((c,i)=>r?fz(c,sz[i],h):fz(c,w,sz[i]))};
+   if(isFinite(ch)&&ch>0)fz(root,cw,ch)}catch(x){}};
+  window.__tySig=n=>!n?'':n.t==='i'?'i':n.t+'('+n.k.map(window.__tySig).join(',')+')';
+  /* a collection's design as it opens (Originals, our example photos): its shape and the weights of every split */
+  window.__tyDesign=()=>{try{const L=__T.L(),G=__T.G();if(!L.root||!G||G.bad||L.ratio!=='auto')return null;const c=JSON.parse(JSON.stringify(L.root));window.__tyFreeze(L,c);
+   const fs=[];let ok=true;const w=n=>{if(n.t==='i')return;if(!n.__sz)ok=false;fs.push((n.__sz||[]).slice());n.k.forEach(w)};w(c);return ok?{ratio:G.W+':'+G.H,sig:window.__tySig(L.root),fs}:null}catch(x){return null}};
   window.__tyFit='orig';let tpl='';
   const box=document.createElement('div');box.id='tyFitQ';box.setAttribute('role','group');box.setAttribute('aria-labelledby','tyFitQh');
   box.innerHTML=`<h3 id="tyFitQh">How should your photos fit?</h3><div class="row">
@@ -7473,11 +7482,11 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
     if(col){/* a collection keeps the shape it has now */let G=null;try{G=__T.G()}catch(x){}if(G&&G.W&&G.H){try{snap(true)}catch(x){}
      /* and every photo space keeps exactly the size it has as designed (Louis, 30 Dec 2026: Fit the layout squeezed the collection's photos):
         each split gets weights that give the same sizes in the fixed shape as in Originals */
-     if(L.ratio==='auto'){try{const g=L.gap,W0=Math.round(L.width),bd=bpx(W0),cw=W0-bd.l-bd.r,m=meas(L.root,g),ch=(cw-m.B)/m.A;
-      const fz=(n,w,h)=>{if(!n||n.t==='i')return;const ms=n.k.map(c=>meas(c,g)),r=n.t==='r',sz=r?ms.map(q=>q.A*h+q.B):ms.map(q=>(w-q.B)/q.A);
-       if(!sz.every(v=>isFinite(v)&&v>0))return;n.f=sz.map((v,i)=>v/(r?ms[i].A:1/ms[i].A));n.k.forEach((c,i)=>r?fz(c,sz[i],h):fz(c,w,sz[i]))};
-      if(isFinite(ch)&&ch>0)fz(L.root,cw,ch)}catch(x){}}
-     L.ratio=G.W+':'+G.H;try{syncL()}catch(x){}update()}}else{/* own photos (Louis, 30 Dec 2026: "the layout should always be locked and photos only move"): the print keeps the shape it has now,
+     /* Louis, 30 Dec 2026: Fit the layout on a collection goes back to the collection as it was designed (a replaced photo is cropped into
+        its designed space). If photos were added or taken away, the layout as it is now is kept */
+     const D=window.__tyColDesign;let gr=G.W+':'+G.H;
+     if(L.ratio==='auto'){if(D&&D.sig===window.__tySig(L.root)){let j=0;const put=n=>{if(n.t==='i')return;const sz=D.fs[j++],r=n.t==='r',ms=n.k.map(c=>meas(c,L.gap));n.f=sz.map((v,i)=>v/(r?ms[i].A:1/ms[i].A));n.k.forEach(put)};put(L.root);gr=D.ratio}else window.__tyFreeze(L,L.root)}
+     L.ratio=gr;try{syncL()}catch(x){}update()}}else{/* own photos (Louis, 30 Dec 2026: "the layout should always be locked and photos only move"): the print keeps the shape it has now,
      the spaces become the layout's own sizes inside it (Side by side: two equal halves), worked out for the photos that are in it now,
      and only the photos are cropped and moved */
      let G=null;try{G=__T.G()}catch(x){}if(G&&G.W&&G.H&&!G.bad){try{snap(true)}catch(x){}const k=L.p2k;let done=false;
