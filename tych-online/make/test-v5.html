@@ -7286,6 +7286,14 @@ html body.dk .tylook{top:14px;right:16px;font-family:"Schibsted DK","Schibsted G
  /* Louis's test (4): bring back the desktop's own options on the print: "Add a photo" strips round the outside and inside each photo's edges,
     and the swap / replace / remove buttons on a photo (they were switched off for the phone and the desktop took that over) */
  {const st=document.createElement('style');st.textContent='html body.ph.dk[data-phs=photos] #lOv .cell .tools{display:flex!important}html body.ph.dk[data-phs=photos] #lOv .cell .add{display:grid!important}html body.ph.dk[data-phs=photos] .oadd{display:flex!important}html body.ph.dk[data-phs=photos] #lStage>.dkNote{bottom:8px!important}';document.head.appendChild(st)}
+ /* Louis's test (5): a click or tap off the photos (on the stage around the print) hides the selection box; a tap on a photo,
+    or using one of the photo tools, shows it again. The maker still remembers which photo the tools act on. */
+ {const st=document.createElement('style');st.textContent='html body.tynosel #lOv .cell.sel:not(:hover){outline:none!important}html body.tynosel #lOv .cell.sel:not(:hover) .tools{opacity:0!important}html body.tynosel.ph #lOv .cell.sel .p2num{background:#232a25!important}';document.head.appendChild(st)
+  document.addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest)return;const b=document.body;
+   if(t.closest('#lOv .cell,#p2Tools,#p2Move,#p2Add,#p2BTools,#lSel'))b.classList.remove('tynosel');
+   else if(t.closest('#lStage')&&!t.closest('button,a,input,select,label,.oadd,.dv,.tylook'))b.classList.add('tynosel')},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.phs==='photos'&&!document.querySelector('#p2Sheet:not([hidden]),dialog[open]'))document.body.classList.add('tynosel')});
+  setInterval(()=>{if(document.body.dataset.phs!=='photos')document.body.classList.remove('tynosel')},500)}
 })();
 </script>
 
