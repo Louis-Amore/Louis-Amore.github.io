@@ -2933,6 +2933,7 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
   'layout:layout':[
    {el:()=>$('#p2LayTiles'),t:'Welcome to Tych Online! Start by choosing how your photos sit together: tap a layout.'},
    {el:()=>$('#dkPre .pp'),t:'Your print shows here. Click any space to choose its photo.'},
+   {el:()=>$('#tyFitQ'),t:'Originals keeps every photo whole. Fit the layout keeps the spaces the shape you see, and crops the photos a little.'},
    {el:()=>$('#phNext'),t:'Then carry on to add your photos.'}],
   'layout:photos':[
    {el:()=>$('#lStage'),t:'Here’s your print. Tap a numbered space to add its photo, or tap a photo to choose it.'},
@@ -7344,7 +7345,7 @@ html body.dk .tylook{top:14px;right:16px;font-family:"Schibsted DK","Schibsted G
   document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('[data-ratio],[data-a=nocrop]'))picked=true},true);
   const own=()=>{try{const ex=window.__wSample||new Set();return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith("__tychempty")&&!ex.has(l.img)&&!/^__ex-/.test(String(l.img))).length}catch(e){return -1}};
   setInterval(()=>{const n=own();if(n<0)return;if(n===0)picked=false;
-   if(last>=0&&n>last&&!picked){const L=window.__T&&__T.L();if(L&&L.ratio!=='auto'){const o=document.querySelector('#lRatio button[data-ratio="auto"]');if(o)o.click()}}
+   if(last>=0&&n>last&&!picked&&(window.__tyFit||'orig')==='orig'&&!(()=>{try{return localStorage.getItem('tych.test.keepshape')==='1'}catch(e){return false}})()){/* the test key lets the older template tests keep a fixed shape */const L=window.__T&&__T.L();if(L&&L.ratio!=='auto'){const o=document.querySelector('#lRatio button[data-ratio="auto"]');if(o)o.click()}}
    last=n},250)}
  /* Louis's test (4): "Add a photo next to this one" for every layout, not only your own layout */
  window.__p2AddAlways=true;
@@ -7424,6 +7425,33 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
   if(t.id==='tabB'&&s==='photos'){e.preventDefault();e.stopImmediatePropagation();const n=document.getElementById('phNext');if(n)n.click()}
   else if(t.id==='tabB'&&s==='look'){e.preventDefault();e.stopImmediatePropagation()}
   else if(t.id==='tabL'&&s==='look'){e.preventDefault();e.stopImmediatePropagation();const k=document.getElementById('phBack');if(k)k.click()}},true);
+ /* Louis's test (24): "How should your photos fit?" on the Choose your layout step: Originals (each photo keeps its own shape,
+    nothing cropped; chosen to start) or Fit the layout (the spaces keep the arrangement's shape, photos cropped a little).
+    What is chosen here is what happens when the photos go in; "Don't crop my photos" can still change it later */
+ {const st=document.createElement('style');st.textContent=`#tyFitQ{margin:18px 0 4px}#tyFitQ h3{font:600 15px "Schibsted Grotesk",system-ui,sans-serif;margin:0 0 10px;color:#1c1c1c}
+#tyFitQ .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tyFitQ button{background:#fff;border:1px solid #d6d9d2;border-radius:6px;padding:14px 12px 12px;text-align:left;font:400 13px/1.4 "Schibsted Grotesk",system-ui,sans-serif;color:#4a514b;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+#tyFitQ button b{font-weight:600;font-size:15px;color:#1c1c1c}
+#tyFitQ button[aria-pressed=true]{background:#e3eef2;border-color:#568ba1;box-shadow:inset 0 0 0 1px #568ba1}
+#tyFitQ button[aria-pressed=true] b{color:#29596c}
+#tyFitQ button:focus-visible{outline:2px solid #2f6a9c;outline-offset:2px}
+#tyFitQ svg{width:100%;height:56px;display:block}
+#p2Lay .p2hint.tyfithid{display:none!important}`;document.head.appendChild(st)
+  window.__tyFit='orig';let tpl='';
+  const box=document.createElement('div');box.id='tyFitQ';box.setAttribute('role','group');box.setAttribute('aria-labelledby','tyFitQh');
+  box.innerHTML=`<h3 id="tyFitQh">How should your photos fit?</h3><div class="row">
+<button type="button" data-fit="orig" aria-pressed="true"><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="14" y="8" width="92" height="40" fill="#fff" stroke="#9aa39c"/><rect x="18" y="14" width="52" height="28" fill="#bcd6e0" stroke="#4d7f93"/><rect x="73" y="12" width="29" height="32" fill="#bcd6e0" stroke="#4d7f93"/></svg><b>Originals</b><span>Each photo keeps its own shape. Nothing is cropped.</span></button>
+<button type="button" data-fit="fit" aria-pressed="false"><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="14" y="8" width="92" height="40" fill="#fff" stroke="#9aa39c"/><rect x="18" y="12" width="40" height="32" fill="#dde3de" stroke="#7d877f"/><rect x="62" y="12" width="40" height="32" fill="#dde3de" stroke="#7d877f"/></svg><b>Fit the layout</b><span>Spaces keep the layout’s shape. Photos are cropped a little to fill them.</span></button></div>`;
+  const ratio=r=>{const o=document.querySelector(`#lRatio button[data-ratio="${r}"]`);if(o)o.click()};
+  const ownN=()=>{try{const ex=window.__wSample||new Set();return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith('__tychempty')&&!ex.has(l.img)).length}catch(e){return 0}};
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-fit]');if(!b)return;window.__tyFit=b.dataset.fit;let L=null;try{L=__T.L()}catch(x){}
+   if(L&&L.root&&ownN()>0){if(b.dataset.fit==='orig'){if(L.ratio!=='auto')ratio('auto')}else if(L.ratio==='auto')ratio(tpl||'3:2')}sync()});
+  const sync=()=>{let L=null;try{L=__T.L()}catch(x){}const k=(L&&L.root&&ownN()>0)?(L.ratio==='auto'?'orig':'fit'):window.__tyFit;
+   box.querySelectorAll('[data-fit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fit===k)))};
+  setInterval(()=>{const b=document.body;if(b.classList.contains('starting')){window.__tyFit='orig'}
+   let L=null;try{L=__T.L()}catch(x){}if(L&&L.ratio&&L.ratio!=='auto'&&b.dataset.phs==='layout')tpl=L.ratio;
+   const t=document.querySelector('#p2LayTiles');if(!t)return;const h=[...t.parentElement.querySelectorAll('.p2hint')].find(x=>/arrangement works/i.test(x.textContent));
+   if(h)h.classList.add('tyfithid');const anchor=h||t;if(anchor.nextElementSibling!==box)anchor.after(box);sync()},400)}
 })();
 </script>
 
