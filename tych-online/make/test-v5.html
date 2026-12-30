@@ -2938,7 +2938,7 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
   'layout:photos':[
    {el:()=>$('#lStage'),t:'Here’s your print. Tap a numbered space to add its photo, or tap a photo to choose it.'},
    {el:()=>$('#p2Pho [data-a=all]'),t:'Or choose all your photos together.'},
-   {el:()=>$('#p2Tools'),t:'Move & zoom, swap, replace or remove the photo you’ve chosen.'},
+   {el:()=>$('#p2Tools'),t:'Move, swap, replace or remove the photo you’ve chosen.'},
    {el:()=>$('.p2nocropb'),t:'Don’t crop my photos keeps every photo whole.'},
    {el:()=>$('#p2Add'),t:'Add another photo next to the one you’ve chosen.'},
    {el:()=>$('#phNext'),t:'Happy with it? Go on to the border.'}],
@@ -6541,7 +6541,7 @@ const sPho=mk('p2Pho','photos',`<div class="p2ttl p2top"><span id="p2Count"></sp
  <div id="p2Ex" class="p2notice" hidden>Example photos. They show the look, but can’t be printed. <button type="button" class="p2text" data-a="clearex">Clear the examples</button></div>
  <div id="p2Filled" hidden>
   <div class="p2tools" id="p2Tools" role="group" aria-label="Edit the selected photo">
-   <button type="button" class="p2tool" data-t="move" aria-pressed="true">${svg('move')}Move &amp; zoom</button>
+   <button type="button" class="p2tool" data-t="move" aria-pressed="true">${svg('move')}Move</button>
    <button type="button" class="p2tool" data-t="swap">${svg('swap')}Swap</button>
    <button type="button" class="p2tool" data-t="replace">${svg('replace')}Replace</button>
    <button type="button" class="p2tool p2quiet" data-t="remove">${svg('trash')}Remove</button></div>
@@ -6569,13 +6569,13 @@ const sBor=mk('p2Bor','look',`<h3 style="margin-top:6px">Border style</h3><div c
 /* Border 1: Add your photo; Border 2: Add a border */
 const sBPho=mk('p2BPho','photos',`<div class="p2ttl p2top"><span id="p2BCount"></span><span style="color:var(--p2mute);font-weight:400" id="p2BKind">Single photo</span></div>
  <div id="p2BFilled" hidden>
-  <div class="p2tools" id="p2BTools" role="group" aria-label="Edit this photo"><button type="button" class="p2tool" data-bt="move">${svg('move')}Move &amp; zoom</button><button type="button" class="p2tool" data-bt="replace">${svg('replace')}Replace</button><button type="button" class="p2tool p2quiet" data-bt="remove">${svg('trash')}Remove</button></div>
+  <div class="p2tools" id="p2BTools" role="group" aria-label="Edit this photo"><button type="button" class="p2tool" data-bt="move">${svg('move')}Move</button><button type="button" class="p2tool" data-bt="replace">${svg('replace')}Replace</button><button type="button" class="p2tool p2quiet" data-bt="remove">${svg('trash')}Remove</button></div>
   <p class="p2edit" id="p2BHint"></p>
   <div class="p2panel" id="p2BMove" hidden>
    <div class="p2sl"><label for="p2BSize">Photo size</label><input type="number" id="p2BSizeN" min="100" max="300" step="5" inputmode="numeric" aria-label="Photo size, per cent"><input type="range" id="p2BSize" min="100" max="300" step="1"><div class="p2ends"><span>Whole shape</span><span>Closer</span></div></div>
    <div class="p2dir"><button type="button" class="p2btn" data-bmv="l">${svg('left')}Left</button><button type="button" class="p2btn" data-bmv="u">${svg('up')}Up</button><button type="button" class="p2btn" data-bmv="d">${svg('down')}Down</button><button type="button" class="p2btn" data-bmv="r">${svg('right')}Right</button></div>
    <div class="p2row p2between"><p class="p2small p2mute" style="margin:0">Drag the photo on the print, or use the arrows, to choose what stays in.</p><button type="button" class="p2text" data-bmv="reset">Reset</button></div></div>
-  <p class="p2small p2mute" id="p2BNoMove" hidden>Choose a shape below to crop your photo; then Move &amp; zoom lets you pick what stays in.</p>
+  <p class="p2small p2mute" id="p2BNoMove" hidden>Choose a shape below to crop your photo; then Move lets you pick what stays in.</p>
   <button type="button" class="p2btn p2wide p2sec2" data-a="bshopall" id="p2BAll" hidden></button>
  </div>
  <div id="p2BEmpty"><p class="p2hint">Tap the numbered space to choose your photo.</p><button type="button" class="p2btn p2wide p2sec2" data-a="bpick">${svg('plus')}Choose a photo</button><button type="button" class="p2btn p2wide" data-a="bset">Add a set of photos</button></div>
@@ -7477,7 +7477,13 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
       const fz=(n,w,h)=>{if(!n||n.t==='i')return;const ms=n.k.map(c=>meas(c,g)),r=n.t==='r',sz=r?ms.map(q=>q.A*h+q.B):ms.map(q=>(w-q.B)/q.A);
        if(!sz.every(v=>isFinite(v)&&v>0))return;n.f=sz.map((v,i)=>v/(r?ms[i].A:1/ms[i].A));n.k.forEach((c,i)=>r?fz(c,sz[i],h):fz(c,w,sz[i]))};
       if(isFinite(ch)&&ch>0)fz(L.root,cw,ch)}catch(x){}}
-     L.ratio=G.W+':'+G.H;try{syncL()}catch(x){}update()}}else ratio(tpl||'3:2')}}sync()});
+     L.ratio=G.W+':'+G.H;try{syncL()}catch(x){}update()}}else{/* own photos (Louis, 30 Dec 2026: "the layout should always be locked and photos only move"): the print keeps the shape it has now,
+     the spaces become the layout's own sizes inside it (Side by side: two equal halves), worked out for the photos that are in it now,
+     and only the photos are cropped and moved */
+     let G=null;try{G=__T.G()}catch(x){}if(G&&G.W&&G.H&&!G.bad){try{snap(true)}catch(x){}const k=L.p2k;let done=false;
+      if(k&&k!=='mix'){try{eqLay(k);done=true}catch(x){}}
+      if(!done){L.ratio='auto'}
+      L.ratio=G.W+':'+G.H;try{syncL()}catch(x){}update()}else ratio(tpl||'3:2')}}}sync()});
   const sync=()=>{let L=null;try{L=__T.L()}catch(x){}const k=(L&&L.root&&(ownN()>0||window.__tyColSet))?(L.ratio==='auto'?'orig':'fit'):window.__tyFit;
    box.querySelectorAll('[data-fit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fit===k)))};
   setInterval(()=>{const b=document.body;if(b.classList.contains('starting')){window.__tyFit='orig'}
