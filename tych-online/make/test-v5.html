@@ -7265,6 +7265,27 @@ html body.dk .tylook{top:14px;right:16px;font-family:"Schibsted DK","Schibsted G
  setInterval(()=>{sync();shopPin();lastRm();stale();chains();resetBy();lookBtn()},350);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button.link[data-link]'))setTimeout(chains,0)});addEventListener('resize',sync);
  /* Safari's bars coming and going change the visible height: lay the page out again for it (once per change) */
  if(window.visualViewport){let h=Math.round(visualViewport.height),t=0;visualViewport.addEventListener('resize',()=>{const n=Math.round(visualViewport.height);if(Math.abs(n-h)<2)return;h=n;clearTimeout(t);t=setTimeout(()=>{try{dispatchEvent(new Event('resize'))}catch(e){}},120)})}
+ /* Louis's test (4): the same move icon as "Move & zoom", beside the watermark's position squares */
+ const MV='<svg class="tymv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/></svg>';
+ function posIcon(){document.querySelectorAll('.pos[data-w=pos]').forEach(g=>{const row=g.parentElement,h=row&&row.previousElementSibling;if(h&&/^\s*Position\s*$/.test(h.textContent)&&!h.querySelector('.tymv')){h.classList.add('typosh');h.insertAdjacentHTML('afterbegin',MV)}})}
+ {const st=document.createElement('style');st.textContent='.typosh{display:flex;align-items:center;gap:7px;color:var(--ink,#1c1c1c)!important;font-weight:600}.typosh .tymv{width:19px;height:19px;flex:none}';document.head.appendChild(st)}
+ setInterval(posIcon,500);posIcon();
+ /* Louis's test (4): frame colour pictures were only fetched when the Print shop opened. Fetch all of them (about 27 KB) as soon as the page has loaded, so they are already there */
+ {const keep=[];const go=()=>{['box-black','box-natural','box-white','classic-black','classic-brown','classic-dark-grey','classic-gold','classic-light-grey','classic-natural','classic-silver','classic-white'].forEach(k=>{const i=new Image();i.decoding='async';i.src='../make/frame-'+k+'.webp';keep.push(i)});window.__tyFrames=keep};
+  if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',()=>setTimeout(go,300))}
+ /* Louis's test (4): bringing in your own photo sets the print to Original (each photo keeps its own shape, nothing cropped).
+    A shape the person then picks themselves is kept until they start again with no photos of their own. */
+ {let picked=false,last=-1;
+  document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('[data-ratio],[data-a=nocrop]'))picked=true},true);
+  const own=()=>{try{const ex=window.__wSample||new Set();return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith("__tychempty")&&!ex.has(l.img)&&!/^__ex-/.test(String(l.img))).length}catch(e){return -1}};
+  setInterval(()=>{const n=own();if(n<0)return;if(n===0)picked=false;
+   if(last>=0&&n>last&&!picked){const L=window.__T&&__T.L();if(L&&L.ratio!=='auto'){const o=document.querySelector('#lRatio button[data-ratio="auto"]');if(o)o.click()}}
+   last=n},250)}
+ /* Louis's test (4): "Add a photo next to this one" for every layout, not only your own layout */
+ window.__p2AddAlways=true;
+ /* Louis's test (4): bring back the desktop's own options on the print: "Add a photo" strips round the outside and inside each photo's edges,
+    and the swap / replace / remove buttons on a photo (they were switched off for the phone and the desktop took that over) */
+ {const st=document.createElement('style');st.textContent='html body.ph.dk[data-phs=photos] #lOv .cell .tools{display:flex!important}html body.ph.dk[data-phs=photos] #lOv .cell .add{display:grid!important}html body.ph.dk[data-phs=photos] .oadd{display:flex!important}html body.ph.dk[data-phs=photos] #lStage>.dkNote{bottom:8px!important}';document.head.appendChild(st)}
 })();
 </script>
 
