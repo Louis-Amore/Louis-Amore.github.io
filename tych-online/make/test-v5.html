@@ -4789,7 +4789,7 @@ body.ylon{overflow:hidden}
   sB.onclick=e=>{const b=e.target.closest('.wcard');if(b)setB(b.dataset.w)};
   let lastB=BF.length,lastBi=bi;const _pb=paintB;
   paintB=async function(){const was=lastB,wi=lastBi;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
-   if(was===0&&BF.length>0){B.wcol=bColour();await setB(WPREF.blook||'clean');clearTimeout(WPREF.bt);WPREF.bt=setTimeout(()=>{WPREF.blook=null},4000);[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
+   if(was===0&&BF.length>0){B.wcol=bColour();/* a new photo starts with no border; the person adds one on the Border step (Louis, 30 Dec 2026). A look chosen before (a collection) still applies */if(WPREF.blook)await setB(WPREF.blook);else{B.unit='%';B.t=B.r=B.b=B.l=0;B.link=true;B.wlook='';window.__p2BLook='none';try{syncB()}catch(e){}await _pb.call(this)}clearTimeout(WPREF.bt);WPREF.bt=setTimeout(()=>{WPREF.blook=null},4000);[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
   bPaint()}
  /* Gap, Outer border and Colour get the same heading box as Pick a look (Louis, 15 Dec 2026) */
  document.querySelectorAll('.panel label.f, .panel p.hint').forEach(el=>{const tn=el.firstChild,txt=(el.tagName==='P'?el.textContent:tn&&tn.nodeType===3?tn.textContent:'').trim();
@@ -7013,11 +7013,11 @@ html body.ph.dk #yLast .ylcard{grid-column:2!important;grid-row:4!important;marg
  /* one line of help under the print */
  function notes(){[['#lStage','layout'],['#bStage','border']].forEach(([s,p])=>{const st=$(s);if(!st)return;let n=st.querySelector(':scope>.dkNote');if(!n){n=document.createElement('p');n.className='dkNote';st.appendChild(n)}
   const k=document.body.dataset.phs||'',filled=p==='layout'?(()=>{try{return leaves(__P2.L().root).some(l=>!String(l.img).startsWith('__tychempty'))}catch(e){return false}})():(()=>{try{return __T.BF().length>0}catch(e){return false}})();
-  const t=k==='layout'?'Choose an arrangement on the right. Your template is ready to fill.':k==='look'?'Your print updates as you change the border.':filled?'Click a numbered photograph to select it. Drag to reposition.':'Click a numbered space to choose its photo.';
+  const t=k==='layout'?'Choose an arrangement on the right. Your template is ready to fill.':k==='look'?'Your print updates as you change the border.':p==='border'?(filled?'Choose a shape on the right to crop your photo, or keep the whole photo.':'Choose a photo to give it a border.'):filled?'Click a numbered photograph to select it. Drag to reposition.':'Click a numbered space to choose its photo.';
   if(n.textContent!==t)n.textContent=t;
   /* the line sits just under the print (desktop audit V1); with nothing drawn yet it stays at the foot of the stage */
   const pp=p==='layout'&&st.querySelector('#dkPre:not([hidden])>.pp'),art=pp||[...st.querySelectorAll(p==='layout'?'#lCv':'#p2BArt:not([hidden]) .p2pp,#bView canvas,canvas')].find(e=>e.offsetParent&&e.getBoundingClientRect().height>20);
-  if(art){const sr=st.getBoundingClientRect(),ar=art.getBoundingClientRect(),ob=(()=>{const b=p==='layout'&&st.querySelector('.oadd.b');const r=b&&b.offsetParent&&b.getBoundingClientRect();return r&&r.height?r.bottom:0})(),top=Math.round(Math.max(ar.bottom,ob)-sr.top+st.scrollTop+(ob?22:28));if(top<st.clientHeight-24){n.style.top=top+'px';n.style.bottom='auto'}else{n.style.top='';n.style.bottom=''}}else{n.style.top='';n.style.bottom=''}})}
+  if(art){const sr=st.getBoundingClientRect(),ar=art.getBoundingClientRect(),ob=(()=>{const b=p==='layout'?st.querySelector('.oadd.b'):[...st.querySelectorAll('#bIbar,#bName')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height).sort((x,y)=>y.getBoundingClientRect().bottom-x.getBoundingClientRect().bottom)[0];const r=b&&b.offsetParent&&b.getBoundingClientRect();return r&&r.height?r.bottom:0})(),top=Math.round(Math.max(ar.bottom,ob)-sr.top+st.scrollTop+(ob?22:28));if(top<st.clientHeight-24){n.style.top=top+'px';n.style.bottom='auto'}else{n.style.top='';n.style.bottom=''}}else{n.style.top='';n.style.bottom=''}})}
  /* step 1: the chosen arrangement, drawn on the stage, numbered and empty */
  function pre(){const st=$('#lStage');if(!st)return;let p=$('#dkPre');if(!p){p=document.createElement('div');p.id='dkPre';st.appendChild(p);
    /* a click (or Enter) on a space: the picker opens straight away (in the click itself, as browsers need), then the layout is used and
