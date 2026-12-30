@@ -1437,7 +1437,7 @@ function geom(){if(!L.root)return null;const g=L.gap,auto=L.ratio==='auto';let W
   let p=n.t==='r'?x:y;
   n.k.forEach((c,i)=>{const s=sizes[i];if(n.t==='r')place(c,p,y,s,h);else place(c,x,p,w,s);p+=s;
    if(i<k-1){divs.push({n,i,sizes,ms,dir:n.t,x:n.t==='r'?p:x,y:n.t==='r'?y:p,w:n.t==='r'?g:w,h:n.t==='r'?h:g})}p+=g})};
- place(L.root,ox,oy,cw,ch);return{W,H,cells,divs,cap}}
+ place(L.root,ox,oy,cw,ch);if(cells.some(c=>!(isFinite(c.x)&&isFinite(c.y)&&isFinite(c.w)&&isFinite(c.h)&&c.ow>=1&&c.oh>=1&&c.w>0&&c.h>0)))return{W,H:Math.max(H||1,1),cells:[],divs:[],bad:true};return{W,H,cells,divs,cap}}
 
 window.tychOuter=v=>{const g0=geom();if(!g0||g0.bad||L.print){const el=$('#lAll');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));return}const b0=bpx(g0.W),cw0=g0.W-b0.l-b0.r,ch0=g0.H-b0.t-b0.b-(g0.cap?g0.cap.h:0);const el=$('#lAll');if(+v>+el.max)el.max=v;el.value=v;snap();allApply(el,L,['bt','br','bb','bl'],L.bunit);let W=cw0;for(let i=0;i<6;i++){const b=bpx(W);W=cw0+b.l+b.r}L.width=Math.max(200,Math.min(16000,Math.round(W)));if(L.ratio!=='auto'){const b=bpx(L.width),c=capMetrics(L.width);L.ratio=L.width+':'+Math.round(ch0+b.t+b.b+(c?c.h:0))}syncL();update()};
 window.tychTextInfo=()=>({capPos:L.capPos,capAlign:L.capAlign,capOn:L.capOn,lwm:L.wm,bwm:B.wm,bcap:B.cap,bAlign:B.capAlign,wm:S.W});
@@ -3494,8 +3494,13 @@ async function printFile(it,full){const f=frameFit(it,it.size),bmp=await createI
  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),maxPx=ios?16e6:120e6;
  let ppc=Math.min(300/2.54,Math.max(100/2.54,bmp.width/f.pw));const area=f.sw*f.sh*ppc*ppc;if(area>maxPx)ppc*=Math.sqrt(maxPx/area);
  const W=Math.round(f.sw*ppc),H=Math.round(f.sh*ppc),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
- x.fillStyle=it.bg||'#ffffff';x.fillRect(0,0,W,H);let pw=f.pw*ppc,ph=pw/it.ratio;if(ph>f.sh*ppc){ph=f.sh*ppc;pw=ph*it.ratio}
- x.imageSmoothingQuality='high';x.drawImage(bmp,Math.round((W-pw)/2),Math.round((H-ph)/2),Math.round(pw),Math.round(ph));bmp.close&&bmp.close();
+ x.fillStyle=it.bg||'#ffffff';x.fillRect(0,0,W,H);
+ /* the picture is placed from the exact paper size, not the half-centimetre size shown to the customer (A2 59.4 cm shows as 59.5),
+    and always stays inside the paper and its clear edge (ChatGPT QA phase 1, finding B) */
+ const fin=P_FINISH[it.finish],mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),e=fin==='Print only'?1:mt?(it.hb?1:0):2;
+ const aw=Math.max(1,(f.sw-2*e)*ppc),ah=Math.max(1,(f.sh-2*e)*ppc);let pw=Math.min(aw,ah*it.ratio),ph=pw/it.ratio;
+ const dw=Math.max(1,Math.min(W,Math.round(pw))),dh=Math.max(1,Math.min(H,Math.round(ph))),dx=Math.floor((W-dw)/2),dy=Math.floor((H-dh)/2);
+ x.imageSmoothingQuality='high';x.drawImage(bmp,dx,dy,dw,dh);bmp.close&&bmp.close();
  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));cv.width=cv.height=1;if(!blob)throw new Error('Your browser ran out of memory making the print file. Try a smaller size.');return blob}
 const ckItemsOf=list=>list.map(it=>({finish:it.finish,size:it.size,paper:it.paper|0,style:it.style|0,glaze:it.glaze|0,mount:it.mount|0,fit:it.fit,frame:it.frame,qty:it.qty,ratio:it.ratio,kind:it.kind,name:it.name}));
 const ckItems=()=>ckItemsOf(SHOP);
