@@ -7338,6 +7338,11 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
    if(r.nextElementSibling!==b)r.after(b);
    const last=document.querySelector('#yLast:not([hidden])');document.body.classList.toggle('tylast',!!last);const off=!!last||document.body.classList.contains('starting');if(off)b.style.setProperty('display','none','important');else b.style.removeProperty('display')};
   setInterval(place,400);place()}
+ /* Louis's test (12): on the Border route, choosing a shape crops the photo to that shape, the same as a shape on a layout
+    (before, the photo stayed whole and the border filled the gaps). Original keeps the whole photo. "Fit whole photo" in the
+    border settings can still be chosen afterwards */
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#bSize [data-size]');if(!t)return;const k=t.dataset.size;
+  setTimeout(()=>{let B=null;try{B=__T.S().B}catch(x){}if(!B)return;const want=k==='orig'?'fit':'fill';if(B.fit!==want){const b=document.querySelector(`#bFit [data-fit="${want}"]`);if(b)b.click()}},0)},true);
 })();
 </script>
 
