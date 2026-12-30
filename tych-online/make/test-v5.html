@@ -4839,7 +4839,7 @@ body.ylon{overflow:hidden}
   sB.onclick=e=>{const b=e.target.closest('.wcard');if(b)setB(b.dataset.w)};
   let lastB=BF.length,lastBi=bi;const _pb=paintB;
   paintB=async function(){const was=lastB,wi=lastBi;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
-   if(was===0&&BF.length>0){B.wcol=bColour();/* a new photo starts with no border; the person adds one on the Border step (Louis, 30 Dec 2026). A look chosen before (a collection) still applies */if(WPREF.blook)await setB(WPREF.blook);else{B.unit='%';B.t=B.r=B.b=B.l=0;B.link=true;B.wlook='';window.__p2BLook='none';try{syncB()}catch(e){}await _pb.call(this)}clearTimeout(WPREF.bt);WPREF.bt=setTimeout(()=>{WPREF.blook=null},4000);[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
+   if(was===0&&BF.length>0){B.wcol=bColour();/* a new photo starts with no border; the person adds one on the Border step (Louis, 30 Dec 2026). A look chosen before (a collection) still applies */if(WPREF.blook)await setB(WPREF.blook);else{B.unit='%';B.t=B.r=B.b=B.l=0;B.link=true;B.wlook='';window.__p2BLook='none';try{syncB()}catch(e){}await _pb.call(this);setTimeout(bPaint,60)}clearTimeout(WPREF.bt);WPREF.bt=setTimeout(()=>{WPREF.blook=null},4000);[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
   bPaint()}
  /* Gap, Outer border and Colour get the same heading box as Pick a look (Louis, 15 Dec 2026) */
  document.querySelectorAll('.panel label.f, .panel p.hint').forEach(el=>{const tn=el.firstChild,txt=(el.tagName==='P'?el.textContent:tn&&tn.nodeType===3?tn.textContent:'').trim();
@@ -7415,6 +7415,15 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
    const want=!!(x&&fin&&(x.finish|0)===0);if(!want){if(n)n.remove();return}
    if(!n){n=document.createElement('p');n.className='tyedge';n.textContent='Print only prints keep a 1 cm white edge round the paper, so nothing is lost when the print is cut.'}
    const host=fin.parentElement&&fin.parentElement.classList.contains('pitem')?fin:fin.closest('div')||fin;if(n.previousElementSibling!==host)host.after(n)})},600)}
+ /* Louis's test (23): the collection pictures load as soon as Collections opens (one stayed blank while it waited to load) */
+ setInterval(()=>{const g=document.querySelector('#gs2:not([hidden])');if(!g)return;g.querySelectorAll('img[loading=lazy]').forEach(im=>{im.loading='eager';if(!im.complete){const s=im.src;im.src='';im.src=s}})},400);
+ /* Louis's test (23): on a layout, BORDER at the top goes to the layout's border step and LAYOUT comes back to the photos
+    (BORDER used to open the start page for the separate border route) */
+ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tabB,#tabL');if(!t)return;const b=document.body,L=document.getElementById('tabL');
+  if(b.classList.contains('starting')||b.classList.contains('phshop')||!L||L.getAttribute('aria-selected')!=='true')return;let has=false;try{has=!!__T.L().root}catch(x){}if(!has)return;const s=b.dataset.phs;
+  if(t.id==='tabB'&&s==='photos'){e.preventDefault();e.stopImmediatePropagation();const n=document.getElementById('phNext');if(n)n.click()}
+  else if(t.id==='tabB'&&s==='look'){e.preventDefault();e.stopImmediatePropagation()}
+  else if(t.id==='tabL'&&s==='look'){e.preventDefault();e.stopImmediatePropagation();const k=document.getElementById('phBack');if(k)k.click()}},true);
 })();
 </script>
 
