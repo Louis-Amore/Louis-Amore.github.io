@@ -3206,7 +3206,7 @@ function workSync(){const put=(tab,on,n)=>{const t=$(tab);if(!t)return;let b=t.q
  const m=typeof mode==='string'?mode:'';put('#tabL',!!L.root&&m!=='layout',L.root?leaves(L.root).length:0);put('#tabB',BF.length>0&&m!=='border',BF.length)}
 /* The tab counts are kept by the app's own tick (one layout = 1 on Layout, photos on Border). This second writer fought it and made
    the number flash on and off (Louis, 26 Dec 2026), so it no longer runs. */
-function shopSave(){try{sessionStorage.setItem('tychweb.shop',JSON.stringify(SHOP))}catch(e){}const n=SHOP.reduce((a,it)=>a+it.qty,0),c=$('#pCount');c.hidden=!n;c.textContent=n}
+function shopSave(){if(!window.__tyTx){try{sessionStorage.setItem('tychweb.shop',JSON.stringify(SHOP))}catch(e){}}const n=SHOP.reduce((a,it)=>a+it.qty,0),c=$('#pCount');c.hidden=!n;c.textContent=n}
 function dims(it,l){const a=it.ratio,s=Math.round(a>=1?l/a:l*a);return a>=1?[l,s]:[s,l]}
 /* How Prodigi builds it (Etleva, Dec 2026): you order a print at a standard size; prints are never trimmed, so the picture sits on the
    sheet with white paper round it where its shape doesn't match. A mount is a fixed-width border round the whole print (its window is
@@ -3396,16 +3396,30 @@ async function shopFitPaper(i){const it=SHOP[i],q=it&&paperFit(it);if(!q)return;
    the photos, or the new print file can't be made, everything is put back as it was, the customer stays in the Print shop, and is told
    plainly. The success message only shows when the new print is really back in its place */
 async function tyAutoEdit(i,change,okMsg){const it=SHOP[i];if(!it)return false;
- const full=FULL.get(it.id),keep=KEEP.get(it.id),Lw=JSON.stringify({...L}),editW=EDIT;
- const restore=msg=>{try{if(!SHOP.includes(it))SHOP.splice(Math.min(i,SHOP.length),0,it);if(full)FULL.set(it.id,full);if(keep)KEEP.set(it.id,keep);EDIT=editW;
+ /* one automatic change at a time */
+ if(window.__tyTx){toast('One moment: your last change is still being made.');return false}
+ const full=FULL.get(it.id),keep=KEEP.get(it.id),Lw=JSON.stringify({...L}),editW=EDIT,ids0=SHOP.map(x=>x.id);
+ /* ChatGPT V6.4 review: nothing durable changes until the new print is safely stored. While this runs, shopSave() doesn't write the
+    basket and FULL.delete() keeps the old print file in the browser's storage, so a reload part-way through finds the original print */
+ window.__tyTx={dels:[]};
+ const restore=msg=>{const tx=window.__tyTx;window.__tyTx=null;try{
+   /* take away anything half-added, then put the original back in its own place with its file, photos and options */
+   for(let j=SHOP.length-1;j>=0;j--)if(!ids0.includes(SHOP[j].id)){const x=SHOP[j];SHOP.splice(j,1);FULL.delete(x.id);KEEP.delete(x.id)}
+   if(!SHOP.includes(it))SHOP.splice(Math.min(i,SHOP.length),0,it);if(full&&FULL.get(it.id)!==full)FULL.set(it.id,full);if(keep)KEEP.set(it.id,keep);EDIT=editW;
    try{const o=JSON.parse(Lw);Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});Object.assign(L,o);syncL();update()}catch(e){}
    shopSave();try{editUI()}catch(e){}try{viewShop()}catch(e){}}finally{setTimeout(()=>toast(msg),30)}return false};
  const NO='We couldn’t update this print, so it has been left exactly as it was.';
- try{await shopEdit(i);if(!(EDIT&&EDIT.type==='L'))return SHOP.includes(it)?false:restore(NO);
+ try{await shopEdit(i);if(!(EDIT&&EDIT.type==='L')){if(SHOP.includes(it)){window.__tyTx=null;shopSave();return false}return restore(NO)}
   change();/* test-only hook (does nothing unless a test sets it): lets a regression test force an impossible result */try{window.__tyAutoEditHook&&window.__tyAutoEditHook(L)}catch(e){}try{syncL()}catch(e){}update();
   if(!G||G.bad)return restore('That change would leave no room for the photos on this paper, so your print has been left exactly as it was.');
   await new Promise(r=>setTimeout(r,60));await $('#lOrder').onclick();
   if(EDIT)return restore(NO);
+  /* the new print is in its place: wait until its file is really in the browser's storage, then save the basket in one go, and only
+     then let the old print's file go. A reload before this point finds the original print; after it, the finished new one */
+  const neu=SHOP.filter(x=>!ids0.includes(x.id)).map(x=>x.id);
+  for(let t=0;t<75;t++){let all=true;for(const k of neu){let v=null;try{v=await FDB.get(k)}catch(e){}if(!v||!v.full){all=false;break}}if(all)break;await new Promise(r=>setTimeout(r,200))}
+  const tx=window.__tyTx;window.__tyTx=null;shopSave();
+  for(const k of (tx?tx.dels:[]))if(!SHOP.some(x=>x.id===k))FDB.del(k).catch(()=>{});
   toast(okMsg);return true}
  catch(e){console.warn('Tych: automatic change failed',e);return restore(NO)}}
 /* each print keeps its own original border and slider position: never one left over from another print opened before it */
@@ -3634,7 +3648,7 @@ async function keptBack(it){let v=null;try{v=await FDB.get(it.id)}catch(e){conso
   let rec;try{rec={at:Date.now(),nt:1,full:await pack(v.blob||v),name:v.name||'',orig:await Promise.all(o0.map(async x=>({id:x.id,f:await pack(x.file)})))}}catch(e){console.warn('Tych: this print couldn’t be kept in the browser',e);return}const o=o0;
   FDB.put(k,rec).then(()=>{const it=SHOP.find(x=>x.id===k);if(it&&o.length&&!it.kept){it.kept=1;shopSave();try{shopRender()}catch(e){}}})
    .catch(e=>console.warn('Tych: this print couldn’t be kept in the browser (storage full?): it will need making again after a reload',e))},0);return FULL};
- FULL.delete=k=>{FDB.del(k).catch(()=>{});return del(k)};FULL.clear=()=>{[...FULL.keys()].forEach(k=>FDB.del(k).catch(()=>{}));return clr()};
+ FULL.delete=k=>{if(window.__tyTx)window.__tyTx.dels.push(k);else FDB.del(k).catch(()=>{});return del(k)};FULL.clear=()=>{[...FULL.keys()].forEach(k=>FDB.del(k).catch(()=>{}));return clr()};
  (async()=>{let ks=[];try{ks=await FDB.keys()}catch(e){return}let n=0;for(const k of ks){const it=SHOP.find(x=>x.id===k);
    if(!it){if(Date.now()-(+k||0)>3*864e5)FDB.del(k).catch(()=>{});continue}if(FULL.has(k))continue;
    try{const v=await FDB.get(k);if(v&&v.full&&(v.nt||!(it.src&&it.src.type==='B'))){const b=new Blob([v.full.buf],{type:v.full.type});set(k,v.name?{blob:b,name:v.name}:b);n++}}catch(e){console.warn('Tych: a kept print file couldn’t be read',e)}}
