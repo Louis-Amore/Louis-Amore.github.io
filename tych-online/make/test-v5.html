@@ -7245,6 +7245,12 @@ html body.dk .tylook{top:14px;right:16px;font-family:"Schibsted DK","Schibsted G
  document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#resetBtn')))return;setTimeout(()=>{try{
    if(document.querySelector('#mL:not([hidden])')&&__P2.L().root){emptyAll();try{toast('Everything is reset: your layout is empty and ready for new photos. Undo brings it all back.')}catch(x){}}
    else if(document.querySelector('#mB:not([hidden])')){const c=$('#bClear');if(c)c.click();try{toast('Everything is reset: the photo is taken off and the border settings are back to the start. Undo brings it back.')}catch(x){}}
+   /* Reset also takes the watermark and caption off and puts every watermark setting back to how it starts (Louis, 30 Dec 2026) */
+   try{const W=__T.S().W;Object.assign(W,{type:'text',text:'',font:'sans',color:'#ffffff',op:60,size:22,pos:'br',margin:3,shadow:true,tile:false});
+    const S=__T.S(),L=__T.L();L.wm=false;['B','C','K'].forEach(k=>{if(S[k])S[k].wm=false});L.capOn=false;L.capTitle='';L.capSub='';
+    try{lCapSync()}catch(x){}try{wmSyncs.forEach(f=>f())}catch(x){}try{wmRepaint()}catch(x){}
+    document.querySelectorAll('input[data-w=on]').forEach(c=>{if(c.checked)c.checked=false});document.querySelectorAll('input[data-w=text]').forEach(t=>t.value='');
+    const co=$('#lCapOn');if(co)co.checked=false}catch(x){}
   }catch(x){}},0)});
  const look=document.createElement('button');look.type='button';look.className='tylook';look.hidden=true;
  look.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 8v5M8 10.5h5"/></svg>Look closer';
