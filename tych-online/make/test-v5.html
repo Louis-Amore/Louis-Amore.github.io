@@ -6777,7 +6777,10 @@ __p2.step=(p,k,i,n,empty)=>{if(!placed)place();const tot=p==='layout'?5:4;
  {const h=stageH(p),o=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--p2st'))||0,now=Date.now();if(Math.abs(h-o)>6&&(!window.__p2sh||now-window.__p2sh>800)){window.__p2sh=now;document.documentElement.style.setProperty('--p2st',h+'px')}}
  /* old sections off, new ones on */
  [sLay,sPho,sBor,sBPho,sBBor].forEach(x=>{x.hidden=!(x.parentNode===(p==='layout'?boxL:boxB)&&x.dataset.st===k)});setTimeout(refresh,0)};
-function stageH(p){const w=Math.min(innerWidth,520)-32,L=Lr();let ar=1.5;try{const G=P().G();if(G&&G.W&&G.H)ar=G.W/G.H}catch(e){}if(p==='border')ar=1.1;
+/* the print's height never follows Safari's bars: it is worked out from the smallest visible height seen at this width (bars showing),
+   so it only changes when the phone is turned (Louis's iPhone 14 test, 30 Dec 2026) */
+function stableH(){const w=innerWidth;if(window.__tyHW!==w){window.__tyHW=w;window.__tyHmin=innerHeight}else window.__tyHmin=Math.min(window.__tyHmin||innerHeight,innerHeight);return window.__tyHmin}
+function stageH(p){const innerHeight=stableH();const w=Math.min(innerWidth,520)-32,L=Lr();let ar=1.5;try{const G=P().G();if(G&&G.W&&G.H)ar=G.W/G.H}catch(e){}if(p==='border')ar=1.1;
  /* a short visible screen (an iPhone 14 with Safari's bars showing) keeps more room for the options under the print (desktop audit V1) */
  return Math.round(Math.max(innerHeight<760?170:200,Math.min(innerHeight*(innerHeight<760?.34:.5),w/ar+28)))}
 function hideOld(p){const box=p==='layout'?lp:bp;if(!box)return;[...box.children].forEach(c=>{if(c.dataset.p2)return;c.classList.add('p2hide')})}
@@ -7483,6 +7486,28 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
  /* Louis's test (28): "Don't crop my photos" is taken off the photos steps; "How should your photos fit?" and the Shape tiles
     (Original first) do the same job */
  {const st=document.createElement('style');st.textContent='html body .p2nocropb,html body #p2NoCropS,html body .p2box:has([data-a=bnocrop]){display:none!important}';document.head.appendChild(st)}
+ /* Louis's iPhone 14 test (30 Dec 2026): the artwork moved on the real iPhone though it stayed still in the simulated tests.
+    Why: Safari keeps the page's layout height at the tallest it has been (its bars hidden), so once the bars come back the whole
+    page is about 80 px taller than the screen and a swipe on the header, the artwork or Back / Next drags the page itself, which
+    moves everything and makes Safari's bars change again. Two guards, phones only, design unchanged:
+    1. a swipe moves only something that can really scroll that way (the settings, the Print shop, a sheet); a swipe anywhere else,
+       or past the top or bottom of the settings, is stopped, so the page never moves or bounces
+    2. if the page itself is ever moved, it goes straight back (not while typing, so the iPhone can keep the text box in view) */
+ {const phone=()=>{const b=document.body;return b.classList.contains('ph')&&!b.classList.contains('dk')&&innerWidth<=700};
+  const typing=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]'))};
+  let lx=0,ly=0;
+  document.addEventListener('touchstart',e=>{if(e.touches.length===1){lx=e.touches[0].clientX;ly=e.touches[0].clientY}},{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{if(!phone()||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-lx,dy=t.clientY-ly;lx=t.clientX;ly=t.clientY;
+   const el0=e.target;if(!el0||!el0.closest)return;if(el0.closest('input,textarea,select,[contenteditable]'))return;
+   const vert=Math.abs(dy)>=Math.abs(dx);
+   for(let el=el0;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){const cs=getComputedStyle(el);
+    if(vert){if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1){const top=el.scrollTop<=0,bot=el.scrollTop+el.clientHeight>=el.scrollHeight-1;if((dy>0&&top)||(dy<0&&bot)){if(e.cancelable)e.preventDefault()}return}}
+    else if(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1)return;
+    /* the print itself: dragging a photo or pinching is handled by the maker, never by the page */
+    if(cs.touchAction&&/none|pinch-zoom/.test(cs.touchAction)&&el.closest('.stage,#pStage'))break}
+   if(e.cancelable)e.preventDefault()},{passive:false,capture:true});
+  const back=()=>{if(phone()&&!typing()&&(scrollY||scrollX||document.scrollingElement.scrollTop))scrollTo(0,0)};
+  addEventListener('scroll',back,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(back,60));}
 })();
 </script>
 
