@@ -2914,7 +2914,7 @@ if(APP_START){const st=document.createElement('section');st.id='startScr';st.set
 const APP_GUIDE=true;
 if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[...r.querySelectorAll('h3')].find(x=>x.textContent.trim()===t);return h&&h.closest('section')};
  const lab=sel=>{const e=$(sel);return e&&(e.closest('label')||e)};
- const NAMES={layout:'Layout',border:'Border',carousel:'Carousel',contact:'Contact sheet',shop:'Print shop'};
+ const NAMES={'layout:layout':'Layout','layout:photos':'Photos','layout:look':'Border','border:photos0':'Photos','border:photos':'Photos','border:look':'Border',layout:'Layout',border:'Border',carousel:'Carousel',contact:'Contact sheet',shop:'Print shop'};
  const ALL={
   layout:[
    {el:()=>$('#lBoard'),t:'Welcome to Tych Online! Here’s your print, laid out and ready for you to make it yours.'},
@@ -2929,6 +2929,30 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
    {el:()=>$('#bPick2'),t:'Add more photos to give them all the same border.'},
    {el:()=>$('#mB details.cust>summary'),t:'Fine-tune the sizes, colour and captions under Customise.'},
    {el:()=>$('#bShopOne'),t:'Send this photo, or all of them, to the Print shop.'}],
+  'layout:layout':[
+   {el:()=>$('#p2LayTiles'),t:'Welcome to Tych Online! Start by choosing how your photos sit together: tap a layout.'},
+   {el:()=>$('#dkPre .pp'),t:'Your print shows here. Click any space to choose its photo.'},
+   {el:()=>$('#phNext'),t:'Then carry on to add your photos.'}],
+  'layout:photos':[
+   {el:()=>$('#lStage'),t:'Here’s your print. Tap a numbered space to add its photo, or tap a photo to choose it.'},
+   {el:()=>$('#p2Pho [data-a=all]'),t:'Or choose all your photos together.'},
+   {el:()=>$('#p2Tools'),t:'Move & zoom, swap, replace or remove the photo you’ve chosen.'},
+   {el:()=>$('.p2nocropb'),t:'Don’t crop my photos keeps every photo whole.'},
+   {el:()=>$('#p2Add'),t:'Add another photo next to the one you’ve chosen.'},
+   {el:()=>$('#phNext'),t:'Happy with it? Go on to the border.'}],
+  'layout:look':[
+   {el:()=>$('#p2Looks'),t:'Pick a border in one tap.'},
+   {el:()=>$('#p2Cap'),t:'Add a caption or your watermark here.'},
+   {el:()=>$('#phNext'),t:'Then take your print to the Print shop.'}],
+  'border:photos0':[
+   {el:()=>$('#p2BPho'),t:'Welcome! Choose the photo you’d like to give a border.'}],
+  'border:photos':[
+   {el:()=>$('#bCv'),t:'Here’s your photo, ready for its border.'},
+   {el:()=>$('#p2BShapes'),t:'Keep the whole photo (Original), or crop it to a shape.'},
+   {el:()=>$('#phNext'),t:'Then go on to choose the border.'}],
+  'border:look':[
+   {el:()=>$('#p2BLooks'),t:'Pick a border style, then fine-tune its size and colour below.'},
+   {el:()=>$('#phNext'),t:'Then take it to the Print shop.'}],
   carousel:[
    {el:()=>$('#cAdd'),t:'Add one wide photo, or several to run side by side.'},
    {el:()=>$('#cShapeT')||$('#cShape'),t:'Pick the slide ratio. 4:5 fills the most of the screen on Instagram.'},
@@ -2981,13 +3005,13 @@ if(APP_GUIDE){const sec=(root,t)=>{const r=$(root);if(!r)return null;const h=[..
  function end(done){$$('.cell.gshow').forEach(c=>c.classList.remove('gshow'));if(box){box.remove();box=null}removeEventListener('resize',draw);removeEventListener('scroll',draw,true);if(done&&page)mark(page)}
  const KEY='tych.guide',get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
  const isOn=()=>get(KEY)!=='off',doneSet=()=>{try{return JSON.parse(get(KEY+'.done')||'[]')}catch(e){return[]}},mark=p=>{const d=doneSet();if(!d.includes(p)){d.push(p);put(KEY+'.done',JSON.stringify(d))}};
- function start(p){end();page=p;STEPS=ALL[p].filter(stp=>vis(stp.el()));if(!STEPS.length)return;i=0;box=document.createElement('div');box.className='tour';
+ function start(p){end();page=p;if(!ALL[p])return;STEPS=ALL[p].filter(stp=>vis(stp.el()));if(!STEPS.length)return;i=0;box=document.createElement('div');box.className='tour';
   box.innerHTML='<svg aria-hidden="true"></svg><div class="tcard" role="dialog" aria-label="Guide"><span class="tn"></span><p></p><div class="tb"><button type="button" class="ghost tback">Back</button><button type="button" class="go tnext">Next</button><button type="button" class="skip">Skip</button></div><button type="button" class="toff">Turn off Guide</button></div>';
   document.body.appendChild(box);box.querySelector('.tnext').onclick=()=>next(1);box.querySelector('.tback').onclick=()=>next(-1);box.querySelector('.skip').onclick=()=>end(true);box.querySelector('.toff').onclick=()=>setOn(false);
   box.addEventListener('keydown',e=>{if(e.key==='Escape')end(true)});
   addEventListener('resize',draw);addEventListener('scroll',draw,true);show();setTimeout(()=>box&&box.querySelector('.tnext').focus(),50)}
  const here=()=>{if(document.body.classList.contains('starting')||document.querySelector('dialog[open]')||document.querySelector('.licbox:not([hidden])')&&document.querySelector('.licbox').offsetParent)return null;
-  return mode==='layout'?(L.root?'layout':null):mode==='border'?(BF.length?'border':null):mode==='carousel'?(CF.length?'carousel':null):mode==='contact'?(KF.length?'contact':null):mode==='shop'?(SHOP.length?'shop':null):null};
+  if(document.body.classList.contains('ph')){if(document.body.classList.contains('phshop'))return SHOP.length?'shop':null;const s=document.body.dataset.phs||'',k=(mode==='layout'?'layout':mode==='border'?'border':'')+':'+s+(mode==='border'&&s==='photos'&&!BF.length?'0':'');return ALL[k]?k:null}return mode==='layout'?(L.root?'layout':null):mode==='border'?(BF.length?'border':null):mode==='carousel'?(CF.length?'carousel':null):mode==='contact'?(KF.length?'contact':null):mode==='shop'?(SHOP.length?'shop':null):null};
  setInterval(()=>{const p=here();if(box&&p!==page)end(false);
   if(!box&&isOn()&&p&&!doneSet().includes(p))setTimeout(()=>{if(!box&&here()===p&&isOn())start(p)},600)},700);
  const tb=document.createElement('button');tb.id='guideBtn';tb.type='button';tb.className='ghost';
@@ -3630,7 +3654,7 @@ async function loadCol(cid){const C=COLS[cid];if(!C)return;
    else{try{window.__tSetArr(C.arr,true)}catch(e){}leaves(L.root).forEach((l,j)=>{const id=byName(C.f[j]);if(id)l.img=id})}
    if(C.ratio)L.ratio=C.ratio;
    try{window.__tSetLook(C.look,true)}catch(e){}L.color=C.col;if(C.mount)try{window.__tSetBord(C.mount,C.mgap)}catch(e){}try{syncL()}catch(e){}try{syncLc()}catch(e){}update()};
-  apply();setTimeout(apply,900);setTimeout(()=>{apply();document.documentElement.classList.remove('colload')},1600);
+  apply();setTimeout(apply,900);setTimeout(()=>{apply();document.documentElement.classList.remove('colload');try{const o=JSON.parse(JSON.stringify(L));delete o.root;window.__tyColSet=JSON.stringify(o)}catch(e){}},1600);
   window.__wColName=C.name;
   {const lum=h=>{const n=parseInt(h.slice(1),16);return(((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11)};document.body.style.setProperty('--wall',C.wall||(lum(C.col)<150||lum(C.col)>245?'#e7e1ee':C.col))}
   update();smpBar()}catch(e){document.documentElement.classList.remove('colload');try{toast('Sorry, that collection couldn’t be opened. Choose your own photos to start.')}catch(x){}}}
@@ -7252,17 +7276,18 @@ html body.dk .tylook{top:14px;right:16px;font-family:"Schibsted DK","Schibsted G
   BROKEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><path d="M8 2v3M2 8h3M16 19v3M19 16h3"/></svg>';
  function chains(){$$('button.link[data-link]').forEach(b=>{const on=b.getAttribute('aria-pressed')==='true',k=on?'on':'off';if(b.dataset.ty===k)return;b.dataset.ty=k;b.innerHTML=on?LINKED:BROKEN;
   const t=on?'Sides linked: all four change together. Click to set each side on its own':'Sides not linked: each side has its own width. Click to link them';b.title=t;b.setAttribute('aria-label',t)})}
- /* Reset clears everything on this page: the settings (the maker's own Reset) and the photos too, leaving the empty layout (Louis, 30 Dec
-    2026). Undo brings it back */
+ /* Reset puts this page's settings back to how they start and keeps the photos (Louis, 30 Dec 2026: "reset only resets settings";
+    Clear all is the one that takes everything away). On a collection, the settings go back to the collection's own look. Undo brings
+    the settings back */
  document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#resetBtn')))return;setTimeout(()=>{try{
-   if(document.querySelector('#mL:not([hidden])')&&__P2.L().root){emptyAll();try{toast('Everything is reset: your layout is empty and ready for new photos. Undo brings it all back.')}catch(x){}}
-   else if(document.querySelector('#mB:not([hidden])')){const c=$('#bClear');if(c)c.click();try{toast('Everything is reset: the photo is taken off and the border settings are back to the start. Undo brings it back.')}catch(x){}}
    /* Reset also takes the watermark and caption off and puts every watermark setting back to how it starts (Louis, 30 Dec 2026) */
    try{const W=__T.S().W;Object.assign(W,{type:'text',text:'',font:'sans',color:'#ffffff',op:60,size:22,pos:'br',margin:3,shadow:true,tile:false});
     const S=__T.S(),L=__T.L();L.wm=false;['B','C','K'].forEach(k=>{if(S[k])S[k].wm=false});L.capOn=false;L.capTitle='';L.capSub='';
     try{lCapSync()}catch(x){}try{wmSyncs.forEach(f=>f())}catch(x){}try{wmRepaint()}catch(x){}
     document.querySelectorAll('input[data-w=on]').forEach(c=>{if(c.checked)c.checked=false});document.querySelectorAll('input[data-w=text]').forEach(t=>t.value='');
     const co=$('#lCapOn');if(co)co.checked=false}catch(x){}
+   try{if(!window.__tyColSet&&document.querySelector('#mL:not([hidden])')&&__T.L().root){/* a layout of your own goes back to the look it started with */try{window.__tSetLook('clean',true)}catch(x){}try{syncL()}catch(x){}try{syncLc()}catch(x){}update()}}catch(x){}
+   try{const cs=window.__tyColSet;if(cs&&document.querySelector('#mL:not([hidden])')){const L=__T.L(),root=L.root;Object.assign(L,JSON.parse(cs));L.root=root;try{syncL()}catch(x){}try{syncLc()}catch(x){}try{lCapSync()}catch(x){}try{wmSyncs.forEach(f=>f())}catch(x){}update();try{toast('Settings back to the collection’s own look. Your photos are still here.')}catch(x){}}}catch(x){}
   }catch(x){}},0)});
  const look=document.createElement('button');look.type='button';look.className='tylook';look.hidden=true;
  look.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 8v5M8 10.5h5"/></svg>Look closer';
@@ -7360,6 +7385,8 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
   /* Louis's test (15): on a layout, the finishing-touches step lights up BORDER at the top, not LAYOUT */
   +'html body .modes #tabB.tyon{color:#fff!important}html body.ph:not(.dk) .modes #tabL.tyoff{color:rgba(255,255,255,.45)!important}html body.ph.dk .modes #tabL.tyoff{color:#a7b1a8!important}';document.head.appendChild(st)
   setInterval(()=>{const L=document.getElementById('tabL'),B=document.getElementById('tabB');if(!L||!B)return;const on=document.body.dataset.phs==='look'&&L.getAttribute('aria-selected')==='true';B.classList.toggle('tyon',on);L.classList.toggle('tyoff',on)},300)}
+ /* a collection's own settings are forgotten once the start page opens again */
+ setInterval(()=>{if(document.body.classList.contains('starting'))window.__tyColSet=null},500);
 })();
 </script>
 
