@@ -7355,6 +7355,11 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
     border settings can still be chosen afterwards */
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#bSize [data-size]');if(!t)return;const k=t.dataset.size;
   setTimeout(()=>{let B=null;try{B=__T.S().B}catch(x){}if(!B)return;const want=k==='orig'?'fit':'fill';if(B.fit!==want){const b=document.querySelector(`#bFit [data-fit="${want}"]`);if(b)b.click()}},0)},true);
+ /* Louis's test (15): the Print shop's "Print a finished image" heading in the maker's own heading font (EB Garamond, as "Make it yours.") */
+ {const st=document.createElement('style');st.textContent='html body #pFile .pfile-h{font-family:"EB Garamond",Georgia,serif!important;font-weight:400!important;font-size:28px!important;letter-spacing:0!important;line-height:1.1!important}'
+  /* Louis's test (15): on a layout, the finishing-touches step lights up BORDER at the top, not LAYOUT */
+  +'html body .modes #tabB.tyon{color:#fff!important}html body.ph:not(.dk) .modes #tabL.tyoff{color:rgba(255,255,255,.45)!important}html body.ph.dk .modes #tabL.tyoff{color:#a7b1a8!important}';document.head.appendChild(st)
+  setInterval(()=>{const L=document.getElementById('tabL'),B=document.getElementById('tabB');if(!L||!B)return;const on=document.body.dataset.phs==='look'&&L.getAttribute('aria-selected')==='true';B.classList.toggle('tyon',on);L.classList.toggle('tyoff',on)},300)}
 })();
 </script>
 
