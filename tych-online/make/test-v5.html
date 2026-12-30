@@ -3673,7 +3673,7 @@ async function loadCol(cid){const C=COLS[cid];if(!C)return;
   const apply=()=>{if(!L.root||leaves(L.root).some(l=>!window.__wSample.has(l.img)))return;
    if(C.tree){L.root=norm(C.tree(C.f.map(n=>mk(byName(n)))));L.warr=C.eq||'';L.arr='w';if(C.eq)eqLay(C.eq)}
    else{try{window.__tSetArr(C.arr,true)}catch(e){}leaves(L.root).forEach((l,j)=>{const id=byName(C.f[j]);if(id)l.img=id})}
-   if(C.ratio)L.ratio=C.ratio;
+   L.ratio='auto';/* every collection starts in Original: each photo keeps its own shape (Louis, 30 Dec 2026) */
    try{window.__tSetLook(C.look,true)}catch(e){}L.color=C.col;if(C.mount)try{window.__tSetBord(C.mount,C.mgap)}catch(e){}try{syncL()}catch(e){}try{syncLc()}catch(e){}update()};
   apply();setTimeout(apply,900);setTimeout(()=>{apply();document.documentElement.classList.remove('colload');try{const o=JSON.parse(JSON.stringify(L));delete o.root;window.__tyColSet=JSON.stringify(o)}catch(e){}},1600);
   window.__wColName=C.name;
