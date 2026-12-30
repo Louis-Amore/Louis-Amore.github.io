@@ -7439,7 +7439,7 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
  /* Louis's test (24): "How should your photos fit?" on the Choose your layout step: Originals (each photo keeps its own shape,
     nothing cropped; chosen to start) or Fit the layout (the spaces keep the arrangement's shape, photos cropped a little).
     What is chosen here is what happens when the photos go in; "Don't crop my photos" can still change it later */
- {const st=document.createElement('style');st.textContent=`#tyFitQ{margin:18px 0 18px}#tyFitQ h3{font:600 15px "Schibsted Grotesk",system-ui,sans-serif;margin:0 0 10px;color:#1c1c1c}
+ {const st=document.createElement('style');st.textContent=`#tyFitQ{margin:4px 0 22px}#tyFitQ h3{font:600 15px "Schibsted Grotesk",system-ui,sans-serif;margin:0 0 10px;color:#1c1c1c}
 #tyFitQ .row{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;align-items:stretch}#tyFitQ .row>button{height:100%;margin:0!important;justify-content:flex-start;align-items:center;text-align:center;box-sizing:border-box}
 #tyFitQ button{background:#fff;border:1px solid #d6d9d2;border-radius:6px;padding:14px 12px 12px;text-align:left;font:400 13px/1.4 "Schibsted Grotesk",system-ui,sans-serif;color:#4a514b;cursor:pointer;display:flex;flex-direction:column;gap:8px}
 #tyFitQ button b{font-weight:600;font-size:15px;color:#1c1c1c}
@@ -7467,7 +7467,8 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
    /* on a collection (which has no Choose your layout step) the choice sits on the photos step, above the tools */
    const tools=document.querySelector('#p2Tools'),onCol=b.dataset.phs==='photos'&&tools;/* every layout's photos step, above the tools (Louis, 30 Dec 2026) */
    if(onCol){if(tools.previousElementSibling!==box)tools.before(box)}else{/* on Choose your layout: right under How many photographs? (Louis, 30 Dec 2026) */
-    const cnt=document.querySelector('#p2Lay [data-n]'),row=cnt&&cnt.parentElement;const anchor=row&&row.contains(cnt)&&row!==t?row:(h||t);if(anchor.nextElementSibling!==box)anchor.after(box)}sync()},400)}
+    const cnt=document.querySelector('#p2Lay [data-n]'),row=cnt&&cnt.parentElement,hd=row&&row.previousElementSibling&&/How many photographs/i.test(row.previousElementSibling.textContent)?row.previousElementSibling:row;
+    /* above How many photographs? (Louis, 30 Dec 2026) */if(hd&&hd!==t){if(hd.previousElementSibling!==box)hd.before(box)}else{const anchor=h||t;if(anchor.nextElementSibling!==box)anchor.after(box)}}sync()},400)}
  /* Louis's test (25): going Back to "Choose your layout" with photos in: desktop shows the print with your photos (not the empty
     picture of the arrangement), and "Use this layout" keeps Originals if that is the choice (it used to switch back to a fixed shape) */
  {const st=document.createElement('style');st.textContent='html body.ph.dk.typrefill[data-phs=layout] #dkPre{display:none!important}html body.ph.dk.typrefill[data-phs=layout] #lStage{display:grid!important}html body.ph.dk.typrefill[data-phs=layout] #lStage #lBoard,html body.ph.dk.typrefill[data-phs=layout] #lStage #lOv{visibility:visible!important}';document.head.appendChild(st)
