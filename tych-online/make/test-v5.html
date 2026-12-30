@@ -1200,7 +1200,7 @@ const DEFV={B:2,L:2,K:2,C:2};let defNew={};try{defNew=JSON.parse(localStorage.ge
 try{if(!localStorage.getItem('tych.q100')){const o=JSON.parse(localStorage.getItem('tych.settings')||'null');if(o){if(o.B&&o.B.q===95)o.B.q=100;if(o.C&&o.C.q===92)o.C.q=100;localStorage.setItem('tych.settings',JSON.stringify(o))}localStorage.setItem('tych.q100','1')}}catch(e){}
 try{const sv=JSON.parse(localStorage.getItem('tych.settings')||'null');if(sv){if((defNew.L||0)>=DEFV.L)Object.assign(S.L,sv.L);S.L.root=null;if((defNew.B||0)>=DEFV.B)Object.assign(S.B,sv.B);if(sv.C&&(defNew.C||0)>=DEFV.C)S.C=Object.assign(S.C||{},sv.C);if(sv.K&&(defNew.K||0)>=DEFV.K)S.K=Object.assign(S.K,sv.K)}}catch(e){}
 S.W={type:'text',text:'',font:'sans',color:'#ffffff',op:60,size:22,pos:'br',margin:3,shadow:true,tile:false};S.L.wm=S.L.wm||false;S.B.wm=S.B.wm||false;
-try{const w=JSON.parse(localStorage.getItem('tych.wm')||'null');if(w)Object.assign(S.W,w)}catch(e){}
+try{const w=JSON.parse(localStorage.getItem('tych.wm')||'null');if(w)Object.assign(S.W,w);if(S.W.tile){S.W.tile=false;S.W.pos='br'}}catch(e){}
 [[S.L,'fdpi'],[S.L,'dpi'],[S.B,'fdpi'],[S.B,'dpi'],[S.C,'fdpi'],[S.K,'dpi']].forEach(([o,k])=>{if(o&&o[k]>300)o[k]=300});// 360 dpi was removed
 try{localStorage.setItem('tych.defv',JSON.stringify(DEFV))}catch(e){}
 const IM=new Map();let nid=1;
@@ -1465,7 +1465,7 @@ function drawCap2(ctx,G,s){const c=G.cap,[ink,mute]=lCapInk(),[tw,fam,uw]=CAPF[L
 function capFit(ctx,t,maxW){if(ctx.measureText(t).width<=maxW)return t;while(t.length>1&&ctx.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
 
 let raf;const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)};
-function paint(){if(!G)return;const cv=$('#lCv'),dpr=Math.min(2,window.devicePixelRatio||1);
+function paint(){if(!G)return;const cv=$('#lCv'),dpr=Math.min(3,window.devicePixelRatio||1)*Math.min(3,window.__phZ||1);
  cv.style.width=G.W*sc+'px';cv.style.height=G.H*sc+'px';cv.width=Math.round(G.W*sc*dpr);cv.height=Math.round(G.H*sc*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';drawL(ctx,G,sc,id=>IM.get(id).th)}
 
@@ -1943,7 +1943,7 @@ async function paintB(){persist();try{pressSync()}catch(e){}const has=BF.length>
  if(tok!==bTok)return;
  const ex=capOn()?{...(await readExif(BF[bi])||{}),fname:BF[bi].name}:null;if(capOn()||(B.film&&B.film!=='none'))await capFonts();if(tok!==bTok)return;
  const P=plan(t.w,t.h,ex,bi),W=P.W,H=P.H;
- const st=$('#bStage');let k=window.tychPhone&&tychPhone()?Math.min((st.clientWidth-(window.__dk?84:28))/W,(st.clientHeight-(window.__dk?127:64)-((n=>n&&n.offsetHeight&&getComputedStyle(n).display!=='none'&&[...n.children].some(c=>c.offsetWidth)?72:0)(document.querySelector('#bView .nav'))))/H):Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);if(window.tychHold&&window.tychHold.B)k=Math.min(window.tychHold.B,k);window.tychK=window.tychK||{};window.tychK.B=k;const dpr=Math.min(2,window.devicePixelRatio||1);
+ const st=$('#bStage');let k=window.tychPhone&&tychPhone()?Math.min((st.clientWidth-(window.__dk?84:28))/W,(st.clientHeight-(window.__dk?127:64)-((n=>n&&n.offsetHeight&&getComputedStyle(n).display!=='none'&&[...n.children].some(c=>c.offsetWidth)?72:0)(document.querySelector('#bView .nav'))))/H):Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);if(window.tychHold&&window.tychHold.B)k=Math.min(window.tychHold.B,k);window.tychK=window.tychK||{};window.tychK.B=k;const dpr=Math.min(3,window.devicePixelRatio||1)*Math.min(3,window.__phZ||1);
  window.__bLP={P,k};const cv=$('#bCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';cv.width=Math.round(W*k*dpr);cv.height=Math.round(H*k*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';
  P.draw(ctx,t.c,k);if(B.wm)drawWM(ctx,P.W,P.H,k);
@@ -5861,10 +5861,10 @@ const mo=new MutationObserver(later);
  const tgt=()=>{const p=pg();return p==='layout'?$1('#lBoard'):p==='border'?$1('#bCv'):null};
  const stg=()=>{const p=pg();return p==='layout'?$1('#lStage'):p==='border'?$1('#bStage'):null};
  const ok=()=>on&&!['ph-photos','ph-shop','ph-empty','starting'].some(c=>document.body.classList.contains(c));
- const btn=document.createElement('button');btn.type='button';btn.className='phzoomreset phonly';btn.hidden=true;btn.textContent='Reset view';
+ const btn=document.createElement('button');btn.type='button';btn.className='phzoomreset phonly';btn.hidden=true;btn.textContent='Fit to screen';
  const apply=()=>{['#lBoard','#bCv'].forEach(q=>{const t=$1(q);if(t&&t!==tgt())t.style.transform=''});const t=tgt(),s=stg();if(!t)return;
   const zoomed=z>1.02;t.style.transformOrigin='center center';t.style.transform=zoomed?`translate(${tx}px,${ty}px) scale(${z})`:'';
-  document.querySelectorAll('.phzoomed').forEach(x=>{if(x!==s)x.classList.remove('phzoomed')});if(s){s.classList.toggle('phzoomed',zoomed);if(btn.parentNode!==s)s.appendChild(btn)}btn.hidden=!zoomed};
+  window.__phZ=zoomed?z:1;if(window.__phZd!==window.__phZ){window.__phZd=window.__phZ;try{window.__P2&&__P2.redraw&&__P2.redraw();window.__P2&&__P2.paintB&&__P2.paintB()}catch(e){}}document.querySelectorAll('.phzoomed').forEach(x=>{if(x!==s)x.classList.remove('phzoomed')});if(s){s.classList.toggle('phzoomed',zoomed);if(btn.parentNode!==s)s.appendChild(btn)}btn.hidden=!zoomed};
  const reset=()=>{z=1;tx=ty=0;st=null;apply()};window.phZoomReset=reset;
  btn.addEventListener('click',e=>{e.stopPropagation();reset()});
  const dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),mid=(a,b)=>[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2];
@@ -5892,7 +5892,11 @@ const mo=new MutationObserver(later);
    zoomTo(al==='right'?.78:al==='center'||al==='centre'?.5:.22,p==='layout'&&I.capPos==='above'?.06:.94,2.4)}
   else if(/^Watermark/.test(h.trim())){const on_=p==='layout'?I.lwm:I.bwm,w=I.wm||{};if(!on_||w.tile)return;const ps=String(w.pos||'br');
    zoomTo(/l/.test(ps)?.18:/r/.test(ps)?.82:.5,/t/.test(ps)?.12:/b/.test(ps)?.88:.5,2.4)}};
- const hookText=e=>{const sec=e.target.closest&&e.target.closest('main>.mode>.panel [data-ph=text]');if(sec)setTimeout(()=>focusText(sec),120)};
+ /* (Louis, 30 Dec 2026) the print no longer zooms in by itself while the caption or watermark is set up: it stays as it is. A "Look
+    closer" button on the print zooms in on the words when wanted, and "Fit to screen" puts the whole print back */
+ window.phLookCloser=()=>{const sec=[...document.querySelectorAll('main>.mode:not([hidden])>.panel [data-ph=text]')].find(x=>{const h=((x.querySelector('h3')||{}).textContent||'').trim(),I=window.tychTextInfo?tychTextInfo():{},p=pg();
+   return /^Caption/.test(h)?(p==='layout'?I.capOn:(I.bcap&&I.bcap!=='off')):/^Watermark/.test(h)?(p==='layout'?I.lwm:I.bwm):false});if(sec)focusText(sec);return !!sec};
+ const hookText=e=>{};
  document.addEventListener('change',hookText,true);document.addEventListener('focusin',hookText,true);
  /* a new step, page or photo starts unzoomed */
  setInterval(()=>{if(z>1.02&&!ok())reset()},400)}
@@ -7121,6 +7125,11 @@ html body.ph.starting header.top #resetBtn{display:none!important}
 html body.ph #gs2 .gback{position:sticky;top:0;z-index:5;background:#f7f5ef;width:auto;padding-right:14px!important;box-shadow:0 6px 8px -8px #1b221d30}
 html body.ph #gs2 .gback{font-size:16px!important;font-weight:600!important}
 html body.ph:not(.dk) header.top #resetBtn{align-items:center}
+/* "Look closer": zooms in on the caption or watermark on the print, when wanted ("Fit to screen" puts the whole print back) */
+.tylook{position:absolute;top:8px;right:8px;z-index:8;height:34px;padding:0 12px;border:1px solid #d9dcd4;border-radius:4px;background:#fff;color:#222b27;font:500 14px/1 "Schibsted Grotesk",system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}
+.tylook svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tylook[hidden]{display:none}.tylook:focus-visible{outline:3px solid #7cb3c8;outline-offset:2px}
+html body.dk .tylook{top:14px;right:16px;font-family:"Schibsted DK","Schibsted Grotesk",Arial,sans-serif}
 </style>
 <script>
 (()=>{const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
@@ -7236,6 +7245,13 @@ html body.ph:not(.dk) header.top #resetBtn{align-items:center}
    if(document.querySelector('#mL:not([hidden])')&&__P2.L().root){emptyAll();try{toast('Everything is reset: your layout is empty and ready for new photos. Undo brings it all back.')}catch(x){}}
    else if(document.querySelector('#mB:not([hidden])')){const c=$('#bClear');if(c)c.click();try{toast('Everything is reset: the photo is taken off and the border settings are back to the start. Undo brings it back.')}catch(x){}}
   }catch(x){}},0)});
+ const look=document.createElement('button');look.type='button';look.className='tylook';look.hidden=true;
+ look.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 8v5M8 10.5h5"/></svg>Look closer';
+ look.setAttribute('aria-label','Look closer at the caption or watermark');look.addEventListener('click',e=>{e.stopPropagation();try{window.phLookCloser&&phLookCloser()}catch(x){}});
+ function lookBtn(){const b=document.body,p=b.dataset.phs||'',st=document.querySelector('#mL:not([hidden])')?$('#lStage'):document.querySelector('#mB:not([hidden])')?$('#bStage'):null;
+  let txt=false;try{const I=window.tychTextInfo?tychTextInfo():{},L=!!document.querySelector('#mL:not([hidden])');txt=L?!!(I.capOn||I.lwm):!!((I.bcap&&I.bcap!=='off')||I.bwm)}catch(e){}
+  const zoomed=st&&st.classList.contains('phzoomed');const show=!!st&&b.classList.contains('ph-guided')&&!b.classList.contains('ph-shop')&&!b.classList.contains('starting')&&!/photo|layout/.test(p)&&txt&&!zoomed;
+  if(st&&look.parentNode!==st)st.appendChild(look);look.hidden=!show}
  function resetBy(){const r=$('#resetBtn'),rd=$('#redo');if(r&&rd&&rd.nextElementSibling!==r){rd.after(r);r.setAttribute('aria-label','Reset this step’s settings (your photos stay; Undo brings them back)')}}
  /* a collection's example photos show the look; they are not printable, so Next (to the border, the Print shop or any later step) waits
     until they are swapped for the customer's own photos (Louis, 30 Dec 2026) */
@@ -7246,7 +7262,7 @@ html body.ph:not(.dk) header.top #resetBtn{align-items:center}
   const sh=$('#p2Sheet');if(!sh||!sh.firstChild)return;const d=sh.firstChild;
   d.innerHTML=`<h2>Add your own <i>photos.</i></h2><p>The example photo${n>1?'s show':' shows'} the look. Swap in your own photo${n>1?'s':''} to carry on: tap <b>Clear the examples</b> and add yours, or tap a photo on the print and choose <b>Replace</b>.</p><p>Example photos can’t be printed.</p><div class="p2acts"><button type="button" class="p2btn p2go" data-x="ok">OK</button></div>`;
   d.onclick=x=>{if(x.target.closest('[data-x]'))sh.hidden=true};sh.hidden=false;setTimeout(()=>{const b=d.querySelector('[data-x]');b&&b.focus()},30)},true);
- setInterval(()=>{sync();shopPin();lastRm();stale();chains();resetBy()},350);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button.link[data-link]'))setTimeout(chains,0)});addEventListener('resize',sync);
+ setInterval(()=>{sync();shopPin();lastRm();stale();chains();resetBy();lookBtn()},350);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button.link[data-link]'))setTimeout(chains,0)});addEventListener('resize',sync);
  /* Safari's bars coming and going change the visible height: lay the page out again for it (once per change) */
  if(window.visualViewport){let h=Math.round(visualViewport.height),t=0;visualViewport.addEventListener('resize',()=>{const n=Math.round(visualViewport.height);if(Math.abs(n-h)<2)return;h=n;clearTimeout(t);t=setTimeout(()=>{try{dispatchEvent(new Event('resize'))}catch(e){}},120)})}
 })();
