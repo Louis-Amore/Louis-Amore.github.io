@@ -7440,7 +7440,7 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
     nothing cropped; chosen to start) or Fit the layout (the spaces keep the arrangement's shape, photos cropped a little).
     What is chosen here is what happens when the photos go in; "Don't crop my photos" can still change it later */
  {const st=document.createElement('style');st.textContent=`#tyFitQ{margin:18px 0 4px}#tyFitQ h3{font:600 15px "Schibsted Grotesk",system-ui,sans-serif;margin:0 0 10px;color:#1c1c1c}
-#tyFitQ .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tyFitQ .row{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;align-items:stretch}#tyFitQ .row>button{height:100%;margin:0!important;justify-content:flex-start;box-sizing:border-box}
 #tyFitQ button{background:#fff;border:1px solid #d6d9d2;border-radius:6px;padding:14px 12px 12px;text-align:left;font:400 13px/1.4 "Schibsted Grotesk",system-ui,sans-serif;color:#4a514b;cursor:pointer;display:flex;flex-direction:column;gap:8px}
 #tyFitQ button b{font-weight:600;font-size:15px;color:#1c1c1c}
 #tyFitQ button[aria-pressed=true]{background:#e3eef2;border-color:#568ba1;box-shadow:inset 0 0 0 1px #568ba1}
@@ -7465,7 +7465,7 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
    const t=document.querySelector('#p2LayTiles');if(!t)return;const h=[...t.parentElement.querySelectorAll('.p2hint')].find(x=>/arrangement works/i.test(x.textContent));
    if(h)h.classList.add('tyfithid');
    /* on a collection (which has no Choose your layout step) the choice sits on the photos step, above the tools */
-   const tools=document.querySelector('#p2Tools'),onCol=!!window.__tyColSet&&b.dataset.phs==='photos'&&tools;
+   const tools=document.querySelector('#p2Tools'),onCol=b.dataset.phs==='photos'&&tools;/* every layout's photos step, above the tools (Louis, 30 Dec 2026) */
    if(onCol){if(tools.previousElementSibling!==box)tools.before(box)}else{const anchor=h||t;if(anchor.nextElementSibling!==box)anchor.after(box)}sync()},400)}
  /* Louis's test (25): going Back to "Choose your layout" with photos in: desktop shows the print with your photos (not the empty
     picture of the arrangement), and "Use this layout" keeps Originals if that is the choice (it used to switch back to a fixed shape) */
@@ -7478,6 +7478,9 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
  /* Louis's test (27): while a collection loads, it stays in Original every frame, so it never shows another shape first */
  {const hold=()=>{if(document.documentElement.classList.contains('colload')&&(window.__tyFit||'orig')==='orig'){let L=null;try{L=__T.L()}catch(e){}if(L&&L.root&&L.ratio!=='auto'){L.ratio='auto';try{update()}catch(e){}}}requestAnimationFrame(hold)};requestAnimationFrame(hold)}
  {const st=document.createElement('style');st.textContent='html.colload #lStage #lBoard,html.colload #lStage #lOv,html.colload #lStage .oadd{opacity:0!important;transition:none!important}html.colload #lStage::after{content:"Setting up your collection…";position:absolute;inset:0;display:grid;place-items:center;font:500 15px "Schibsted Grotesk",system-ui,sans-serif;color:#4a514b;z-index:6;pointer-events:none}#lStage #lBoard{transition:opacity .25s}';document.head.appendChild(st)}
+ /* Louis's test (28): "Don't crop my photos" is taken off the photos steps; "How should your photos fit?" and the Shape tiles
+    (Original first) do the same job */
+ {const st=document.createElement('style');st.textContent='html body .p2nocropb,html body #p2NoCropS,html body .p2box:has([data-a=bnocrop]){display:none!important}';document.head.appendChild(st)}
 })();
 </script>
 
