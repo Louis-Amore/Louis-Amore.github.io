@@ -5949,7 +5949,7 @@ render();setTimeout(render,300);setTimeout(render,1500);
 /* Board 01: the phone start cards use the Yellow set, like the approved mock-up (computer keeps its own pictures) */
 (function(){const run=()=>{const g=document.getElementById('gs1');if(!g){return setTimeout(run,300)}if(g.querySelector('.phalt'))return;
  const I=n=>`../img/${n}.webp`;
- const P={layout:`<span class="pim" style="aspect-ratio:1.9"><img src="${I('pop-yellow-1')}" alt="" style="width:52%;aspect-ratio:1/1.04"><img src="${I('set-yellow-door')}" alt="" style="width:46%;aspect-ratio:.9"></span>`,
+ const P={layout:`<span class="pim" style="aspect-ratio:1.9;align-items:stretch"><img src="${I('pop-yellow-1')}" alt="" style="width:52%;height:auto;object-fit:cover;min-height:0"><img src="${I('set-yellow-door')}" alt="" style="width:46%;height:auto;object-fit:cover;min-height:0"></span>`,
   border:`<span class="pim"><span class="pw" style="width:72%"><img src="${I('set-yellow-door')}" alt="" style="width:100%;aspect-ratio:1.15"></span></span>`,
   collections:`<span class="pim"><span class="pw" style="width:56%;padding:5%;display:flex;gap:2px"><img src="${I('pop-yellow-1')}" alt="" style="width:40%;aspect-ratio:.6"><img src="${I('set-yellow-door')}" alt="" style="width:30%;aspect-ratio:.45"><img src="${I('set-yellow-lemons')}" alt="" style="width:30%;aspect-ratio:.45"></span><span class="pw" style="width:40%;padding:6%"><img src="${I('col-mono-wind')}" alt="" style="width:100%;aspect-ratio:.85"></span></span>`};
  {const h=document.querySelector('#gs2 h1');if(h&&!h.classList.contains("phcolh")){h.innerHTML=`<span class="dkh">${h.innerHTML}</span><span class="phh">Explore <i>collections.</i></span>`;h.classList.add("phcolh")}}
@@ -7298,6 +7298,40 @@ html body.dk .tylook{top:14px;right:16px;font-family:"Schibsted DK","Schibsted G
  /* Louis's test (6): turning the watermark on with no words yet fills in "Tych", so it shows straight away */
  document.addEventListener('change',e=>{const c=e.target;if(!c.matches||!c.matches('input[data-w=on]')||!c.checked)return;
   setTimeout(()=>{const sec=c.closest('section')||c.parentElement.parentElement;const t=sec&&sec.querySelector('input[data-w=text]');if(t&&!t.value.trim()){t.value='Tych';t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}},0)});
+ /* Louis's test (9): "Clear all" at the top of every page except the start page and the checkout review. It takes everything away
+    (photos, layout, border and caption settings, watermark, and the prints in the basket) and goes back to the start page, after a yes */
+ {const st=document.createElement('style');st.textContent=`#tyClearAll{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#tyClearAll svg{width:16px;height:16px;flex:none}
+html body.starting #tyClearAll,html body.tylast #tyClearAll{display:none!important}
+html body.ph:not(.dk) header.top #tyClearAll{order:1;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;padding:4px!important;min-height:30px;min-width:30px;justify-content:center}html body.ph:not(.dk) header.top #tyClearAll svg{width:22px;height:22px}html body.ph:not(.dk) header.top .tlr{gap:2px!important}html body.ph:not(.dk) header.top #undo,html body.ph:not(.dk) header.top #redo,html body.ph:not(.dk) header.top #resetBtn,html body.ph:not(.dk) header.top #tyClearAll{width:27px!important;min-width:27px!important;padding:0!important;margin:0!important;justify-content:center}html body.ph:not(.dk) .modes{gap:3px!important}html body.ph:not(.dk) header.top #tlr~#undo,html body.ph:not(.dk) header.top .tlr~*{margin-left:0!important}
+html body.ph:not(.dk) header.top #tyClearAll span{display:none}
+#tyCA{position:fixed;inset:0;z-index:10050;background:#1c211dcc;display:grid;place-items:center;padding:20px}
+#tyCA[hidden]{display:none}
+#tyCA .in{background:#fff;color:#1c1c1c;border-radius:10px;max-width:400px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 50px #0006;font:400 15px/1.45 "Schibsted Grotesk",system-ui,sans-serif}
+#tyCA h2{font:400 28px/1.1 "EB Garamond",Georgia,serif;margin:0 0 8px}
+#tyCA p{margin:0 0 16px}
+#tyCA .row2{display:flex;gap:10px;justify-content:flex-end}
+#tyCA button{font:600 15px "Schibsted Grotesk",system-ui,sans-serif;border-radius:6px;padding:11px 16px;cursor:pointer;border:1px solid #232a25;background:#fff;color:#1c1c1c}
+#tyCA button.yes{background:#232a25;color:#fff}`;document.head.appendChild(st)
+  const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>';
+  const dlg=document.createElement('div');dlg.id='tyCA';dlg.hidden=true;dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-labelledby','tyCAh');
+  dlg.innerHTML='<div class="in"><h2 id="tyCAh">Clear everything?</h2><p>This takes away your photos, your layout, border, caption and watermark settings, and any prints in your basket, then goes back to the start. It can’t be undone.</p><div class="row2"><button type="button" class="no">Keep my work</button><button type="button" class="yes">Clear all</button></div></div>';
+  document.body.appendChild(dlg);
+  const close=()=>{dlg.hidden=true;const b=$('#tyClearAll');b&&b.focus()};
+  dlg.querySelector('.no').onclick=close;dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+  dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+  dlg.querySelector('.yes').onclick=async()=>{const y=dlg.querySelector('.yes');y.disabled=true;y.textContent='Clearing…';
+   window.__ckGo=true;
+   try{['tych.settings','tych.wm','tych.logo'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+   try{['tychweb.shop','tychweb.shopset'].forEach(k=>sessionStorage.removeItem(k))}catch(e){}
+   try{['tych-work','tych-design','tych-prints'].forEach(n=>{try{indexedDB.deleteDatabase(n)}catch(e){}})}catch(e){}
+   setTimeout(()=>{location.replace(location.href.split('#')[0])},250)};
+  const place=()=>{const r=$('#resetBtn');if(!r)return;let b=$('#tyClearAll');
+   if(!b){b=document.createElement('button');b.type='button';b.id='tyClearAll';b.className=r.className;b.innerHTML=IC+'<span>Clear all</span>';b.title='Clear all: take everything away and go back to the start';b.setAttribute('aria-label','Clear all: take everything away and go back to the start');
+    b.onclick=()=>{dlg.hidden=false;dlg.querySelector('.no').focus()}}
+   if(r.nextElementSibling!==b)r.after(b);
+   const last=document.querySelector('#yLast:not([hidden])');document.body.classList.toggle('tylast',!!last);const off=!!last||document.body.classList.contains('starting');if(off)b.style.setProperty('display','none','important');else b.style.removeProperty('display')};
+  setInterval(place,400);place()}
 })();
 </script>
 
