@@ -7458,7 +7458,7 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
    if(h)h.classList.add('tyfithid');const anchor=h||t;if(anchor.nextElementSibling!==box)anchor.after(box);sync()},400)}
  /* Louis's test (25): going Back to "Choose your layout" with photos in: desktop shows the print with your photos (not the empty
     picture of the arrangement), and "Use this layout" keeps Originals if that is the choice (it used to switch back to a fixed shape) */
- {const st=document.createElement('style');st.textContent='html body.ph.dk.typrefill[data-phs=layout] #dkPre{display:none!important}html body.ph.dk.typrefill[data-phs=layout] #lStage #lBoard,html body.ph.dk.typrefill[data-phs=layout] #lStage #lOv{visibility:visible!important}';document.head.appendChild(st)
+ {const st=document.createElement('style');st.textContent='html body.ph.dk.typrefill[data-phs=layout] #dkPre{display:none!important}html body.ph.dk.typrefill[data-phs=layout] #lStage{display:grid!important}html body.ph.dk.typrefill[data-phs=layout] #lStage #lBoard,html body.ph.dk.typrefill[data-phs=layout] #lStage #lOv{visibility:visible!important}';document.head.appendChild(st)
   const ownN=()=>{try{const ex=window.__wSample||new Set();return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith('__tychempty')&&!ex.has(l.img)).length}catch(e){return 0}};
   const anyN=()=>{try{return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith('__tychempty')).length}catch(e){return 0}};
   setInterval(()=>{document.body.classList.toggle('typrefill',document.body.dataset.phs==='layout'&&anyN()>0)},300);
