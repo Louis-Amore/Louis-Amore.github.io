@@ -6907,6 +6907,13 @@ html body.ph.dk #phTitle,html body.ph.dk #phTitle.phserif{font-size:42px!importa
 html body.ph.dk #lStage::before,html body.ph.dk #bStage::before{position:absolute;left:24px;top:17px;font:400 15px/1 "Bebas Neue",sans-serif;letter-spacing:.08em;color:#626963;z-index:5;pointer-events:none}
 html body.ph.dk #lStage::before{content:"Your print"}html body.ph.dk #bStage::before{content:"Your photograph"}
 html body.ph.dk .dkNote{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:13px;color:#626963;z-index:5;pointer-events:none;padding:0 24px}
+/* Louis's test (13): the photo controls and file details under the picture, dark enough to read on the light stage */
+html body.ph.dk #bStage .bnav,html body.ph.dk #bStage .bnav *,html body.ph.dk #bView>.nav,html body.ph.dk #bView>.nav>span,html body.ph.dk #bStage #bName,html body.ph.dk #bStage #bCount,html body.ph.dk #bStage #bIbar,html body.ph.dk #bStage #bIbar *{color:#3a403b!important;opacity:1!important}
+html body.ph.dk #bView>.nav>button,html body.ph.dk #bStage .bnav button{background:#fff!important;border:1px solid #b8bdb5!important;color:#232a25!important}
+html body.ph.dk #bStage .bnav button:hover{border-color:#232a25!important}
+html body.ph.dk #bView>.nav>button:disabled,html body.ph.dk #bStage .bnav button:disabled{color:#9aa09a!important}
+html body.ph.dk #bView>.nav>button:not(:disabled) svg,html body.ph.dk #bView>.nav>button:not(:disabled) svg *,html body.ph.dk #bStage .bnav button:not(:disabled) svg,html body.ph.dk #bStage .bnav button:not(:disabled) svg *{stroke:#232a25!important;opacity:1!important}html body.ph.dk #bStage .bnav button:disabled{opacity:.45!important}
+html body.ph.dk .dkNote{color:#3f4641!important}
 html body.ph.dk #lStage .lbsw,html body.ph.dk #bStage .lbsw,html body.ph.dk #lIbar,html body.ph.dk .oadd,html body.ph.dk #bStage .bnav:empty{display:none!important}
 html body.ph.dk #p2SwapPill{bottom:64px!important;font-size:13px!important;padding:8px 8px 8px 17px!important}
 html body.ph.dk #p2SwapPill button{min-height:36px!important;padding:6px 14px!important}
