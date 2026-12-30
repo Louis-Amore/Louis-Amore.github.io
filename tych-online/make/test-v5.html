@@ -7346,13 +7346,14 @@ html body.dk .tylook{top:14px;right:16px;font-family:"Schibsted DK","Schibsted G
  /* Louis's test (4): frame colour pictures were only fetched when the Print shop opened. Fetch all of them (about 27 KB) as soon as the page has loaded, so they are already there */
  {const keep=[];const go=()=>{['box-black','box-natural','box-white','classic-black','classic-brown','classic-dark-grey','classic-gold','classic-light-grey','classic-natural','classic-silver','classic-white'].forEach(k=>{const i=new Image();i.decoding='async';i.src='../make/frame-'+k+'.webp';keep.push(i)});window.__tyFrames=keep};
   if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',()=>setTimeout(go,300))}
+ window.__tyOrig=()=>{let L=null;try{L=__T.L()}catch(e){}if(!L||L.ratio==='auto')return;L.ratio='auto';try{syncL()}catch(e){}try{update()}catch(e){}};
  /* Louis's test (4): bringing in your own photo sets the print to Original (each photo keeps its own shape, nothing cropped).
     A shape the person then picks themselves is kept until they start again with no photos of their own. */
  {let picked=false,last=-1;
   document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('[data-ratio],[data-a=nocrop]'))picked=true},true);
   const own=()=>{try{const ex=window.__wSample||new Set();return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith("__tychempty")&&!ex.has(l.img)&&!/^__ex-/.test(String(l.img))).length}catch(e){return -1}};
   setInterval(()=>{const n=own();if(n<0)return;if(n===0)picked=false;
-   if(last>=0&&n>last&&!picked&&(window.__tyFit||'orig')==='orig'&&!(()=>{try{return localStorage.getItem('tych.test.keepshape')==='1'}catch(e){return false}})()){/* the test key lets the older template tests keep a fixed shape */const L=window.__T&&__T.L();if(L&&L.ratio!=='auto'){const o=document.querySelector('#lRatio button[data-ratio="auto"]');if(o)o.click()}}
+   if(last>=0&&n>last&&!picked&&(window.__tyFit||'orig')==='orig'&&!(()=>{try{return localStorage.getItem('tych.test.keepshape')==='1'}catch(e){return false}})()){/* the test key lets the older template tests keep a fixed shape */window.__tyOrig()}
    last=n},250)}
  /* Louis's test (4): "Add a photo next to this one" for every layout, not only your own layout */
  window.__p2AddAlways=true;
@@ -7427,17 +7428,17 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
  setInterval(()=>{const g=document.querySelector('#gs2:not([hidden])');if(!g)return;g.querySelectorAll('img[loading=lazy]').forEach(im=>{im.loading='eager';if(!im.complete){const s=im.src;im.src='';im.src=s}})},400);
  /* Louis's test (23): on a layout, BORDER at the top goes to the layout's border step and LAYOUT comes back to the photos
     (BORDER used to open the start page for the separate border route) */
- window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tabB,#tabL');if(!t||window.__tyTabPass)return;const b=document.body;
+ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tabB,#tabL');if(!t||window.__tyTabPass||!e.isTrusted)return;/* only a real tap on the tab: the maker's own Back buttons press the tabs in code (Print shop Back) */const b=document.body;
   if(b.classList.contains('starting'))return;let L=null,BF=[];try{L=__T.L();BF=__T.BF()||[]}catch(x){}
   const shop=b.classList.contains('phshop'),s=b.dataset.phs,lay=!!(L&&L.root),filled=lay&&leaves(L.root).some(l=>l.img&&!String(l.img).startsWith('__tychempty'));
   const layJourney=lay&&(shop?(window.__p2Mode!=='border'||!BF.length):document.getElementById('tabL').getAttribute('aria-selected')==='true');
   if(!layJourney)return;e.preventDefault();e.stopImmediatePropagation();
-  const pass=el=>{window.__tyTabPass=true;try{el&&el.click()}finally{window.__tyTabPass=false}};const next=()=>pass(document.getElementById('phNext')),back=()=>pass(document.getElementById('phBack'));
+  const pass=el=>{if(!el)return;/* after this click has finished, so the browser doesn't ignore a second click on the same tab */setTimeout(()=>{window.__tyTabPass=true;try{el.click()}finally{window.__tyTabPass=false}},0)};const next=()=>pass(document.getElementById('phNext')),back=()=>pass(document.getElementById('phBack'));
   if(t.id==='tabB'){if(!filled){try{toast('Add your photos first, then choose the border.')}catch(x){}return}
    if(shop){pass(document.getElementById('tabL'));return}/* from the Print shop the layout opens on its border step */
-   if(s==='photos')next();else if(s==='layout'){next();setTimeout(()=>{if(document.body.dataset.phs==='photos')next()},700)}}
+   if(s==='photos')next();else if(s==='layout'){next();setTimeout(()=>{if(document.body.dataset.phs==='photos')next()},800)}}
   else{/* LAYOUT: your photos */
-   if(shop){pass(document.getElementById('tabL'));setTimeout(()=>{if(document.body.dataset.phs==='look')back()},700)}
+   if(shop){pass(document.getElementById('tabL'));setTimeout(()=>{if(document.body.dataset.phs==='look')back()},800)}
    else if(s==='look')back()}},true);
  /* Louis's test (24): "How should your photos fit?" on the Choose your layout step: Originals (each photo keeps its own shape,
     nothing cropped; chosen to start) or Fit the layout (the spaces keep the arrangement's shape, photos cropped a little).
@@ -7478,7 +7479,7 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
   const ownN=()=>{try{const ex=window.__wSample||new Set();return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith('__tychempty')&&!ex.has(l.img)).length}catch(e){return 0}};
   const anyN=()=>{try{return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith('__tychempty')).length}catch(e){return 0}};
   setInterval(()=>{document.body.classList.toggle('typrefill',document.body.dataset.phs==='layout'&&anyN()>0)},300);
-  const keep=()=>{[80,300,700].forEach(d=>setTimeout(()=>{let L=null;try{L=__T.L()}catch(x){}if(L&&L.root&&(window.__tyFit||'orig')==='orig'&&ownN()>0&&L.ratio!=='auto'){const o=document.querySelector('#lRatio button[data-ratio="auto"]');if(o)o.click()}},d))};
+  const keep=()=>{[80,300,700].forEach(d=>setTimeout(()=>{let L=null;try{L=__T.L()}catch(x){}if(L&&L.root&&(window.__tyFit||'orig')==='orig'&&ownN()>0&&L.ratio!=='auto')window.__tyOrig()},d))};
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#phNext,#p2LayTiles .p2tile,#p2Lay [data-n]');if(!t)return;if(document.body.dataset.phs!=='layout')return;keep()},true)}
  /* Louis's test (27): while a collection loads, it stays in Original every frame, so it never shows another shape first */
  {const hold=()=>{if(document.documentElement.classList.contains('colload')&&(window.__tyFit||'orig')==='orig'){let L=null;try{L=__T.L()}catch(e){}if(L&&L.root&&L.ratio!=='auto'){L.ratio='auto';try{update()}catch(e){}}}requestAnimationFrame(hold)};requestAnimationFrame(hold)}
