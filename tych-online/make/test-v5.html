@@ -6277,7 +6277,14 @@ html body.ph .p2box0 .phadv,html body.ph .p2box0 .phplace,html body.ph .p2box0 .
 .p2edit span:first-child{color:var(--p2deep);font-weight:600}
 .p2tools{margin-top:2px}
 .p2tool{min-height:70px}
-.p2tool.p2quiet{color:#6f5a55}.p2tool.p2quiet svg{opacity:.8}
+.p2tool.p2quiet{color:inherit}
+.p2nocropb{position:relative;margin-top:10px;justify-content:flex-start!important;gap:10px;padding-right:64px!important}
+.p2nocropb .p2swi{position:absolute;right:14px;top:50%;width:38px;height:22px;margin-top:-11px;border-radius:11px;background:#c9cdc6;transition:background .15s}
+.p2nocropb .p2swi::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:transform .15s}
+.p2nocropb[aria-checked=false]{background:#fff!important;border-color:#d9dcd4!important;color:#222b27!important}
+.p2nocropb[aria-checked=true]{background:#e0edf0!important;border-color:#6b9aae!important;color:#376e84!important}
+.p2nocropb[aria-checked=true] .p2swi{background:#56869b}.p2nocropb[aria-checked=true] .p2swi::after{transform:translateX(16px)}
+.p2nocropsm{display:block;margin:5px 2px 0;font-size:13px;color:#626963}.p2tool.p2quiet svg{opacity:1}
 .p2tool:disabled{opacity:.42}
 .p2lower{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--p2line)}
 .p2lower[hidden]{display:none}
@@ -6386,7 +6393,7 @@ html body:not(.ph) .cell .add.l:hover::before,html body:not(.ph) .cell .add.r:ho
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const P=()=>window.__P2,isPh=()=>!!(window.tychPhone&&tychPhone());
 const EMPID='__tychempty',isEmp=id=>String(id||'').startsWith(EMPID);
-const IC={plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12 4 4 10-10"/>',move:'<path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/>',swap:'<path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>',replace:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/>',trash:'<path d="M4 7h16M10 7V4h4v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',up:'<path d="m5 15 7-7 7 7"/>',down:'<path d="m5 9 7 7 7-7"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/>'};
+const IC={nocrop:'<path d="M3 8V4a1 1 0 0 1 1-1h4M16 3h4a1 1 0 0 1 1 1v4M21 16v4a1 1 0 0 1-1 1h-4M8 21H4a1 1 0 0 1-1-1v-4"/><rect x="7" y="7" width="10" height="10" rx="1"/><path d="m7 15 3-3 2 2 2-2 3 3"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12 4 4 10-10"/>',move:'<path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/>',swap:'<path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>',replace:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/>',trash:'<path d="M4 7h16M10 7V4h4v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',up:'<path d="m5 15 7-7 7 7"/>',down:'<path d="m5 9 7 7 7-7"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/>'};
 const svg=(k,c='')=>`<svg viewBox="0 0 24 24" class="${c}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||''}</svg>`;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 window.__p2={keepStep:false,sel:()=>{try{refresh()}catch(e){}}};
@@ -6470,6 +6477,7 @@ const sPho=mk('p2Pho','photos',`<div class="p2ttl p2top"><span id="p2Count"></sp
    <button type="button" class="p2tool" data-t="swap">${svg('swap')}Swap</button>
    <button type="button" class="p2tool" data-t="replace">${svg('replace')}Replace</button>
    <button type="button" class="p2tool p2quiet" data-t="remove">${svg('trash')}Remove</button></div>
+  <button type="button" class="p2btn p2wide p2sec2 p2nocropb" role="switch" aria-checked="false" data-a="nocrop">${svg('nocrop')}<span>Don’t crop my photos</span><i class="p2swi" aria-hidden="true"></i></button><small class="p2nocropsm" id="p2NoCropS">Keep the whole photo visible</small>
   <p class="p2edit"><span id="p2EditN">Editing photo 1</span> · <span id="p2PhoHint2">Tap a photo on the print to choose another.</span></p>
   <div class="p2panel" id="p2Move">
    <div class="p2sl p2sl3"><label for="p2Size">Photo size</label><button type="button" class="p2text" data-mv="reset">Reset</button><input type="number" id="p2SizeN" min="40" max="200" step="5" inputmode="numeric" aria-label="Photo size, per cent"><input type="range" id="p2Size" min="40" max="200" step="1"><div class="p2ends"><span>Smaller</span><span>Larger</span></div></div>
@@ -6482,7 +6490,7 @@ const sPho=mk('p2Pho','photos',`<div class="p2ttl p2top"><span id="p2Count"></sp
   <button type="button" class="p2btn p2wide p2sec2" data-a="all">${svg('plus')}Choose photos together</button>
   <button type="button" class="p2btn p2wide" data-a="tryex">Try example photos</button>
  </div>
- <div class="p2box"><span><b>Don’t crop my photos</b><small id="p2NoCropS">Keep the whole photo visible</small></span><button type="button" class="p2sw" role="switch" aria-checked="false" aria-label="Don’t crop my photos" data-a="nocrop"><span></span></button></div>
+ 
  <div class="p2ttl" style="margin-top:12px"><span>Shape</span><button type="button" class="p2text p2link" data-a="allshapes">See all shapes</button></div>
  <div class="p2grid4" id="p2Shapes"></div>
  <div class="p2lower" id="p2Lower"><button type="button" class="p2btn" data-a="changelay">Change layout</button><button type="button" class="p2text p2quiet" data-a="again">Start again</button></div>`);
@@ -6625,13 +6633,13 @@ document.addEventListener('click',e=>{if(!isPh())return;const t=e.target;
  const bsh=t.closest('#p2BShapes [data-r]');if(bsh){setBShape(bsh.dataset.r);return}
  const bt=t.closest('[data-bt]');if(bt){bTool(bt.dataset.bt);return}},true);
 function act(k,el){const L=Lr();
- if(k==='custom'){window.__p2.keepStep=true;buildLayout(1,'side',true);go('photos');window.__p2.keepStep=false;return}
+ if(k==='custom'){window.__p2.keepStep=true;buildLayout(1,'side',true);/* one photo: the print takes the photo's own shape, found from the photo itself (Louis, 30 Dec 2026) */try{const L=Lr();if(L){L.ratio='auto';update()}}catch(e){}go('photos');window.__p2.keepStep=false;return}
  if(k==='cols'){try{P().startOpen()}catch(e){}setTimeout(()=>{const b=$('#gs1 [data-gs=collections] .gb');if(b)b.click()},60);return}
  if(k==='all'){pickFor(null);return}
  if(k==='tryex'){tryExamples();return}
  if(k==='clearex'){try{clearExamples()}catch(e){}refresh();return}
- if(k==='changelay'){const S=__ph.st;lay.n=Math.min(5,Math.max(2,lvs().length))||2;lay.k=L&&L.p2k&&LAYS[lay.n].some(x=>x[0]===L.p2k)?L.p2k:LAYS[lay.n][0][0];go('layout');return}
- if(k==='again'){ask({title:'Start again?',text:'Your photos and choices for this print will be cleared. Prints already in your Print shop stay there.',no:'Keep going',yes:'Start again',onYes:()=>{try{const c=$('#lClear');if(c)c.click()}catch(e){}try{emptyAll()}catch(e){}go('layout')}});return}
+ if(k==='changelay'){try{P().startOpen();return}catch(e){}const S=__ph.st;lay.n=Math.min(5,Math.max(2,lvs().length))||2;lay.k=L&&L.p2k&&LAYS[lay.n].some(x=>x[0]===L.p2k)?L.p2k:LAYS[lay.n][0][0];go('layout');return}
+ if(k==='again'){ask({title:'Start again?',text:'Your photos will be taken out. Your layout and its settings stay, ready for new photos. Prints already in your Print shop stay there.',no:'Keep going',yes:'Start again',onYes:()=>{try{emptyAll()}catch(e){}go('photos');setTimeout(refresh,60)}});return}
  if(k==='nocrop'){const zs=lvs().filter(l=>(l.s||1)>1.001);if(L&&L.ratio==='auto'&&zs.length){snap(true);zs.forEach(l=>{delete l.s;l.ax=l.ay=.5});update();refresh();return}const b=$('#lNoCrop');if(b)b.click();setTimeout(refresh,60);return}
  if(k==='allshapes'){allShapes('L');return}
  if(k==='bpick'){bPick(false);return}
@@ -7108,6 +7116,10 @@ html body button.link[data-link] svg{width:19px;height:19px;fill:none;stroke:cur
 html body button.link[data-link]:focus-visible{outline:3px solid #7cb3c8;outline-offset:2px}
 /* Reset (this page's settings; photos stay, Undo brings them back) sits next to Undo and Redo, in their styling (Louis, 30 Dec 2026) */
 html body.ph header.top #resetBtn{display:inline-flex!important;order:1!important}
+html body.ph.starting header.top #resetBtn{display:none!important}
+/* Explore collections: "Back" to the start screen stays at the top while the collections scroll (Louis, 30 Dec 2026) */
+html body.ph #gs2 .gback{position:sticky;top:0;z-index:5;background:#f7f5ef;width:auto;padding-right:14px!important;box-shadow:0 6px 8px -8px #1b221d30}
+html body.ph #gs2 .gback{font-size:16px!important;font-weight:600!important}
 html body.ph:not(.dk) header.top #resetBtn{align-items:center}
 </style>
 <script>
@@ -7218,7 +7230,22 @@ html body.ph:not(.dk) header.top #resetBtn{align-items:center}
   BROKEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><path d="M8 2v3M2 8h3M16 19v3M19 16h3"/></svg>';
  function chains(){$$('button.link[data-link]').forEach(b=>{const on=b.getAttribute('aria-pressed')==='true',k=on?'on':'off';if(b.dataset.ty===k)return;b.dataset.ty=k;b.innerHTML=on?LINKED:BROKEN;
   const t=on?'Sides linked: all four change together. Click to set each side on its own':'Sides not linked: each side has its own width. Click to link them';b.title=t;b.setAttribute('aria-label',t)})}
+ /* Reset clears everything on this page: the settings (the maker's own Reset) and the photos too, leaving the empty layout (Louis, 30 Dec
+    2026). Undo brings it back */
+ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#resetBtn')))return;setTimeout(()=>{try{
+   if(document.querySelector('#mL:not([hidden])')&&__P2.L().root){emptyAll();try{toast('Everything is reset: your layout is empty and ready for new photos. Undo brings it all back.')}catch(x){}}
+   else if(document.querySelector('#mB:not([hidden])')){const c=$('#bClear');if(c)c.click();try{toast('Everything is reset: the photo is taken off and the border settings are back to the start. Undo brings it back.')}catch(x){}}
+  }catch(x){}},0)});
  function resetBy(){const r=$('#resetBtn'),rd=$('#redo');if(r&&rd&&rd.nextElementSibling!==r){rd.after(r);r.setAttribute('aria-label','Reset this step’s settings (your photos stay; Undo brings them back)')}}
+ /* a collection's example photos show the look; they are not printable, so Next (to the border, the Print shop or any later step) waits
+    until they are swapped for the customer's own photos (Louis, 30 Dec 2026) */
+ function examples(){let n=0;try{const b=document.body,m=b.classList.contains('ph-shop')?'':(document.querySelector('#mB:not([hidden])')?'B':document.querySelector('#mL:not([hidden])')?'L':'');
+  if(m==='L'&&window.__wSample)n=leaves(__P2.L().root).filter(l=>__wSample.has(l.img)).length;else if(m==='B')n=__T.BF().filter(f=>f&&typeof f.name==='string'&&f.name.startsWith('__ex-')).length}catch(e){}return n}
+ document.addEventListener('click',e=>{const nx=e.target.closest&&e.target.closest('#phNext');if(!nx||!document.body.classList.contains('ph-guided'))return;if(document.body.dataset.phs==='layout')return;
+  const n=examples();if(!n)return;e.preventDefault();e.stopImmediatePropagation();
+  const sh=$('#p2Sheet');if(!sh||!sh.firstChild)return;const d=sh.firstChild;
+  d.innerHTML=`<h2>Add your own <i>photos.</i></h2><p>The example photo${n>1?'s show':' shows'} the look. Swap in your own photo${n>1?'s':''} to carry on: tap <b>Clear the examples</b> and add yours, or tap a photo on the print and choose <b>Replace</b>.</p><p>Example photos can’t be printed.</p><div class="p2acts"><button type="button" class="p2btn p2go" data-x="ok">OK</button></div>`;
+  d.onclick=x=>{if(x.target.closest('[data-x]'))sh.hidden=true};sh.hidden=false;setTimeout(()=>{const b=d.querySelector('[data-x]');b&&b.focus()},30)},true);
  setInterval(()=>{sync();shopPin();lastRm();stale();chains();resetBy()},350);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button.link[data-link]'))setTimeout(chains,0)});addEventListener('resize',sync);
  /* Safari's bars coming and going change the visible height: lay the page out again for it (once per change) */
  if(window.visualViewport){let h=Math.round(visualViewport.height),t=0;visualViewport.addEventListener('resize',()=>{const n=Math.round(visualViewport.height);if(Math.abs(n-h)<2)return;h=n;clearTimeout(t);t=setTimeout(()=>{try{dispatchEvent(new Event('resize'))}catch(e){}},120)})}
