@@ -1481,7 +1481,7 @@ function info(){const dp=lDpi(),cm=v=>(v/dp*2.54).toFixed(1),inch=v=>(v/dp).toFi
 function overlay(){const ov=$('#lOv'),auto=L.ratio==='auto';ov.className='ov '+(auto?'auto':'fixed');
  const tip=(s)=>({t:'Add a photo above within this space',b:'Add a photo below within this space',l:'Add a photo on the left within this space',r:'Add a photo on the right within this space'})[s];
  ov.innerHTML=G.cells.map((c,i)=>`<div class="cell${swapFrom===c.n||selN===c.n?' sel':''}" data-i="${i}" style="left:${c.ox*sc}px;top:${c.oy*sc}px;width:${c.ow*sc}px;height:${c.oh*sc}px">`+
-  (c.ow*sc>=190&&c.oh*sc>=110?`<div class="tools"><button data-a="swap" title="Swap with another photo" aria-label="Swap">${IC.swap}</button><button data-a="rep" title="Replace photo" aria-label="Replace">${IC.rep}</button><button data-a="del" title="Remove photo" aria-label="Remove">${IC.del}</button></div>`:'')+
+  (c.ow*sc>=112&&c.oh*sc>=44?`<div class="tools${c.ow*sc<190||c.oh*sc<110?' tsm':''}"><button data-a="swap" title="Swap with another photo" aria-label="Swap">${IC.swap}</button><button data-a="rep" title="Replace photo" aria-label="Replace">${IC.rep}</button><button data-a="del" title="Remove photo" aria-label="Remove">${IC.del}</button></div>`:'')+
   (c.ow*sc>=70&&c.oh*sc>=60?['t','r','b','l'].map(s=>`<button class="add ${s}" data-a="add" data-s="${s}" title="${tip(s)}" aria-label="${tip(s)}">${IC.plus}</button>`).join(''):'')+`</div>`).join('')+
   (auto?'':G.divs.map((d,i)=>{const hit=12,x=d.x*sc,y=d.y*sc,w=d.w*sc,h=d.h*sc;
    return d.dir==='r'?`<div class="dv r" data-d="${i}" style="left:${x+w/2-hit/2}px;top:${y}px;width:${hit}px;height:${h}px" title="Drag to resize"></div>`
@@ -6706,7 +6706,7 @@ function go(step){const p=__ph.pg(),S=__ph.STEPS[p],i=S.findIndex(s=>s[0]===step
 function toolTap(t){const s=P().selN();if(!s&&t!=='move'){toastP('Tap a photo first.');return}
  if(t==='swap'){if(P().swapFrom()){try{cancelSwap()}catch(e){}}else{P().setSwap(s);try{P().overlay()}catch(e){}}refresh();return}
  if(t==='replace'){const i=lvs().indexOf(s);pickFor(i);return}
- if(t==='remove'){if(isEmp(s.img))return;snap(true);makeEmpty(s,1);try{removeUnused()}catch(e){}update();toastP('Photo removed. Its space is ready for another.');refresh();return}
+ if(t==='remove'){/* a photo: take it out, the space stays. An empty space: Remove takes the space away (Louis, 30 Dec 2026) */if(isEmp(s.img)){if(lvs().length<=1){toastP('This is the last space in your layout.');return}try{removeLeaf(s)}catch(e){return}try{P().setSel(null)}catch(e){}refresh();toastP('Space removed. Undo brings it back.');return}snap(true);makeEmpty(s,1);try{removeUnused()}catch(e){}update();toastP('Photo removed. Press Remove again to take away its space too.');refresh();return}
  tool=t;refresh()}
 function moveBy(d){const s=P().selN(),L=Lr();if(!s||!L)return;snap(true);const auto=L.ratio==='auto',sz=s.s||1,cl=v=>Math.max(0,Math.min(1,v));
  if(d==='reset'){s.px=s.py=.5;s.z=1;delete s.s;s.ax=s.ay=.5}
@@ -7408,6 +7408,7 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
   setInterval(()=>{const L=document.getElementById('tabL'),B=document.getElementById('tabB');if(!L||!B)return;const on=document.body.dataset.phs==='look'&&L.getAttribute('aria-selected')==='true';B.classList.toggle('tyon',on);L.classList.toggle('tyoff',on)},300)}
  /* a collection's own settings are forgotten once the start page opens again */
  setInterval(()=>{if(document.body.classList.contains('starting'))window.__tyColSet=null},500);
+ {const st=document.createElement('style');st.textContent='#lOv .cell .tools.tsm{top:5px!important;right:5px!important;gap:2px!important}#lOv .cell .tools.tsm button{width:24px!important;height:24px!important;border-radius:6px!important}#lOv .cell .tools.tsm svg{width:13px!important;height:13px!important}';document.head.appendChild(st)}
 })();
 </script>
 
