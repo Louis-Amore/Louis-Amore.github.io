@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta name="robots" content="noindex,nofollow">
-<script>/* PRIVATE TEST PAGE (V5, for Louis's iPhone test): payments and orders are switched off here; prices still come from the real price check */
+<script>/* PRIVATE TEST PAGE (for Louis's iPhone test): payments and orders are switched off here; prices still come from the real price check */
 (()=>{const f=window.fetch.bind(window),off=/\/api\/(order|pay|upload|handoff)/;window.fetch=(u,o)=>{const s=String(u&&u.url||u);if(off.test(s))return Promise.reject(new Error('Test page: payments are switched off'));return f(u,o)};
  const x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){if(off.test(String(u)))throw new Error('Test page: payments are switched off');return x.apply(this,arguments)};
  const n=navigator.sendBeacon&&navigator.sendBeacon.bind(navigator);if(n)navigator.sendBeacon=(u,d)=>off.test(String(u))?false:n(u,d);
@@ -1543,6 +1543,7 @@ let swapFrom=null;
 function banner(t){const b=$('#lBanner');b.hidden=!t;if(t)b.textContent=t}
 function cancelSwap(){swapFrom=null;banner(null);if(G)overlay()}
 const ov=$('#lOv');
+ov.addEventListener('click',e=>{const d=window.__yDown;if(!d||d[0]==='mouse'||e.target.closest('button'))return;const cell=e.target.closest('.cell');if(!cell||!G||!G.cells[+cell.dataset.i])return;if(Math.hypot(e.clientX-d[1],e.clientY-d[2])>30)return;const n=G.cells[+cell.dataset.i].n;if(window.__yIsEmpty&&__yIsEmpty(n)&&window.__yEmptyPick)__yEmptyPick(n)});
 ov.addEventListener('click',e=>{const btn=e.target.closest('button');const cell=e.target.closest('.cell');if(!btn||!cell)return;e.stopPropagation();
  const n=G.cells[+cell.dataset.i].n,a=btn.dataset.a;
  if(a==='add')pick(false,f=>addFiles(n,btn.dataset.s,f));
@@ -1558,7 +1559,7 @@ ov.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'
  if(dv){const d=G.divs[+dv.dataset.d];drag={kind:'div',d,x0:e.clientX,y0:e.clientY,sizes:d.sizes.slice()};snap(true);dv.setPointerCapture(e.pointerId);e.preventDefault();return}
  const cell=e.target.closest('.cell');if(!cell)return;const c=G.cells[+cell.dataset.i];
  if(swapFrom){if(swapFrom!==c.n)(window.swap||swap)(swapFrom,c.n);cancelSwap();return}
- const p2m=!!(window.__p2&&window.tychPhone&&tychPhone());drag={kind:p2m?'pan':L.ratio==='auto'?'swap':'pan',p2m,c,cell,x0:e.clientX,y0:e.clientY,px:c.n.px,py:c.n.py,ax:c.n.ax??.5,ay:c.n.ay??.5,moved:false};cell.setPointerCapture(e.pointerId);e.preventDefault();if(e.pointerType!=='mouse'&&!p2m){const me=drag;me.hold=setTimeout(()=>{if(drag===me&&!me.moved){me.kind='swap';me.moved=true;me.cell.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}},420)}});
+ const p2m=!!(window.__p2&&window.tychPhone&&tychPhone());window.__yDown=[e.pointerType,e.clientX,e.clientY];drag={kind:p2m?'pan':L.ratio==='auto'?'swap':'pan',p2m,pt:e.pointerType,c,cell,x0:e.clientX,y0:e.clientY,px:c.n.px,py:c.n.py,ax:c.n.ax??.5,ay:c.n.ay??.5,moved:false};cell.setPointerCapture(e.pointerId);e.preventDefault();if(e.pointerType!=='mouse'&&!p2m){const me=drag;me.hold=setTimeout(()=>{if(drag===me&&!me.moved){me.kind='swap';me.moved=true;me.cell.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}},420)}});
 ov.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
  if(drag.kind==='div'){const d=drag.d,i=d.i,delta=(d.dir==='r'?dx:dy)/sc,s=drag.sizes.slice(),min=30;
   const tot=s[i]+s[i+1];s[i]=clamp(s[i]+delta,min,tot-min);s[i+1]=tot-s[i];
@@ -1573,7 +1574,7 @@ ov.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x0
 window.tychCancelDrag=()=>{if(!drag)return;const d=drag;drag=null;clearTimeout(d.hold);if(d.cell)d.cell.classList.remove('lift');if(d.kind==='pan'&&d.moved){d.c.n.px=d.px;d.c.n.py=d.py;if(d.p2m){d.c.n.ax=d.ax;d.c.n.ay=d.ay}requestAnimationFrame(update)}};
 const endDrag=e=>{if(!drag)return;const d=drag;drag=null;clearTimeout(d.hold);
  if(d.kind==='div'){update();return}
- if(!d.moved&&(d.kind==='swap'||d.kind==='pan')){d.cell.classList.remove('lift');selectCell(d.c.n);return}
+ if(d.pt!=='mouse'&&window.__yIsEmpty&&__yIsEmpty(d.c.n)){d.cell.classList.remove('lift');return}if(!d.moved&&(d.kind==='swap'||d.kind==='pan')){d.cell.classList.remove('lift');selectCell(d.c.n);return}
  if(d.kind==='swap'&&d.moved){const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');d.cell.classList.remove('lift');
   if(t&&t!==d.cell)swap(d.c.n,G.cells[+t.dataset.i].n);else overlay()}
  else if(d.kind==='pan'&&d.moved){persist();if(d.p2m){selN=d.c.n;update();try{window.__p2.sel&&window.__p2.sel(d.c.n)}catch(x){}}}};
@@ -4565,7 +4566,7 @@ body:not(.ph) #phMag{display:none!important}
 #lOv .yemp span{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:clamp(10px,7cqmin,19px);line-height:1.1;color:#6f6a62;white-space:nowrap}
 @container (max-width:70px){#lOv .yemp span{display:none}}`;document.head.appendChild(st)}}
  /* clicking an empty box opens the photo picker and fills that box; more photos fill the other empty boxes (Louis, 26 Dec 2026) */
- window.__yEmptyPick=n=>{if(!n||!isEmp(n.img))return false;try{if(selN){selN=null;lSelSync(true);overlay()}}catch(x){}
+ window.__yIsEmpty=n=>!!(n&&isEmp(n.img));window.__yEmptyPick=n=>{if(!n||!isEmp(n.img))return false;try{if(selN){selN=null;lSelSync(true);overlay()}}catch(x){}
   pick(false,async f=>{const ids=await loadMany(f);if(!ids.length)return;snap(true);const box=[n,...leaves(L.root).filter(l=>l!==n&&isEmp(l.img))];
    ids.slice(0,box.length).forEach((id,j)=>{const l=box[j];l.img=id;l.px=l.py=.5;l.z=1;delete l.s;delete l.ax;delete l.ay});try{removeUnused()}catch(x){}update();try{smpBar()}catch(x){}});return true};
  /* the layout's border settings, the same as the Border panel (Louis, 26 Dec 2026): colour White / Black / Custom and border width up front,
@@ -6436,6 +6437,8 @@ function applyArr(n,k,a){const L=Lr();const hasEngine={2:['side','stack','bigsm'
  else{const tree=k==='stack'?{t:'c',k:a}:k==='top'?{t:'c',k:[a[0],{t:'r',k:a.slice(1)}]}:{t:'r',k:a};L.root=norm(tree);const was=L.ratio;L.ratio='auto';try{eqLay(k)}catch(e){}if(was&&was!=='auto'&&!['bigsm','bigtop'].includes(k))L.ratio=was;try{syncL()}catch(e){}L.warr=k;L.arr='w'}
  L.p2n=n;L.p2k=k}
 /* fill one numbered space with a file, or the empty spaces in order with several */
+/* also used by the desktop step-1 picture (desktop.inc.html) */
+window.__p2FillFrom=(i,f)=>fillFrom(i,f);
 async function fillFrom(start,files){files=files.filter(f=>f&&/^image\//.test(f.type||'image/'));if(!files.length)return;
  const ids=await P().loadMany(files);if(!ids.length){toastP('That photo couldn’t be opened. Please try another.');return}
  const ls=lvs();snap(true);const sh=keepShares();let order=[];if(start!=null){order.push(start);ls.forEach((l,i)=>{if(i!==start&&isEmp(l.img))order.push(i)})}else ls.forEach((l,i)=>{if(isEmp(l.img))order.push(i)});
@@ -6560,7 +6563,8 @@ function refresh(){if(!placed)return;const L=Lr();const ls=lvs(),n=ls.length,f=l
  {const s=P().selN();let i=s?ls.indexOf(s):-1;if(i<0&&any){const k=ls.findIndex(l=>!isEmp(l.img));if(k>=0){P().setSel(ls[k]);i=k;if(!window.__p2ov){window.__p2ov=1;try{P().overlay()}catch(e){}setTimeout(()=>{window.__p2ov=0},400)}}}$('#p2EditN').textContent=`Editing photo ${i+1}`;
   const sw=P().swapFrom();swapPill(!!sw);$$('#p2Tools [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==='swap'?!!sw:b.dataset.t===tool&&!sw));
   $('#p2Move').hidden=tool!=='move';$('#p2Add').hidden=!isCustom()&&!(window.__p2AddAlways);
-  const sel=P().selN();if(sel&&document.activeElement!==$('#p2Size')&&document.activeElement!==$('#p2SizeN')){const v=Math.max(40,Math.min(200,Math.round((sel.s||1)*(sel.z||1)*100)));$('#p2Size').value=v;$('#p2SizeN').value=v}
+  {const mn=String(minSize());['#p2Size','#p2SizeN'].forEach(q=>{const e=$(q);if(e&&e.min!==mn)e.min=mn});try{const ls=lvs();if(ls.length===1&&ls[0].s<1){delete ls[0].s;update()}}catch(x){}}
+  const sel=P().selN();if(sel&&document.activeElement!==$('#p2Size')&&document.activeElement!==$('#p2SizeN')){const v=Math.max(minSize(),Math.min(200,Math.round((sel.s||1)*(sel.z||1)*100)));$('#p2Size').value=v;$('#p2SizeN').value=v}
   {const L=Lr(),s=P().selN(),still=L&&L.ratio==='auto'&&s&&Math.abs((s.s||1)-1)<.005;$$('#p2Move [data-mv]:not([data-mv=reset])').forEach(b=>b.disabled=!!still);const mn=$('#p2MvNote');mn.textContent=still?'In Original the whole photo shows. Make it larger to zoom in, or smaller to move it in its space.':'';mn.hidden=!still}}
  const auto=L&&L.ratio==='auto',zoomed=lvs().map((l,i)=>(l.s||1)>1.001&&!isEmp(l.img)?i+1:0).filter(Boolean);$('[data-a=nocrop]').setAttribute('aria-checked',!!auto&&!zoomed.length);
  {const sm=$('#p2NoCropS');sm.textContent=auto&&zoomed.length?`Photo ${zoomed.join(' and ')} ${zoomed.length>1?'are':'is'} zoomed in, so part ${zoomed.length>1?'of them is':'of it is'} cropped. Turn on to show ${zoomed.length>1?'them':'it'} whole.`:'Keep the whole photo visible'}
@@ -6648,9 +6652,12 @@ function moveBy(d){const s=P().selN(),L=Lr();if(!s||!L)return;snap(true);const a
  else if(auto){if(sz<=1.005){update();refresh();return}const k=.12;if(d==='l')s.ax=cl((s.ax??.5)+k);if(d==='r')s.ax=cl((s.ax??.5)-k);if(d==='u')s.ay=cl((s.ay??.5)+k);if(d==='d')s.ay=cl((s.ay??.5)-k)}
  else{const k=.12;if(d==='l')s.px=cl((s.px??.5)+k);if(d==='r')s.px=cl((s.px??.5)-k);if(d==='u')s.py=cl((s.py??.5)+k);if(d==='d')s.py=cl((s.py??.5)-k)}
  update();refresh()}
-function setSize(v){const s=P().selN();if(!s)return;v=Math.max(40,Math.min(200,+v||100));if(Math.abs((s.s||1)*100-v)<.01&&(s.z||1)===1)return;sizeSnap();s.s=v/100;s.z=1;if(v===100)delete s.s;update()}
-document.addEventListener('input',e=>{if(e.target.id==='p2Size'){$('#p2SizeN').value=e.target.value;setSize(e.target.value)}else if(e.target.id==='p2SizeN'){if(e.target.value)$('#p2Size').value=Math.max(40,Math.min(200,e.target.value));setSize(e.target.value)}});
-document.addEventListener('change',e=>{if(e.target.id==='p2SizeN'){const v=Math.max(40,Math.min(200,+e.target.value||100));e.target.value=v;$('#p2Size').value=v;setSize(v)}});
+/* one photo on its own (Create my own layout): the print is the photo, so it is never made smaller than its space (that left a second
+   white edge inside the border; Louis, 30 Dec 2026); with two or more photos, smaller is still possible as before */
+function minSize(){try{return lvs().length===1?100:40}catch(e){return 40}}
+function setSize(v){const s=P().selN();if(!s)return;v=Math.max(minSize(),Math.min(200,+v||100));if(Math.abs((s.s||1)*100-v)<.01&&(s.z||1)===1)return;sizeSnap();s.s=v/100;s.z=1;if(v===100)delete s.s;update()}
+document.addEventListener('input',e=>{if(e.target.id==='p2Size'){$('#p2SizeN').value=e.target.value;setSize(e.target.value)}else if(e.target.id==='p2SizeN'){if(e.target.value)$('#p2Size').value=Math.max(minSize(),Math.min(200,e.target.value));setSize(e.target.value)}});
+document.addEventListener('change',e=>{if(e.target.id==='p2SizeN'){const v=Math.max(minSize(),Math.min(200,+e.target.value||100));e.target.value=v;$('#p2Size').value=v;setSize(v)}});
 let sizeEd=false;const sizeSnap=()=>{if(!sizeEd){sizeEd=true;try{snap(true)}catch(x){}}};
 ['change','blur','pointerup'].forEach(t=>document.addEventListener(t,e=>{if(e.target&&(e.target.id==='p2Size'||e.target.id==='p2SizeN'))setTimeout(()=>{sizeEd=false},0)},true));
 function setShape(r){const L=Lr();if(!L)return;if(r==='auto'){if(L.ratio!=='auto'){const b=$('#lNoCrop');if(b)b.click()}}else{const t=$(`#eShape .tile[data-ratio="${r}"]`);if(t)t.click()}setTimeout(refresh,60)}
@@ -6900,6 +6907,12 @@ html body.ph.dk #p2SwapPill button{min-height:36px!important;padding:6px 14px!im
 #dkPre .pp i.s1{border:2px solid #6b9aae}#dkPre .pp i.s1 b{background:#56869b}
 #dkPre .pp i span{display:grid;gap:5px;justify-items:center}#dkPre .pp i span em{font-style:normal;font-size:27px;line-height:1}
 html body:not(.dk) #dkPre,html body:not(.dk) .dkNote{display:none!important}
+/* step 1: only the chosen arrangement shows on the stage; the print being made (and its numbers) waits underneath (Louis, 30 Dec 2026:
+   after Back, its numbers showed through above the picture) */
+html body.ph.dk[data-phs=layout] #lStage #lBoard,html body.ph.dk[data-phs=layout] #lOv{visibility:hidden!important}
+/* each space of the step-1 picture can be clicked: the photo picker opens, and the photos go into that space (and the next empty ones) */
+#dkPre .pp i{cursor:pointer;pointer-events:auto}#dkPre .pp i:hover{background:#eef3f3;border-color:#6b9aae}
+#dkPre .pp i:focus-visible{outline:3px solid #7cb3c8;outline-offset:2px}
 /* the controls: the phone's own parts at a desktop size */
 html body.ph.dk .p2tile{min-height:118px}
 html body.ph.dk #p2LayTiles .p2tile svg.p2d{width:min(92%,138px)!important;height:65px!important}
@@ -6991,16 +7004,24 @@ html body.ph.dk #yLast .ylcard{grid-column:2!important;grid-row:4!important;marg
   const t=k==='layout'?'Choose an arrangement on the right. Your template is ready to fill.':k==='look'?'Your print updates as you change the border.':filled?'Click a numbered photograph to select it. Drag to reposition.':'Click a numbered space to choose its photo.';
   if(n.textContent!==t)n.textContent=t;
   /* the line sits just under the print (desktop audit V1); with nothing drawn yet it stays at the foot of the stage */
-  const art=[...st.querySelectorAll(p==='layout'?'#dkPre:not([hidden])>.pp,#lCv':'#p2BArt:not([hidden]) .p2pp,#bView canvas,canvas')].find(e=>e.offsetParent&&e.getBoundingClientRect().height>20);
+  const pp=p==='layout'&&st.querySelector('#dkPre:not([hidden])>.pp'),art=pp||[...st.querySelectorAll(p==='layout'?'#lCv':'#p2BArt:not([hidden]) .p2pp,#bView canvas,canvas')].find(e=>e.offsetParent&&e.getBoundingClientRect().height>20);
   if(art){const sr=st.getBoundingClientRect(),ar=art.getBoundingClientRect(),top=Math.round(ar.bottom-sr.top+st.scrollTop+16);if(top<st.clientHeight-24){n.style.top=top+'px';n.style.bottom='auto'}else{n.style.top='';n.style.bottom=''}}else{n.style.top='';n.style.bottom=''}})}
  /* step 1: the chosen arrangement, drawn on the stage, numbered and empty */
- function pre(){const st=$('#lStage');if(!st)return;let p=$('#dkPre');if(!p){p=document.createElement('div');p.id='dkPre';p.setAttribute('aria-hidden','true');st.appendChild(p)}
+ function pre(){const st=$('#lStage');if(!st)return;let p=$('#dkPre');if(!p){p=document.createElement('div');p.id='dkPre';st.appendChild(p);
+   /* a click (or Enter) on a space: the picker opens straight away (in the click itself, as browsers need), then the layout is used and
+      the chosen photos go into that space first and the other empty spaces after */
+   const inp=document.createElement('input');inp.type='file';inp.accept='image/*,.jpg,.jpeg,.png,.webp,.heic';inp.multiple=true;inp.hidden=true;inp.id='dkPreIn';document.body.appendChild(inp);
+   const go=i=>{inp.value='';inp.dataset.i=i;inp.click()};
+   p.addEventListener('click',e=>{const c=e.target.closest('.pp i[data-i]');if(c)go(+c.dataset.i)});
+   p.addEventListener('keydown',e=>{const c=e.target.closest('.pp i[data-i]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(+c.dataset.i)}});
+   inp.addEventListener('change',()=>{const f=[...inp.files],i=+inp.dataset.i||0;if(!f.length)return;const nx=$('#phNext');if(nx)nx.click();const t0=Date.now();
+    const fill=()=>{let ok=false;try{ok=document.body.dataset.phs==='photos'&&leaves(__P2.L().root).length>i}catch(x){}if(!ok&&Date.now()-t0<4000)return setTimeout(fill,120);setTimeout(()=>{try{window.__p2FillFrom&&__p2FillFrom(i,f)}catch(x){}},450)};fill()})}
   const on=dk()&&document.body.classList.contains('ph-guided')&&document.body.dataset.phs==='layout'&&!$('#mL').hidden;p.hidden=!on;if(!on)return;
   const vis=$$('#p2LayTiles .p2tile').filter(t=>t.offsetParent),sel=vis.find(t=>t.getAttribute('aria-pressed')==='true')||vis[0];if(!sel)return;const svgR=sel.querySelectorAll('svg.p2d rect');if(!svgR.length)return;
   const key=sel.dataset.k+'|'+svgR.length;if(p.dataset.k===key)return;p.dataset.k=key;
   const bx=[...svgR].map(r=>[(+r.getAttribute('x')-10)/2,+r.getAttribute('y')-10,(+r.getAttribute('width')+3)/2,+r.getAttribute('height')+3]);
   let L=null;try{L=__P2.L()}catch(e){}const ar=(L&&L.ratio&&L.ratio!=='auto')?(()=>{try{return __P2.ratioVal(L.ratio)}catch(e){return 1.5}})():1.5;
-  const pad=2.2,gap=.6;p.innerHTML=`<div class="pp" style="aspect-ratio:${ar}">${bx.map(([x,y,w,h],i)=>`<i class="${i?'':'s1'}" style="left:calc(${x}% + ${pad*(1-x/50)}% + ${x?gap/2:0}%);top:calc(${y}% + ${pad*(1-y/50)}% + ${y?gap/2:0}%);width:calc(${w}% - ${pad*2*w/100}% - ${(x?gap/2:0)+(x+w<99?gap/2:0)}%);height:calc(${h}% - ${pad*2*h/100}% - ${(y?gap/2:0)+(y+h<99?gap/2:0)}%)"><b>${i+1}</b><span><em>+</em>Add photo</span></i>`).join('')}</div>`;
+  const pad=2.2,gap=.6;p.innerHTML=`<div class="pp" style="aspect-ratio:${ar}">${bx.map(([x,y,w,h],i)=>`<i class="${i?'':'s1'}" style="left:calc(${x}% + ${pad*(1-x/50)}% + ${x?gap/2:0}%);top:calc(${y}% + ${pad*(1-y/50)}% + ${y?gap/2:0}%);width:calc(${w}% - ${pad*2*w/100}% - ${(x?gap/2:0)+(x+w<99?gap/2:0)}%);height:calc(${h}% - ${pad*2*h/100}% - ${(y?gap/2:0)+(y+h<99?gap/2:0)}%)" data-i="${i}" role="button" tabindex="0" aria-label="Space ${i+1}: add a photo"><b>${i+1}</b><span><em>+</em>Add photo</span></i>`).join('')}</div>`;
   const pp=p.firstChild,fit=()=>{const W=st.clientWidth-84,H=st.clientHeight-127;let w=Math.min(W,740),h=w/ar;if(h>H){h=H;w=h*ar}pp.style.width=w+'px'};fit()}
  /* Print shop on desktop: "Make it real." over "How big should it be?" (the phone keeps its own wording) */
  function tapWords(){const c=$('#mP .yscol1');if(!c)return;const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(x.nodeValue.includes('Tap another print below to put it on the wall'))x.nodeValue=x.nodeValue.replace('Tap another print below to put it on the wall','Choose another print above to see it on the wall')}}
@@ -7079,6 +7100,15 @@ html body.dk #tyMore button{font-family:"Schibsted DK","Schibsted Grotesk",Arial
 #yLast .ylrows>div.tyrow>span:first-child{display:flex;flex-direction:column;align-items:flex-start}
 #yLast .tybusy{margin:8px 0 0;font-size:13.5px;color:#376e84}
 #yLast .ylrows .tyrm:disabled{opacity:.45;cursor:default}
+/* "Link all sides" (Advanced border settings): a joined chain when the sides change together, a broken chain when each side has its own
+   width; on = the approved pale-blue selected state, off = a plain light button (Louis, 30 Dec 2026) */
+html body button.link[data-link]{width:40px;min-width:40px;height:34px;border:1px solid #d9dcd4!important;background:#fff!important;color:#7b847c!important}
+html body button.link[data-link][aria-pressed=true]{background:#e0edf0!important;border-color:#6b9aae!important;color:#376e84!important;box-shadow:inset 0 0 0 1px #6b9aae}
+html body button.link[data-link] svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body button.link[data-link]:focus-visible{outline:3px solid #7cb3c8;outline-offset:2px}
+/* Reset (this page's settings; photos stay, Undo brings them back) sits next to Undo and Redo, in their styling (Louis, 30 Dec 2026) */
+html body.ph header.top #resetBtn{display:inline-flex!important;order:1!important}
+html body.ph:not(.dk) header.top #resetBtn{align-items:center}
 </style>
 <script>
 (()=>{const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
@@ -7183,7 +7213,13 @@ html body.dk #tyMore button{font-family:"Schibsted DK","Schibsted Grotesk",Arial
  /* Undo on the "removed" message while the review is open: the same safeguards, then the review with the print back */
  document.addEventListener('click',e=>{const y=$('#yLast');if(!y||y.hidden)return;const u=e.target.closest&&e.target.closest('button,a');if(!u||u.closest('#yLast')||!/^\s*Undo\s*$/.test(u.textContent))return;
   const n0=ids().length,was=busy;lock(true);setTimeout(()=>{if(ids().length!==n0)redraw();else if(!was)lock(false)},200)},true);
- setInterval(()=>{sync();shopPin();lastRm();stale()},350);addEventListener('resize',sync);
+ /* the chain shows whether the sides are linked */
+ const LINKED='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  BROKEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><path d="M8 2v3M2 8h3M16 19v3M19 16h3"/></svg>';
+ function chains(){$$('button.link[data-link]').forEach(b=>{const on=b.getAttribute('aria-pressed')==='true',k=on?'on':'off';if(b.dataset.ty===k)return;b.dataset.ty=k;b.innerHTML=on?LINKED:BROKEN;
+  const t=on?'Sides linked: all four change together. Click to set each side on its own':'Sides not linked: each side has its own width. Click to link them';b.title=t;b.setAttribute('aria-label',t)})}
+ function resetBy(){const r=$('#resetBtn'),rd=$('#redo');if(r&&rd&&rd.nextElementSibling!==r){rd.after(r);r.setAttribute('aria-label','Reset this step’s settings (your photos stay; Undo brings them back)')}}
+ setInterval(()=>{sync();shopPin();lastRm();stale();chains();resetBy()},350);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button.link[data-link]'))setTimeout(chains,0)});addEventListener('resize',sync);
  /* Safari's bars coming and going change the visible height: lay the page out again for it (once per change) */
  if(window.visualViewport){let h=Math.round(visualViewport.height),t=0;visualViewport.addEventListener('resize',()=>{const n=Math.round(visualViewport.height);if(Math.abs(n-h)<2)return;h=n;clearTimeout(t);t=setTimeout(()=>{try{dispatchEvent(new Event('resize'))}catch(e){}},120)})}
 })();
