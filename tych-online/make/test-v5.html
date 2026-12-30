@@ -7409,6 +7409,12 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
  /* a collection's own settings are forgotten once the start page opens again */
  setInterval(()=>{if(document.body.classList.contains('starting'))window.__tyColSet=null},500);
  {const st=document.createElement('style');st.textContent='#lOv .cell .tools.tsm{top:5px!important;right:5px!important;gap:2px!important}#lOv .cell .tools.tsm button{width:24px!important;height:24px!important;border-radius:6px!important}#lOv .cell .tools.tsm svg{width:13px!important;height:13px!important}';document.head.appendChild(st)}
+ /* Louis's test (22): until Prodigi confirms edge-to-edge printing, a Print only print says plainly that it keeps a 1 cm white edge */
+ {const st=document.createElement('style');st.textContent='.tyedge{margin:8px 0 0;font-size:13px;line-height:1.45;color:#4a514b}';document.head.appendChild(st)
+  setInterval(()=>{let S=[];try{S=__T.SHOP()}catch(e){return}document.querySelectorAll('#pList .pitem').forEach(it=>{const k=+it.dataset.i,x=S[k],fin=it.querySelector('.pfin');let n=it.querySelector('.tyedge');
+   const want=!!(x&&fin&&(x.finish|0)===0);if(!want){if(n)n.remove();return}
+   if(!n){n=document.createElement('p');n.className='tyedge';n.textContent='Print only prints keep a 1 cm white edge round the paper, so nothing is lost when the print is cut.'}
+   const host=fin.parentElement&&fin.parentElement.classList.contains('pitem')?fin:fin.closest('div')||fin;if(n.previousElementSibling!==host)host.after(n)})},600)}
 })();
 </script>
 
