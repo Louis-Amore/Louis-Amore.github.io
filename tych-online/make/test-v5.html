@@ -6506,7 +6506,11 @@ async function fillFrom(start,files){files=files.filter(f=>f&&/^image\//.test(f.
  const ls=lvs();snap(true);const sh=keepShares();let order=[];if(start!=null){order.push(start);ls.forEach((l,i)=>{if(i!==start&&isEmp(l.img))order.push(i)})}else ls.forEach((l,i)=>{if(isEmp(l.img))order.push(i)});
  let used=0;ids.forEach((id,j)=>{const i=order[j];if(i==null)return;const l=ls[i];l.img=id;l.px=l.py=.5;l.z=1;delete l.s;delete l.ax;delete l.ay;used++});
  putBackShares(sh);try{removeUnused()}catch(e){}update();
- if(ids.length>used)toastP(`${ids.length-used} photo${ids.length-used>1?'s':''} didn’t fit. Change the layout to add more.`);
+ if(ids.length>used){/* more photos than spaces: each extra photo gets a new space of its own (Louis, 30 Dec 2026), up to 9 photos in all */
+  const extra=files.slice(used),room=Math.max(0,9-ls.length),add=extra.slice(0,room);
+  if(add.length){const last=ls[ls.length-1];let G=null;try{G=P().G()}catch(e){}const side=G&&G.H>G.W?'b':'r';
+   try{await P().addFiles(last,side,add)}catch(e){}refresh();toastP(`${add.length} more space${add.length>1?'s':''} added for your extra photo${add.length>1?'s':''}. Change the layout to arrange them differently.`)}
+  if(extra.length>add.length)toastP(`${extra.length-add.length} photo${extra.length-add.length>1?'s':''} didn’t fit: a print holds up to 9 photos.`)}
  const first=ls[order[0]];if(first){P().setSel(first);try{selectCell(first)}catch(e){}}refresh()}
 const pickFor=(i)=>pick(false,f=>fillFrom(i,f.slice(0,i==null?99:Math.max(1,f.length))));
 const topScroll=()=>{const m=document.querySelector('main');if(m)m.scrollTop=0;window.scrollTo(0,0)};
@@ -7452,6 +7456,14 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
    let L=null;try{L=__T.L()}catch(x){}if(L&&L.ratio&&L.ratio!=='auto'&&b.dataset.phs==='layout')tpl=L.ratio;
    const t=document.querySelector('#p2LayTiles');if(!t)return;const h=[...t.parentElement.querySelectorAll('.p2hint')].find(x=>/arrangement works/i.test(x.textContent));
    if(h)h.classList.add('tyfithid');const anchor=h||t;if(anchor.nextElementSibling!==box)anchor.after(box);sync()},400)}
+ /* Louis's test (25): going Back to "Choose your layout" with photos in: desktop shows the print with your photos (not the empty
+    picture of the arrangement), and "Use this layout" keeps Originals if that is the choice (it used to switch back to a fixed shape) */
+ {const st=document.createElement('style');st.textContent='html body.ph.dk.typrefill[data-phs=layout] #dkPre{display:none!important}html body.ph.dk.typrefill[data-phs=layout] #lStage #lBoard,html body.ph.dk.typrefill[data-phs=layout] #lStage #lOv{visibility:visible!important}';document.head.appendChild(st)
+  const ownN=()=>{try{const ex=window.__wSample||new Set();return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith('__tychempty')&&!ex.has(l.img)).length}catch(e){return 0}};
+  const anyN=()=>{try{return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith('__tychempty')).length}catch(e){return 0}};
+  setInterval(()=>{document.body.classList.toggle('typrefill',document.body.dataset.phs==='layout'&&anyN()>0)},300);
+  const keep=()=>{[80,300,700].forEach(d=>setTimeout(()=>{let L=null;try{L=__T.L()}catch(x){}if(L&&L.root&&(window.__tyFit||'orig')==='orig'&&ownN()>0&&L.ratio!=='auto'){const o=document.querySelector('#lRatio button[data-ratio="auto"]');if(o)o.click()}},d))};
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#phNext,#p2LayTiles .p2tile,#p2Lay [data-n]');if(!t)return;if(document.body.dataset.phs!=='layout')return;keep()},true)}
 })();
 </script>
 
