@@ -3667,7 +3667,7 @@ async function loadCol(cid){const C=COLS[cid];if(!C)return;
   TPLSET=true;setTimeout(()=>{TPLSET=false},4000);
   {const t=$('#toast'),q=new MutationObserver(()=>{if(t.classList.contains('on')&&/Fresh start|Using your settings/.test(t.textContent))t.classList.remove('on')});if(t)q.observe(t,{childList:true,characterData:true,subtree:true,attributes:true});
    await addFiles(null,'r',files);setTimeout(()=>q.disconnect(),1500);if(t&&t.classList.contains('on')&&/Fresh start|Using your settings/.test(t.textContent))t.classList.remove('on')}
-  if(!L.root)return;
+  if(!L.root)return;L.ratio='auto';
   const ids=leaves(L.root).map(l=>l.img);ids.forEach(id=>window.__wSample.add(id));
   /* our photos in our order; applied again a moment later, after the maker's own first arrangement has run */
   const byName=n=>ids.find(id=>(IM.get(id)||{}).name===n+'.webp');
@@ -7079,7 +7079,7 @@ html body.ph.dk #yLast .ylcard{grid-column:2!important;grid-row:4!important;marg
   if(n.textContent!==t)n.textContent=t;
   /* the line sits just under the print (desktop audit V1); with nothing drawn yet it stays at the foot of the stage */
   const pp=p==='layout'&&st.querySelector('#dkPre:not([hidden])>.pp'),art=pp||[...st.querySelectorAll(p==='layout'?'#lCv':'#p2BArt:not([hidden]) .p2pp,#bView canvas,canvas')].find(e=>e.offsetParent&&e.getBoundingClientRect().height>20);
-  if(art){const sr=st.getBoundingClientRect(),ar=art.getBoundingClientRect(),ob=(()=>{const b=p==='layout'?st.querySelector('.oadd.b'):[...st.querySelectorAll('#bIbar,#bName')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height).sort((x,y)=>y.getBoundingClientRect().bottom-x.getBoundingClientRect().bottom)[0];const r=b&&b.offsetParent&&b.getBoundingClientRect();return r&&r.height?r.bottom:0})(),top=Math.round(Math.max(ar.bottom,ob)-sr.top+st.scrollTop+(ob?22:28));if(top<st.clientHeight-24){n.style.top=top+'px';n.style.bottom='auto'}else{n.style.top='';n.style.bottom=''}}else{n.style.top='';n.style.bottom=''}})}
+  if(art){const sr=st.getBoundingClientRect(),ar=art.getBoundingClientRect(),ob=(()=>{const b=p==='layout'?st.querySelector('.oadd.b'):[...st.querySelectorAll('#bIbar,#bName')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height).sort((x,y)=>y.getBoundingClientRect().bottom-x.getBoundingClientRect().bottom)[0];const r=b&&b.offsetParent&&b.getBoundingClientRect();return r&&r.height?r.bottom:0})(),top=Math.round(Math.max(ar.bottom,ob)-sr.top+st.scrollTop+(ob?22:28));if(top<st.clientHeight-24){n.style.top=top+'px';n.style.bottom='auto';n.style.visibility=''}else{n.style.top='';n.style.bottom='';n.style.visibility='hidden'}}else{n.style.top='';n.style.bottom='';n.style.visibility=''}})}
  /* step 1: the chosen arrangement, drawn on the stage, numbered and empty */
  function pre(){const st=$('#lStage');if(!st)return;let p=$('#dkPre');if(!p){p=document.createElement('div');p.id='dkPre';st.appendChild(p);
    /* a click (or Enter) on a space: the picker opens straight away (in the click itself, as browsers need), then the layout is used and
@@ -7424,11 +7424,18 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
  setInterval(()=>{const g=document.querySelector('#gs2:not([hidden])');if(!g)return;g.querySelectorAll('img[loading=lazy]').forEach(im=>{im.loading='eager';if(!im.complete){const s=im.src;im.src='';im.src=s}})},400);
  /* Louis's test (23): on a layout, BORDER at the top goes to the layout's border step and LAYOUT comes back to the photos
     (BORDER used to open the start page for the separate border route) */
- window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tabB,#tabL');if(!t)return;const b=document.body,L=document.getElementById('tabL');
-  if(b.classList.contains('starting')||b.classList.contains('phshop')||!L||L.getAttribute('aria-selected')!=='true')return;let has=false;try{has=!!__T.L().root}catch(x){}if(!has)return;const s=b.dataset.phs;
-  if(t.id==='tabB'&&s==='photos'){e.preventDefault();e.stopImmediatePropagation();const n=document.getElementById('phNext');if(n)n.click()}
-  else if(t.id==='tabB'&&s==='look'){e.preventDefault();e.stopImmediatePropagation()}
-  else if(t.id==='tabL'&&s==='look'){e.preventDefault();e.stopImmediatePropagation();const k=document.getElementById('phBack');if(k)k.click()}},true);
+ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tabB,#tabL');if(!t||window.__tyTabPass)return;const b=document.body;
+  if(b.classList.contains('starting'))return;let L=null,BF=[];try{L=__T.L();BF=__T.BF()||[]}catch(x){}
+  const shop=b.classList.contains('phshop'),s=b.dataset.phs,lay=!!(L&&L.root),filled=lay&&leaves(L.root).some(l=>l.img&&!String(l.img).startsWith('__tychempty'));
+  const layJourney=lay&&(shop?(window.__p2Mode!=='border'||!BF.length):document.getElementById('tabL').getAttribute('aria-selected')==='true');
+  if(!layJourney)return;e.preventDefault();e.stopImmediatePropagation();
+  const pass=el=>{window.__tyTabPass=true;try{el&&el.click()}finally{window.__tyTabPass=false}};const next=()=>pass(document.getElementById('phNext')),back=()=>pass(document.getElementById('phBack'));
+  if(t.id==='tabB'){if(!filled){try{toast('Add your photos first, then choose the border.')}catch(x){}return}
+   if(shop){pass(document.getElementById('tabL'));return}/* from the Print shop the layout opens on its border step */
+   if(s==='photos')next();else if(s==='layout'){next();setTimeout(()=>{if(document.body.dataset.phs==='photos')next()},700)}}
+  else{/* LAYOUT: your photos */
+   if(shop){pass(document.getElementById('tabL'));setTimeout(()=>{if(document.body.dataset.phs==='look')back()},700)}
+   else if(s==='look')back()}},true);
  /* Louis's test (24): "How should your photos fit?" on the Choose your layout step: Originals (each photo keeps its own shape,
     nothing cropped; chosen to start) or Fit the layout (the spaces keep the arrangement's shape, photos cropped a little).
     What is chosen here is what happens when the photos go in; "Don't crop my photos" can still change it later */
@@ -7449,13 +7456,17 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
   const ratio=r=>{const o=document.querySelector(`#lRatio button[data-ratio="${r}"]`);if(o)o.click()};
   const ownN=()=>{try{const ex=window.__wSample||new Set();return leaves(__T.L().root).filter(l=>l.img&&!String(l.img).startsWith('__tychempty')&&!ex.has(l.img)).length}catch(e){return 0}};
   box.addEventListener('click',e=>{const b=e.target.closest('[data-fit]');if(!b)return;window.__tyFit=b.dataset.fit;let L=null;try{L=__T.L()}catch(x){}
-   if(L&&L.root&&ownN()>0){if(b.dataset.fit==='orig'){if(L.ratio!=='auto')ratio('auto')}else if(L.ratio==='auto')ratio(tpl||'3:2')}sync()});
-  const sync=()=>{let L=null;try{L=__T.L()}catch(x){}const k=(L&&L.root&&ownN()>0)?(L.ratio==='auto'?'orig':'fit'):window.__tyFit;
+   const col=!!window.__tyColSet;if(L&&L.root&&(ownN()>0||col)){if(b.dataset.fit==='orig'){if(L.ratio!=='auto')ratio('auto')}else if(L.ratio==='auto'){
+    if(col){/* a collection keeps the shape it has now */let G=null;try{G=__T.G()}catch(x){}if(G&&G.W&&G.H){try{snap(true)}catch(x){}L.ratio=G.W+':'+G.H;try{syncL()}catch(x){}update()}}else ratio(tpl||'3:2')}}sync()});
+  const sync=()=>{let L=null;try{L=__T.L()}catch(x){}const k=(L&&L.root&&(ownN()>0||window.__tyColSet))?(L.ratio==='auto'?'orig':'fit'):window.__tyFit;
    box.querySelectorAll('[data-fit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fit===k)))};
   setInterval(()=>{const b=document.body;if(b.classList.contains('starting')){window.__tyFit='orig'}
    let L=null;try{L=__T.L()}catch(x){}if(L&&L.ratio&&L.ratio!=='auto'&&b.dataset.phs==='layout')tpl=L.ratio;
    const t=document.querySelector('#p2LayTiles');if(!t)return;const h=[...t.parentElement.querySelectorAll('.p2hint')].find(x=>/arrangement works/i.test(x.textContent));
-   if(h)h.classList.add('tyfithid');const anchor=h||t;if(anchor.nextElementSibling!==box)anchor.after(box);sync()},400)}
+   if(h)h.classList.add('tyfithid');
+   /* on a collection (which has no Choose your layout step) the choice sits on the photos step, above the tools */
+   const tools=document.querySelector('#p2Tools'),onCol=!!window.__tyColSet&&b.dataset.phs==='photos'&&tools;
+   if(onCol){if(tools.previousElementSibling!==box)tools.before(box)}else{const anchor=h||t;if(anchor.nextElementSibling!==box)anchor.after(box)}sync()},400)}
  /* Louis's test (25): going Back to "Choose your layout" with photos in: desktop shows the print with your photos (not the empty
     picture of the arrangement), and "Use this layout" keeps Originals if that is the choice (it used to switch back to a fixed shape) */
  {const st=document.createElement('style');st.textContent='html body.ph.dk.typrefill[data-phs=layout] #dkPre{display:none!important}html body.ph.dk.typrefill[data-phs=layout] #lStage{display:grid!important}html body.ph.dk.typrefill[data-phs=layout] #lStage #lBoard,html body.ph.dk.typrefill[data-phs=layout] #lStage #lOv{visibility:visible!important}';document.head.appendChild(st)
@@ -7464,6 +7475,9 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
   setInterval(()=>{document.body.classList.toggle('typrefill',document.body.dataset.phs==='layout'&&anyN()>0)},300);
   const keep=()=>{[80,300,700].forEach(d=>setTimeout(()=>{let L=null;try{L=__T.L()}catch(x){}if(L&&L.root&&(window.__tyFit||'orig')==='orig'&&ownN()>0&&L.ratio!=='auto'){const o=document.querySelector('#lRatio button[data-ratio="auto"]');if(o)o.click()}},d))};
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#phNext,#p2LayTiles .p2tile,#p2Lay [data-n]');if(!t)return;if(document.body.dataset.phs!=='layout')return;keep()},true)}
+ /* Louis's test (27): while a collection loads, it stays in Original every frame, so it never shows another shape first */
+ {const hold=()=>{if(document.documentElement.classList.contains('colload')&&(window.__tyFit||'orig')==='orig'){let L=null;try{L=__T.L()}catch(e){}if(L&&L.root&&L.ratio!=='auto'){L.ratio='auto';try{update()}catch(e){}}}requestAnimationFrame(hold)};requestAnimationFrame(hold)}
+ {const st=document.createElement('style');st.textContent='html.colload #lStage #lBoard,html.colload #lStage #lOv,html.colload #lStage .oadd{opacity:0!important;transition:none!important}html.colload #lStage::after{content:"Setting up your collection…";position:absolute;inset:0;display:grid;place-items:center;font:500 15px "Schibsted Grotesk",system-ui,sans-serif;color:#4a514b;z-index:6;pointer-events:none}#lStage #lBoard{transition:opacity .25s}';document.head.appendChild(st)}
 })();
 </script>
 
