@@ -3336,7 +3336,7 @@ const SHOP_MAX=10;let shopFullAt=0;
 function shopFull(){if(Date.now()-shopFullAt<4000)return;shopFullAt=Date.now();const go=()=>{try{startScr.close()}catch(e){}setMode('shop')};
  if(window.tychSheet)tychSheet({title:'Your Print shop is full',text:`You can send up to ${SHOP_MAX} different prints in one order, with as many copies of each as you like. Check out these first, or remove one to make room. Nothing you’ve made is lost.`,yes:`Go to Print shop (${SHOP.length})`,blue:true,no:'Not now',onYes:go});
  else toast(`Your Print shop is full: up to ${SHOP_MAX} different prints per order.`,'Go to Print shop',go)}
-async function shopAdd(kind,name,cv,full,src){if(window.__ckBusy){toast('One moment: your order is being sent. Add this once the payment page has opened, or after you come back.');return false}if(!full){toast('We couldn’t make the full-size print file, so nothing was added. Try again, or use smaller photos if it keeps happening.');return false}let fr=0;{let bm=null;try{bm=await createImageBitmap(full.blob||full)}catch(e){console.warn('Tych: print file unreadable',e)}if(!bm||!bm.width){if(!(full.blob||full).size){toast('We couldn’t make the full-size print file, so nothing was added. Please try again.');return false}}else{const k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);fr=bm.width/bm.height;bm.close&&bm.close();cv=c}}/* a phone short of memory may not open a very big file again: then the on-screen picture of the same artwork stands in */try{sessionStorage.removeItem('tychweb.ck')}catch(e){}if(!cv||!cv.width)return false;if(SHOP.length>=SHOP_MAX){shopFull();return false}const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:fr||cv.width/cv.height,bg:full&&full.rec&&'bg' in full.rec?full.rec.bg:edgeColour(src),hb:full&&full.rec&&'hb' in full.rec?full.rec.hb:hasEdge(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?(full&&full.rec&&full.rec.eff||effW()):0});keepPhotos(id,src,full&&full.pics);{const it=SHOP[SHOP.length-1],c=String(it.bg||'').toLowerCase();if(c&&!/^#(f[0-9a-f]){3}$|^#fff$/.test(c)){it.bgKeep=it.bg;it.bg=null}}if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
+async function shopAdd(kind,name,cv,full,src){if(window.__ckBusy){toast('One moment: your order is being sent. Add this once the payment page has opened, or after you come back.');return false}if(!full){toast('We couldn’t make the full-size print file, so nothing was added. Try again, or use smaller photos if it keeps happening.');return false}let fr=0;{let bm=null;try{bm=await createImageBitmap(full.blob||full)}catch(e){console.warn('Tych: print file unreadable',e)}if(!bm||!bm.width){if(!(full.blob||full).size){toast('We couldn’t make the full-size print file, so nothing was added. Please try again.');return false}}else{const k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);fr=bm.width/bm.height;bm.close&&bm.close();cv=c}}if(window.__ckBusy){toast('One moment: your order is being sent. Add this once the payment page has opened, or after you come back.');return false}/* a phone short of memory may not open a very big file again: then the on-screen picture of the same artwork stands in */try{sessionStorage.removeItem('tychweb.ck')}catch(e){}if(!cv||!cv.width)return false;if(SHOP.length>=SHOP_MAX){shopFull();return false}const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:fr||cv.width/cv.height,bg:full&&full.rec&&'bg' in full.rec?full.rec.bg:edgeColour(src),hb:full&&full.rec&&'hb' in full.rec?full.rec.hb:hasEdge(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?(full&&full.rec&&full.rec.eff||effW()):0});keepPhotos(id,src,full&&full.pics);{const it=SHOP[SHOP.length-1],c=String(it.bg||'').toLowerCase();if(c&&!/^#(f[0-9a-f]){3}$|^#fff$/.test(c)){it.bgKeep=it.bg;it.bg=null}}if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
 /* A finished image (for example one exported from the Tych app) goes into the shop as it is: the shop fits it on the paper like any other print.
    Opened as …/make/#print-file, the page goes straight to this step. */
 function edgeOf(bm){try{const c=document.createElement('canvas'),n=64;c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,n,n);const d=x.getImageData(0,0,n,n).data;
@@ -3373,21 +3373,27 @@ const sameB=(f,s)=>s.fid?fidOf(f)===s.fid:f.name===s.file;
 function keepPhotos(id,src,pics){if(!src)return;if(pics){KEEP.set(id,pics);return}if(src.type==='L'){let o;try{o=JSON.parse(src.snap)}catch(e){return}KEEP.set(id,{L:treeImgs(o.root,[]).map(x=>IM.get(x)).filter(Boolean)})}
  else{const f=BF.find(x=>sameB(x,src));if(f)KEEP.set(id,{B:f})}}
 function editUI(){$('#lOrder').textContent=EDIT&&EDIT.type==='L'?'Send back to Print shop':'Send to Print shop';$('#bShopOne').textContent=EDIT&&EDIT.type==='B'?'Send back to Print shop':'Send this photo to Print shop'}
-function putBack(id){const it=SHOP.find(x=>x.id===id);if(!it||!EDIT)return;Object.assign(it,EDIT.opts);const at=SHOP.indexOf(it);SHOP.splice(at,1);SHOP.splice(Math.min(EDIT.pos,SHOP.length),0,it);EDIT=null;shopSave()}
+/* the sent print takes the place and options of the very print it replaces (ed), whatever is being changed by then */
+function putBack(id){const ed=arguments.length>1?arguments[1]:EDIT,it=SHOP.find(x=>x.id===id);if(!it||!ed)return;Object.assign(it,ed.opts);const at=SHOP.indexOf(it);SHOP.splice(at,1);SHOP.splice(Math.min(ed.pos,SHOP.length),0,it);if(EDIT===ed)EDIT=null;shopSave()}
+/* a print taken out to be changed but never sent back: it returns to its place exactly as it was */
+function unEdit(ed){if(EDIT===ed)EDIT=null;const o=ed&&ed.was;if(!o||SHOP.some(x=>x.id===o.it.id))return false;SHOP.splice(Math.min(ed.pos,SHOP.length),0,o.it);if(o.keep)KEEP.set(o.it.id,o.keep);if(o.full)FULL.set(o.it.id,o.full);shopSave();return true}
 const lSnap=()=>JSON.stringify({...L}),bSnap=()=>JSON.stringify(S.B);window.__P2={startOpen:()=>startScr.open(),startClose:()=>startScr.close(),L:()=>L,S:()=>S,G:()=>G,IM:()=>IM,mk:id=>mk(id),loadMany:f=>loadMany(f),addFiles:(t,s,f)=>addFiles(t,s,f),selN:()=>selN,setSel:n=>{selN=n},swapFrom:()=>swapFrom,setSwap:n=>{swapFrom=n},redraw:()=>redraw(),overlay:()=>overlay(),persist:()=>persist(),cells:()=>G&&G.cells,sc:()=>sc,ratioVal:k=>ratioVal(k),bi:()=>bi,BF:()=>BF,fkey:f=>fkey(f),paintB:()=>paintB(),setMode:m=>setMode(m),bCrop:()=>!!((B.fit==='fill'||bSq())&&target(1200,800)),bSq:()=>bSq(),renderFull:(f,i,p)=>renderFull(f,i,p),renderAt:(k,src)=>renderAt(k,src),drawWM:(c,w,h,k)=>drawWM(c,w,h,k),trialMark:c=>trialMark(c),marked:()=>marked()};window.__T={rf:(f,i,p)=>renderFull(f,i,p),tm:c=>trialMark(c),mk:()=>marked(),L:()=>L,S:()=>S,G:()=>G,SHOP:()=>SHOP,IM:()=>IM,FULL:()=>FULL,BF:()=>BF,pf:i=>printFile(SHOP[i],FULL.get(SHOP[i].id)),ff:(i,j)=>frameFit(SHOP[i],j??SHOP[i].size),pUnit:(it,j,c)=>pUnit(it,j,c),pSku:(it,c)=>pSku(it,c),P:()=>({P_STD,P_FINISH,P_STYLES,P_PAPERS,P_GLAZE}),PSET:()=>PSET,rr:()=>shopRender(),maxSize:it=>maxSize(it),ckSig:()=>ckSig(),KEEP:()=>KEEP};
 function editable(it){const s=it.src;if(!s)return false;if(KEEP.has(it.id)||it.kept)return true;
  if(s.type==='L'){try{return treeImgs(JSON.parse(s.snap).root,[]).every(id=>IM.has(id))}catch(e){return false}}return BF.some(f=>sameB(f,s))}
 function treeImgs(n,out){if(!n)return out;if(n.t==='i')out.push(n.img);for(const k of Object.values(n))if(Array.isArray(k))k.forEach(c=>c&&typeof c==='object'&&treeImgs(c,out));return out}
-async function shopEdit(i){const it=SHOP[i];if(!it)return;const src=it.src;if(src&&it.kept&&!KEEP.has(it.id))await keptBack(it);
+async function shopEdit(i){const it=SHOP[i],w=typeof window!=='undefined'?window:{},auto=arguments[1];if(!it)return;
+ if(w.__tySend)return toast('One moment: your last print is still being made.');if(w.__tyTx&&!auto)return toast('One moment: your last change is still being made.');
+ w.__tySend=1;try{return await shopEditGo(it)}finally{w.__tySend=0}}
+async function shopEditGo(it){const src=it.src;let left=false;const i_=()=>{if(EDIT)left=unEdit(EDIT);return SHOP.indexOf(it)};if(src&&it.kept&&!KEEP.has(it.id))await keptBack(it);if(!SHOP.includes(it))return;
  if(!src)return toast('This print can’t be reopened. Make it again in Layout or Border.');
  if(src.type==='L'){let o;try{o=JSON.parse(src.snap)}catch(e){return}
   const kept=KEEP.get(it.id);if(kept&&kept.L)kept.L.forEach(e=>{if(!IM.has(e.id))IM.set(e.id,e)});
   if(treeImgs(o.root,[]).some(id=>!IM.has(id)))return toast('Some of its photos aren’t open any more. Add them again in Layout to change it.');
-  snap(true);selN=null;Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});if(typeof lLoad==='function')lLoad(o);else Object.assign(L,o);if(src.w)putW(src.w);syncL();update();takeOut(i,'L');setMode('layout')}
+  snap(true);selN=null;Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});if(typeof lLoad==='function')lLoad(o);else Object.assign(L,o);if(src.w)putW(src.w);syncL();update();EDIT=takeOut(i_(),'L');setMode('layout')}
  else{let ix=BF.findIndex(f=>sameB(f,src));const kept=KEEP.get(it.id);if(ix<0&&kept&&kept.B){BF.push(kept.B);ix=BF.length-1}if(ix<0)return toast('That photo isn’t open any more. Add it again in Border to change it.');
-  const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));if(src.w)putW(src.w);bi=ix;syncB();window.__tyKeepB=1;paintB();takeOut(i,'B');setMode('border')}
- editUI();toast('Taken out of the Print shop while you change it. Press Send back to Print shop when you’re done.')}
-function takeOut(i,type){const it=SHOP[i];EDIT={type,pos:i,opts:{size:it.size,finish:it.finish,paper:it.paper|0,style:it.style|0,glaze:it.glaze|0,mount:it.mount|0,frame:it.frame,fit:it.fit,qty:it.qty}};SHOP.splice(i,1);FULL.delete(it.id);KEEP.delete(it.id);shopSave()}
+  const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));if(src.w)putW(src.w);bi=ix;syncB();window.__tyKeepB=1;paintB();EDIT=takeOut(i_(),'B');setMode('border')}
+ editUI();toast((left?'The print you were changing before has gone back as it was. This one is':'Taken')+' out of the Print shop while you change it. Press Send back to Print shop when you’re done.')}
+function takeOut(i,type){const it=SHOP[i],ed={type,pos:i,was:{it,full:FULL.get(it.id),keep:KEEP.get(it.id)},opts:{size:it.size,finish:it.finish,paper:it.paper|0,style:it.style|0,glaze:it.glaze|0,mount:it.mount|0,frame:it.frame,fit:it.fit,qty:it.qty}};SHOP.splice(i,1);FULL.delete(it.id);KEEP.delete(it.id);shopSave();return ed}
 async function layoutFull(k){const ids=[...new Set(G.cells.map(c=>c.n.img))],full=new Map();
  try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));if(!G||G.bad||G.cells.some(c=>!full.has(c.n.img)))return null;const rec=printRec('L'),pics={L:ids.map(id=>IM.get(id)).filter(Boolean)};const cv=renderAt(k||1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,rec,pics,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
@@ -3421,7 +3427,7 @@ async function shopFitPaper(i){const it=SHOP[i],q=it&&paperFit(it);if(!q)return;
    plainly. The success message only shows when the new print is really back in its place */
 async function tyAutoEdit(i,change,okMsg){const it=SHOP[i];if(!it)return false;
  /* one automatic change at a time */
- if(window.__tyTx){toast('One moment: your last change is still being made.');return false}
+ if(window.__tyTx||window.__tySend){toast('One moment: your last change is still being made.');return false}
  const full=FULL.get(it.id),keep=KEEP.get(it.id),Lw=JSON.stringify({...L}),Ww=typeof S==='object'?JSON.stringify(S.W):null,editW=EDIT,ids0=SHOP.map(x=>x.id);
  /* ChatGPT V6.4 review: nothing durable changes until the new print is safely stored. While this runs, shopSave() doesn't write the
     basket and FULL.delete() keeps the old print file in the browser's storage, so a reload part-way through finds the original print */
@@ -3433,10 +3439,10 @@ async function tyAutoEdit(i,change,okMsg){const it=SHOP[i];if(!it)return false;
    try{const o=JSON.parse(Lw);Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});Object.assign(L,o);if(Ww&&JSON.stringify(S.W)!==Ww)putW(JSON.parse(Ww));syncL();update()}catch(e){}
    shopSave();try{editUI()}catch(e){}try{viewShop()}catch(e){}}finally{setTimeout(()=>toast(msg),30)}return false};
  const NO='We couldn’t update this print, so it has been left exactly as it was.';
- try{await shopEdit(i);if(!(EDIT&&EDIT.type==='L')){if(SHOP.includes(it)){window.__tyTx=null;shopSave();return false}return restore(NO)}
+ try{await shopEdit(i,true);if(!(EDIT&&EDIT.type==='L'&&EDIT!==editW)){if(SHOP.includes(it)){window.__tyTx=null;shopSave();return false}return restore(NO)}
   change();/* test-only hook (does nothing unless a test sets it): lets a regression test force an impossible result */try{window.__tyAutoEditHook&&window.__tyAutoEditHook(L)}catch(e){}L.tyEdge=[L.bt,L.br,L.bb,L.bl,L.bunit].join();try{syncL()}catch(e){}update();
   if(!G||G.bad)return restore('That change would leave no room for the photos on this paper, so your print has been left exactly as it was.');
-  await new Promise(r=>setTimeout(r,60));await $('#lOrder').onclick();
+  await new Promise(r=>setTimeout(r,60));window.__tyTx.go=1;await $('#lOrder').onclick();if(window.__tyTx)window.__tyTx.go=0;
   if(EDIT)return restore(NO);
   /* the new print is in its place: wait until its file is really in the browser's storage, then save the basket in one go, and only
      then let the old print's file go. A reload before this point finds the original print; after it, the finished new one */
@@ -3567,7 +3573,7 @@ const ckItems=()=>ckItemsOf(SHOP);
 /* the artwork itself is part of the signature: a changed picture (new print id, paper colour or file) never reuses files already sent (audit, 26 Dec 2026) */
 const ckArt=list=>list.map(it=>{const f=FULL.get(it.id),b=f&&(f.blob||f);return[it.id,it.bg||'',b?b.size:0]});
 const ckSig=()=>JSON.stringify([PSET.country,PSET.code||'',ckItems(),ckArt(SHOP)]);
-$('#pGo').onclick=async()=>{if(!SHOP.length)return;
+$('#pGo').onclick=async()=>{if(!SHOP.length)return;if(window.__tySend||window.__tyTx)return toast('One moment: a print is still on its way into your Print shop.');
  if(!/^https:/.test(CHECKOUT_API)&&!/^http:\/\/(127|localhost)/.test(CHECKOUT_API))return ckMsg('Checkout opens once the print partner is connected. Nothing has been ordered or charged.');
  let last=null;try{last=JSON.parse(sessionStorage.getItem('tychweb.ck')||'null')}catch(e){}
  const btn=$('#pGo'),old=btn.textContent,go=url=>{window.__ckGo=1;try{history.replaceState(history.state,'',location.pathname+location.search+'#shop')}catch(e){}location.href=url};
@@ -3836,29 +3842,29 @@ const viewShop=()=>setMode('shop');
     if(j>=0)setTimeout(()=>toast('Change your print here, then send it again: it replaces the one in the Print shop.'),300)}
    setMode(m)}finally{HNAV=false}});
  addEventListener('beforeunload',e=>{if(!window.__ckGo&&(IM.size||BF.length)){e.preventDefault();e.returnValue=''}})}
-$('#lClear').addEventListener('click',()=>{if(EDIT&&EDIT.type==='L'){EDIT=null;editUI()}},true);
+$('#lClear').addEventListener('click',()=>{if(!window.__tySend&&EDIT&&EDIT.type==='L'){EDIT=null;editUI()}},true);
 $('#lOrder').onclick=async()=>{if(!G||G.bad)return toast('Fix the size first: the border and gap are too big.');
  if(G.W>16384||G.H>16384||G.W*G.H>250e6)return toast('That’s larger than a browser can build. Try fewer or smaller photos.');
- if(window.__tySend)return toast('One moment: your last print is still being made.');window.__tySend=1;const was=EDIT,btn=$('#lOrder');btn.disabled=true;btn.textContent='Preparing your print…';
+ if(window.__tySend||(window.__tyTx&&!window.__tyTx.go))return toast('One moment: your last print is still being made.');window.__tySend=1;const was=EDIT,btn=$('#lOrder');btn.disabled=true;btn.textContent='Preparing your print…';
  /* The print file keeps the photos' full resolution: the same artwork is drawn at a bigger scale, so borders, gaps, corners and crops keep their proportions and the person's settings are never touched (audit + regression test, 26 Dec 2026). */
  const natK=()=>{if(L.print||!G||!G.cells.length)return 1;let m=0;for(const c of G.cells){const im=IM.get(c.n.img);if(!im||!im.w)continue;m=Math.max(m,(L.ratio==='auto'?c.w/im.w:Math.max(c.w/im.w,c.h/im.h)*(c.n.z||1))*Math.max(1,c.n.s||1))}if(!m)return 1;/* never smaller than the size chosen, so one small photo doesn't lower the others' resolution */return Math.min(Math.max(1,1/m),16000/G.W,16384/G.H,Math.sqrt(250e6/(G.W*G.H)))};
  try{/* if something is changed while the file is being made, make it again so the print and its record always match *//* sent by hand after its border was changed: this border is now the one to go back to (As designed) */if(!window.__tyTx&&L.tyB0&&L.tyEdge&&L.tyEdge!==[L.bt,L.br,L.bb,L.bl,L.bunit].join()){delete L.tyB0;delete L.tyGrow;delete L.tyEdge}
   let full=null,sn=null;for(let t=0;t<3&&!sn;t++){const a=lSnap();full=await layoutFull(natK());if(!full)break;if(full.rec?full.rec.sig===a:lSnap()===a)sn=a}
   if(!full)return toast('We couldn’t make the full-size print file, so nothing was added. Try again, or use fewer or smaller photos.');if(!sn||EDIT!==was)return toast('Your design was still changing while the print was being made, so nothing was added. Please press the button again.');
   const src={type:'L',snap:sn,work:WORK};if(full.rec&&full.rec.w)src.w=full.rec.w;
-  if(!(EDIT&&EDIT.type==='L')){const j=SHOP.findIndex(x=>x.src&&x.src.type==='L'&&x.src.work===WORK);if(j>=0)takeOut(j,'L')}
-  const back=EDIT&&EDIT.type==='L',id=await shopAdd('Your print',`${(full.rec?full.rec.land:G.W/G.H>=1)?'Landscape':'Portrait'} layout`,$('#lCv'),full,src);
-  if(id){if(back)putBack(id);viewShop();window.scrollTo(0,0);toast(back?'Back in your Print shop.':'Added to your Print shop.')}}
+  let ed=was&&was.type==='L'?was:null,own=false;if(!ed){const j=SHOP.findIndex(x=>x.src&&x.src.type==='L'&&x.src.work===WORK);if(j>=0){ed=takeOut(j,'L');own=true}}
+  const back=!!ed;let id=false;try{id=await shopAdd('Your print',`${(full.rec?full.rec.land:G.W/G.H>=1)?'Landscape':'Portrait'} layout`,$('#lCv'),full,src)}finally{if(!id&&own)unEdit(ed)}
+  if(id){if(back)putBack(id,ed);viewShop();window.scrollTo(0,0);toast(back?'Back in your Print shop.':'Added to your Print shop.')}}
  finally{window.__tySend=0;btn.disabled=false;editUI()}};
 /* one print is made at a time; a send that was started for a print being changed only finishes for that same print */
 const SENDING='One moment: your last print is still being made.';
-$('#bShopOne').onclick=async()=>{const f=BF[bi],ix=bi,was=EDIT,btn=$('#bShopOne');if(!f)return;if(window.__tySend)return toast(SENDING);window.__tySend=1;btn.disabled=true;
+$('#bShopOne').onclick=async()=>{const f=BF[bi],ix=bi,was=EDIT,btn=$('#bShopOne');if(!f)return;if(window.__tySend||window.__tyTx)return toast(SENDING);window.__tySend=1;btn.disabled=true;
  try{const full=await printSteady(bSig,()=>borderFull(f,ix));if(full==='changed'||EDIT!==was)return toast(CHANGED);const src={type:'B',snap:full?full.rec.snap:bSnap(),file:f.name,fid:fidOf(f)};if(full&&full.rec.w)src.w=full.rec.w;
-  const back=EDIT&&EDIT.type==='B',id=await shopAdd('Photo with border',f.name,$('#bCv'),full,src);
-  if(id){if(back)putBack(id);viewShop();window.scrollTo(0,0);toast(back?'Back in your Print shop.':'Added to your Print shop.')}}finally{window.__tySend=0;btn.disabled=!BF.length;editUI()}};
+  const back=!!(was&&was.type==='B'),id=await shopAdd('Photo with border',f.name,$('#bCv'),full,src);
+  if(id){if(back)putBack(id,was);viewShop();window.scrollTo(0,0);toast(back?'Back in your Print shop.':'Added to your Print shop.')}}finally{window.__tySend=0;btn.disabled=!BF.length;editUI()}};
 /* all of them: the photos that are there when the button is pressed, all with the same border. One taken away before its turn is left out;
    if the border is changed part-way, it stops and says how many were added */
-$('#bShopAll').onclick=async()=>{if(!BF.length)return;if(window.__tySend)return toast(SENDING);window.__tySend=1;const list=BF.slice(),cur=BF[bi],sig0=bSig(),btn=$('#bShopAll');btn.disabled=true;let n=0,stop=false;
+$('#bShopAll').onclick=async()=>{if(!BF.length)return;if(window.__tySend||window.__tyTx)return toast(SENDING);window.__tySend=1;const list=BF.slice(),cur=BF[bi],sig0=bSig(),btn=$('#bShopAll');btn.disabled=true;let n=0,stop=false;
  try{for(const f of list){const i=BF.indexOf(f);if(i<0)continue;if(bSig()!==sig0){stop=true;break}bi=i;await paintB();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
    if(BF.indexOf(f)<0)continue;const full=await printSteady(bSig,()=>borderFull(f,i));if(full==='changed'||(full&&full.rec.sig!==sig0)){stop=true;break}
    const src={type:'B',snap:full?full.rec.snap:bSnap(),file:f.name,fid:fidOf(f)};if(full&&full.rec.w)src.w=full.rec.w;if(await shopAdd('Photo with border',f.name,$('#bCv'),full,src))n++}}
