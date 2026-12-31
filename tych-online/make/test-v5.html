@@ -1922,7 +1922,7 @@ function drawFilm(ctx,src,w,h,F,idx){const f=B.film,u=F.u,land=F.land,FL=F.FL,FS
 /* Resize (Original size only): the finished file, border and film edge included, is fitted to what the user asks. Never enlarged. */
 function rzOn(){return B.size==='orig'&&B.rz&&B.rz!=='none'&&B.rz!=='exact'&&B.rv>0}
 function rzFactor(W,H){const v=B.rv,v2=B.rv2||B.rv;switch(B.rz){case'long':return v/Math.max(W,H);case'short':return v/Math.min(W,H);case'w':return v/W;case'h':return v/H;case'box':return Math.min(v/W,v2/H);default:return 1}}
-let __bpI=0;const bpzOf=()=>{const f=BF[__bpI];return f&&B.pz?B.pz[fkey(f)]||null:null};function plan(w,h,x,idx){__bpI=idx;if(!rzOn())return planSized(w,h,x,idx);
+let __bpI=0,__bpF=null;const bpzOf=()=>{const f=__bpF||BF[__bpI];return f&&B.pz?B.pz[fkey(f)]||null:null};function plan(w,h,x,idx){__bpI=idx;if(!rzOn())return planSized(w,h,x,idx);
  if(B.rz==='pct'){const sc=Math.min(1,B.rv/100);if(sc>=1)return planSized(w,h,x,idx);const P=planSized(Math.max(1,Math.round(w*sc)),Math.max(1,Math.round(h*sc)),x,idx);P.pw=Math.round(w*sc);P.ph=Math.round(h*sc);return P}
  const full=planSized(w,h,x,idx);let f=rzFactor(full.W,full.H);if(!(f<1))return full;
  let sc=f,P,pw,ph;for(let i=0;i<6;i++){pw=Math.max(1,Math.round(w*sc));ph=Math.max(1,Math.round(h*sc));P=planSized(pw,ph,x,idx);const g=rzFactor(P.W,P.H);if(Math.abs(g-1)*Math.max(P.W,P.H)<0.5)break;sc*=g}
@@ -1972,7 +1972,7 @@ $('#bDirBtn').onclick=$('#bDir2').onclick=()=>pick(true,addB);
 $('#bPickBtn').onclick=$('#bPick2').onclick=()=>pick(false,addB);
 $('#bClear').onclick=()=>{BF=[];thumbs.clear();bi=0;paintB()};
 /* Remove all photos under the photo: straight away, Undo in the message brings them back */
-$('#bRmAll').onclick=()=>{if(!BF.length)return;const was=BF.slice(),at=bi;BF=[];bi=0;paintB();toast('Photos removed.','Undo',()=>{BF=was;bi=at;paintB()})};
+$('#bRmAll').onclick=()=>{if(!BF.length)return;const was=BF.slice(),at=bi;BF=[];bi=0;paintB();toast('Photos removed.','Undo',()=>{BF=was;bi=at;window.__tyKeepB=1;paintB()})};
 $('#bPrev').onclick=()=>{bi=(bi-1+BF.length)%BF.length;paintB()};
 $('#bRemove').onclick=()=>{if(!BF.length)return;const gone=BF[bi].name;BF.splice(bi,1);thumbs.clear();if(bi>=BF.length)bi=Math.max(0,BF.length-1);paintB();
  toast(BF.length?`Removed ${gone}. ${BF.length} photo${BF.length>1?'s':''} left.`:`Removed ${gone}.`)};
@@ -2063,12 +2063,14 @@ async function renderFull(f,idx,print){
  const raw=keep?new Uint8Array(await f.arrayBuffer()):null;
  const sized=B.size!=='orig',withIcc=keep&&!sized&&!isSafari&&hasICC(raw);// sized-for-social exports are converted to sRGB
  const bmp=await createImageBitmap(f,withIcc?{colorSpaceConversion:'none'}:undefined);
- const ex=capOn()?{...(await readExif(f)||{}),fname:f.name}:null;if(capOn()||(B.film&&B.film!=='none'))await capFonts();const w=bmp.width,h=bmp.height,P=plan(w,h,ex,idx),T=target(w,h);
+ const ex=capOn()?{...(await readExif(f)||{}),fname:f.name}:null;if(capOn()||(B.film&&B.film!=='none'))await capFonts();const w=bmp.width,h=bmp.height,P=planOf(f,w,h,ex,idx),T=target(w,h);
  const cv=document.createElement('canvas');cv.width=P.W;cv.height=P.H;const cx=cv.getContext('2d');cx.imageSmoothingQuality='high';
  const src=T?stepDown(bmp,P.dw,P.dh):(P.pw&&P.pw<w?stepDown(bmp,P.pw,P.ph):bmp);if(print&&typeof print==='object')print.rec=printRec('B');P.draw(cx,src,1);if(B.wm)drawWM(cx,P.W,P.H,1);if(src!==bmp)src.width=src.height=0;bmp.close();
  const dpi=B.size==='print'?B.dpi:(B.fdpi||300);if(print)cv._tm=1;let bytes=await encodeImage(cv,fmt,B.q,dpi);cv.width=cv.height=0;
  if(keep){bytes=injectMeta(bytes,raw,withIcc);bytes=setDpi(bytes,dpi,false)}
  return{name:outName(f,idx),data:bytes}}
+/* the photo's own crop, wherever it now sits in the list */
+function planOf(f,w,h,ex,idx){__bpF=f;try{return plan(w,h,ex,idx)}finally{__bpF=null}}
 async function exportB(all){const list=all?BF.map((f,i)=>i):[bi];if(!list.length)return;
  const btns=[$('#bExportAll'),$('#bExportOne')],pr=$('#bProg'),bar=pr.firstElementChild,txt=$('#bProgTxt');btns.forEach(b=>b.disabled=true);pr.hidden=false;
  const out=[],names=new Set(),failed=[];let size=0,part=0;const LIMIT=700e6;
@@ -2711,7 +2713,7 @@ async function wkOpen(rec){let files;try{files=await wkFiles(rec.keys)}catch(e){
  if(rec.page==='L'){snap(true);const ids=new Map();for(const [k,f] of byKey)ids.set(k,await loadImg(f));
   const set=JSON.parse(JSON.stringify(rec.set));(function walk(n){if(!n)return;if(n.t==='i')n.img=ids.get(n.img);else n.k.forEach(walk)})(set.root);
   selN=null;lLoad(set);syncL();update()}
- else if(rec.page==='B'){Object.assign(S.B,JSON.parse(JSON.stringify(rec.set)));BF=rec.list.map(k=>byKey.get(k));bi=Math.min(rec.bi||0,BF.length-1);thumbs.clear();syncB();paintB()}
+ else if(rec.page==='B'){Object.assign(S.B,JSON.parse(JSON.stringify(rec.set)));window.__tyKeepB=1;BF=rec.list.map(k=>byKey.get(k));bi=Math.min(rec.bi||0,BF.length-1);thumbs.clear();syncB();paintB()}
  else{Object.assign(S.C,JSON.parse(JSON.stringify(rec.set)));CF=[];for(const k of rec.list)CF.push(await cLoad(byKey.get(k)));paintC()}
  try{undoUI()}catch(e){}toast(`Opened “${rec.name}”.`)}
 async function wkDelete(id){await WK.tx(['files','works'],'readwrite',async t=>{const ws=t.objectStore('works');ws.delete(id);
@@ -3334,7 +3336,7 @@ const SHOP_MAX=10;let shopFullAt=0;
 function shopFull(){if(Date.now()-shopFullAt<4000)return;shopFullAt=Date.now();const go=()=>{try{startScr.close()}catch(e){}setMode('shop')};
  if(window.tychSheet)tychSheet({title:'Your Print shop is full',text:`You can send up to ${SHOP_MAX} different prints in one order, with as many copies of each as you like. Check out these first, or remove one to make room. Nothing you’ve made is lost.`,yes:`Go to Print shop (${SHOP.length})`,blue:true,no:'Not now',onYes:go});
  else toast(`Your Print shop is full: up to ${SHOP_MAX} different prints per order.`,'Go to Print shop',go)}
-async function shopAdd(kind,name,cv,full,src){if(window.__ckBusy){toast('One moment: your order is being sent. Add this once the payment page has opened, or after you come back.');return false}if(!full){toast('We couldn’t make the full-size print file, so nothing was added. Try again, or use smaller photos if it keeps happening.');return false}let fr=0;{let bm=null;try{bm=await createImageBitmap(full.blob||full)}catch(e){console.warn('Tych: print file unreadable',e)}if(!bm||!bm.width){if(!(full.blob||full).size){toast('We couldn’t make the full-size print file, so nothing was added. Please try again.');return false}}else{const k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);fr=bm.width/bm.height;bm.close&&bm.close();cv=c}}/* a phone short of memory may not open a very big file again: then the on-screen picture of the same artwork stands in */try{sessionStorage.removeItem('tychweb.ck')}catch(e){}if(!cv||!cv.width)return false;if(SHOP.length>=SHOP_MAX){shopFull();return false}const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:fr||cv.width/cv.height,bg:full&&full.rec&&'bg' in full.rec?full.rec.bg:edgeColour(src),hb:full&&full.rec&&'hb' in full.rec?full.rec.hb:hasEdge(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?(full&&full.rec&&full.rec.eff||effW()):0});keepPhotos(id,src);{const it=SHOP[SHOP.length-1],c=String(it.bg||'').toLowerCase();if(c&&!/^#(f[0-9a-f]){3}$|^#fff$/.test(c)){it.bgKeep=it.bg;it.bg=null}}if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
+async function shopAdd(kind,name,cv,full,src){if(window.__ckBusy){toast('One moment: your order is being sent. Add this once the payment page has opened, or after you come back.');return false}if(!full){toast('We couldn’t make the full-size print file, so nothing was added. Try again, or use smaller photos if it keeps happening.');return false}let fr=0;{let bm=null;try{bm=await createImageBitmap(full.blob||full)}catch(e){console.warn('Tych: print file unreadable',e)}if(!bm||!bm.width){if(!(full.blob||full).size){toast('We couldn’t make the full-size print file, so nothing was added. Please try again.');return false}}else{const k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);fr=bm.width/bm.height;bm.close&&bm.close();cv=c}}/* a phone short of memory may not open a very big file again: then the on-screen picture of the same artwork stands in */try{sessionStorage.removeItem('tychweb.ck')}catch(e){}if(!cv||!cv.width)return false;if(SHOP.length>=SHOP_MAX){shopFull();return false}const id=Date.now()+Math.random();SHOP.push({id,kind,name,img:thumbOf(cv),ratio:fr||cv.width/cv.height,bg:full&&full.rec&&'bg' in full.rec?full.rec.bg:edgeColour(src),hb:full&&full.rec&&'hb' in full.rec?full.rec.hb:hasEdge(src),size:2,finish:0,paper:0,style:0,glaze:0,mount:0,frame:'Black',qty:1,src,eff:src&&src.type==='L'?(full&&full.rec&&full.rec.eff||effW()):0});keepPhotos(id,src,full&&full.pics);{const it=SHOP[SHOP.length-1],c=String(it.bg||'').toLowerCase();if(c&&!/^#(f[0-9a-f]){3}$|^#fff$/.test(c)){it.bgKeep=it.bg;it.bg=null}}if(full){FULL.set(id,full);measure(id,full)}SEL=id;shopSave();return id}
 /* A finished image (for example one exported from the Tych app) goes into the shop as it is: the shop fits it on the paper like any other print.
    Opened as …/make/#print-file, the page goes straight to this step. */
 function edgeOf(bm){try{const c=document.createElement('canvas'),n=64;c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,n,n);const d=x.getImageData(0,0,n,n).data;
@@ -3367,7 +3369,8 @@ const KEEP=new Map();
 /* each opened photo gets its own id, so two photos with the same file name are never mixed up (audit, 26 Dec 2026) */
 const fidOf=f=>f?(f.__tid||(f.__tid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,9))):'';
 const sameB=(f,s)=>s.fid?fidOf(f)===s.fid:f.name===s.file;
-function keepPhotos(id,src){if(!src)return;if(src.type==='L'){let o;try{o=JSON.parse(src.snap)}catch(e){return}KEEP.set(id,{L:treeImgs(o.root,[]).map(x=>IM.get(x)).filter(Boolean)})}
+/* the original photos are kept with a print so it can be changed later: the very ones it was made from */
+function keepPhotos(id,src,pics){if(!src)return;if(pics){KEEP.set(id,pics);return}if(src.type==='L'){let o;try{o=JSON.parse(src.snap)}catch(e){return}KEEP.set(id,{L:treeImgs(o.root,[]).map(x=>IM.get(x)).filter(Boolean)})}
  else{const f=BF.find(x=>sameB(x,src));if(f)KEEP.set(id,{B:f})}}
 function editUI(){$('#lOrder').textContent=EDIT&&EDIT.type==='L'?'Send back to Print shop':'Send to Print shop';$('#bShopOne').textContent=EDIT&&EDIT.type==='B'?'Send back to Print shop':'Send this photo to Print shop'}
 function putBack(id){const it=SHOP.find(x=>x.id===id);if(!it||!EDIT)return;Object.assign(it,EDIT.opts);const at=SHOP.indexOf(it);SHOP.splice(at,1);SHOP.splice(Math.min(EDIT.pos,SHOP.length),0,it);EDIT=null;shopSave()}
@@ -3382,13 +3385,13 @@ async function shopEdit(i){const it=SHOP[i];if(!it)return;const src=it.src;if(sr
   if(treeImgs(o.root,[]).some(id=>!IM.has(id)))return toast('Some of its photos aren’t open any more. Add them again in Layout to change it.');
   snap(true);selN=null;Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});if(typeof lLoad==='function')lLoad(o);else Object.assign(L,o);if(src.w)putW(src.w);syncL();update();takeOut(i,'L');setMode('layout')}
  else{let ix=BF.findIndex(f=>sameB(f,src));const kept=KEEP.get(it.id);if(ix<0&&kept&&kept.B){BF.push(kept.B);ix=BF.length-1}if(ix<0)return toast('That photo isn’t open any more. Add it again in Border to change it.');
-  const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));if(src.w)putW(src.w);bi=ix;syncB();paintB();takeOut(i,'B');setMode('border')}
+  const P=S.B;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(src.snap));if(src.w)putW(src.w);bi=ix;syncB();window.__tyKeepB=1;paintB();takeOut(i,'B');setMode('border')}
  editUI();toast('Taken out of the Print shop while you change it. Press Send back to Print shop when you’re done.')}
 function takeOut(i,type){const it=SHOP[i];EDIT={type,pos:i,opts:{size:it.size,finish:it.finish,paper:it.paper|0,style:it.style|0,glaze:it.glaze|0,mount:it.mount|0,frame:it.frame,fit:it.fit,qty:it.qty}};SHOP.splice(i,1);FULL.delete(it.id);KEEP.delete(it.id);shopSave()}
 async function layoutFull(k){const ids=[...new Set(G.cells.map(c=>c.n.img))],full=new Map();
- try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));if(!G||G.bad||G.cells.some(c=>!full.has(c.n.img)))return null;const rec=printRec('L');const cv=renderAt(k||1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,rec,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
+ try{for(const id of ids)full.set(id,await createImageBitmap(IM.get(id).file));if(!G||G.bad||G.cells.some(c=>!full.has(c.n.img)))return null;const rec=printRec('L'),pics={L:ids.map(id=>IM.get(id)).filter(Boolean)};const cv=renderAt(k||1,id=>full.get(id));const b=await toBlob(cv,'image/jpeg',.95);cv.width=cv.height=0;return b?{blob:b,rec,pics,name:`${cleanName($('#lName').value)||defName()}.jpg`}:null}
  catch(e){return null}finally{full.forEach(b=>b.close&&b.close())}}
-async function borderFull(i){try{const o={},r=await renderFull(BF[i],i,o);return{blob:new Blob([r.data]),name:r.name,rec:o.rec}}catch(e){return null}}
+async function borderFull(f,i){try{const o={},r=await renderFull(f,i,o);return{blob:new Blob([r.data]),name:r.name,rec:o.rec,pics:{B:f}}}catch(e){return null}}
 /* what this print is, written down as its file is drawn */
 function printRec(k){const src={type:k};return{snap:k==='L'?lSnap():bSnap(),sig:k==='L'?lSnap():bSig(),hb:hasEdge(src),bg:edgeColour(src),eff:k==='L'?effW():0,land:k==='L'?G.W/G.H>=1:null,w:(k==='L'?L:S.B).wm?{...S.W}:null}}
 const bSig=()=>{const {wcol,...o}=S.B;return JSON.stringify(o)};
@@ -3836,25 +3839,31 @@ const viewShop=()=>setMode('shop');
 $('#lClear').addEventListener('click',()=>{if(EDIT&&EDIT.type==='L'){EDIT=null;editUI()}},true);
 $('#lOrder').onclick=async()=>{if(!G||G.bad)return toast('Fix the size first: the border and gap are too big.');
  if(G.W>16384||G.H>16384||G.W*G.H>250e6)return toast('That’s larger than a browser can build. Try fewer or smaller photos.');
- const btn=$('#lOrder');btn.disabled=true;btn.textContent='Preparing your print…';
+ if(window.__tySend)return toast('One moment: your last print is still being made.');window.__tySend=1;const was=EDIT,btn=$('#lOrder');btn.disabled=true;btn.textContent='Preparing your print…';
  /* The print file keeps the photos' full resolution: the same artwork is drawn at a bigger scale, so borders, gaps, corners and crops keep their proportions and the person's settings are never touched (audit + regression test, 26 Dec 2026). */
  const natK=()=>{if(L.print||!G||!G.cells.length)return 1;let m=0;for(const c of G.cells){const im=IM.get(c.n.img);if(!im||!im.w)continue;m=Math.max(m,(L.ratio==='auto'?c.w/im.w:Math.max(c.w/im.w,c.h/im.h)*(c.n.z||1))*Math.max(1,c.n.s||1))}if(!m)return 1;/* never smaller than the size chosen, so one small photo doesn't lower the others' resolution */return Math.min(Math.max(1,1/m),16000/G.W,16384/G.H,Math.sqrt(250e6/(G.W*G.H)))};
  try{/* if something is changed while the file is being made, make it again so the print and its record always match *//* sent by hand after its border was changed: this border is now the one to go back to (As designed) */if(!window.__tyTx&&L.tyB0&&L.tyEdge&&L.tyEdge!==[L.bt,L.br,L.bb,L.bl,L.bunit].join()){delete L.tyB0;delete L.tyGrow;delete L.tyEdge}
   let full=null,sn=null;for(let t=0;t<3&&!sn;t++){const a=lSnap();full=await layoutFull(natK());if(!full)break;if(full.rec?full.rec.sig===a:lSnap()===a)sn=a}
-  if(!full)return toast('We couldn’t make the full-size print file, so nothing was added. Try again, or use fewer or smaller photos.');if(!sn)return toast('Your design was still changing while the print was being made, so nothing was added. Please press the button again.');
+  if(!full)return toast('We couldn’t make the full-size print file, so nothing was added. Try again, or use fewer or smaller photos.');if(!sn||EDIT!==was)return toast('Your design was still changing while the print was being made, so nothing was added. Please press the button again.');
   const src={type:'L',snap:sn,work:WORK};if(full.rec&&full.rec.w)src.w=full.rec.w;
   if(!(EDIT&&EDIT.type==='L')){const j=SHOP.findIndex(x=>x.src&&x.src.type==='L'&&x.src.work===WORK);if(j>=0)takeOut(j,'L')}
   const back=EDIT&&EDIT.type==='L',id=await shopAdd('Your print',`${(full.rec?full.rec.land:G.W/G.H>=1)?'Landscape':'Portrait'} layout`,$('#lCv'),full,src);
   if(id){if(back)putBack(id);viewShop();window.scrollTo(0,0);toast(back?'Back in your Print shop.':'Added to your Print shop.')}}
- finally{btn.disabled=false;editUI()}};
-$('#bShopOne').onclick=async()=>{const f=BF[bi],btn=$('#bShopOne');btn.disabled=true;
- try{const ix=bi,full=await printSteady(bSig,()=>borderFull(ix));if(full==='changed')return toast(CHANGED);const src={type:'B',snap:full?full.rec.snap:bSnap(),file:f?f.name:'',fid:fidOf(f)};if(full&&full.rec.w)src.w=full.rec.w;
-  const back=EDIT&&EDIT.type==='B',id=await shopAdd('Photo with border',f?f.name:'Photo',$('#bCv'),full,src);
-  if(id){if(back)putBack(id);viewShop();window.scrollTo(0,0);toast(back?'Back in your Print shop.':'Added to your Print shop.')}}finally{btn.disabled=false;editUI()}};
-$('#bShopAll').onclick=async()=>{if(!BF.length)return;const keep=bi,btn=$('#bShopAll');btn.disabled=true;let n=0,stop=false;
- try{for(let i=0;i<BF.length;i++){bi=i;await paintB();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));const f=BF[i];if(!f)break;const full=await printSteady(bSig,()=>borderFull(i));if(full==='changed'){stop=true;break}const src={type:'B',snap:full?full.rec.snap:bSnap(),file:f.name,fid:fidOf(f)};if(full&&full.rec.w)src.w=full.rec.w;if(await shopAdd('Photo with border',f.name,$('#bCv'),full,src))n++}}
- finally{bi=keep;await paintB();btn.disabled=false}
- if(n){viewShop();window.scrollTo(0,0)}toast(stop?(n?`Added ${n} photo${n>1?'s':''}, then stopped because the design was still changing. Please add the rest again.`:CHANGED):`Added ${n} photo${n===1?'':'s'} to your Print shop.`)};
+ finally{window.__tySend=0;btn.disabled=false;editUI()}};
+/* one print is made at a time; a send that was started for a print being changed only finishes for that same print */
+const SENDING='One moment: your last print is still being made.';
+$('#bShopOne').onclick=async()=>{const f=BF[bi],ix=bi,was=EDIT,btn=$('#bShopOne');if(!f)return;if(window.__tySend)return toast(SENDING);window.__tySend=1;btn.disabled=true;
+ try{const full=await printSteady(bSig,()=>borderFull(f,ix));if(full==='changed'||EDIT!==was)return toast(CHANGED);const src={type:'B',snap:full?full.rec.snap:bSnap(),file:f.name,fid:fidOf(f)};if(full&&full.rec.w)src.w=full.rec.w;
+  const back=EDIT&&EDIT.type==='B',id=await shopAdd('Photo with border',f.name,$('#bCv'),full,src);
+  if(id){if(back)putBack(id);viewShop();window.scrollTo(0,0);toast(back?'Back in your Print shop.':'Added to your Print shop.')}}finally{window.__tySend=0;btn.disabled=!BF.length;editUI()}};
+/* all of them: the photos that are there when the button is pressed, all with the same border. One taken away before its turn is left out;
+   if the border is changed part-way, it stops and says how many were added */
+$('#bShopAll').onclick=async()=>{if(!BF.length)return;if(window.__tySend)return toast(SENDING);window.__tySend=1;const list=BF.slice(),cur=BF[bi],sig0=bSig(),btn=$('#bShopAll');btn.disabled=true;let n=0,stop=false;
+ try{for(const f of list){const i=BF.indexOf(f);if(i<0)continue;if(bSig()!==sig0){stop=true;break}bi=i;await paintB();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
+   if(BF.indexOf(f)<0)continue;const full=await printSteady(bSig,()=>borderFull(f,i));if(full==='changed'||(full&&full.rec.sig!==sig0)){stop=true;break}
+   const src={type:'B',snap:full?full.rec.snap:bSnap(),file:f.name,fid:fidOf(f)};if(full&&full.rec.w)src.w=full.rec.w;if(await shopAdd('Photo with border',f.name,$('#bCv'),full,src))n++}}
+ finally{window.__tySend=0;const k=BF.indexOf(cur);bi=k>=0?k:Math.max(0,Math.min(bi,BF.length-1));await paintB();btn.disabled=!BF.length}
+ if(n){viewShop();window.scrollTo(0,0)}toast(stop?(n?`Added ${n} photo${n>1?'s':''}, then stopped because the design was changed. Please add the rest again.`:CHANGED):`Added ${n} photo${n===1?'':'s'} to your Print shop.`)};
 const bShopSync=()=>{const o=$('#bExportOne').disabled,a=$('#bExportAll').disabled||BF.length<2;if($('#bShopOne').disabled!==o)$('#bShopOne').disabled=o;if($('#bShopAll').disabled!==a)$('#bShopAll').disabled=a};
 {const mo=new MutationObserver(bShopSync);['#bExportOne','#bExportAll'].forEach(x=>mo.observe($(x),{attributes:true,attributeFilter:['disabled']}));bShopSync()}
 shopSave();
@@ -4918,7 +4927,7 @@ body.ylon{overflow:hidden}
   window.__tyBNone=async()=>{B.unit='%';B.t=B.r=B.b=B.l=0;B.link=true;B.wlook='';window.__p2BLook='none';allBase.rev=(allBase.rev||0)+1;
    sB.querySelectorAll('.wcard[aria-pressed]').forEach(c=>c.setAttribute('aria-pressed','false'));try{syncB()}catch(e){}try{syncBc()}catch(e){}await paintB();setTimeout(bPaint,60)};
   let lastB=BF.length,lastBi=bi;const _pb=paintB;
-  paintB=async function(){const was=lastB,wi=lastBi;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
+  paintB=async function(){const was=window.__tyKeepB?-1:lastB,wi=lastBi;window.__tyKeepB=0;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
    if(was===0&&BF.length>0){B.wcol=bColour();/* a new photo starts with no border; the person adds one on the Border step (Louis, 30 Dec 2026). A look chosen before (a collection) still applies */if(WPREF.blook)await setB(WPREF.blook);else{B.unit='%';B.t=B.r=B.b=B.l=0;B.link=true;B.wlook='';window.__p2BLook='none';try{syncB()}catch(e){}await _pb.call(this);setTimeout(bPaint,60)}clearTimeout(WPREF.bt);WPREF.bt=setTimeout(()=>{WPREF.blook=null},4000);[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
   bPaint()}
  /* Gap, Outer border and Colour get the same heading box as Pick a look (Louis, 15 Dec 2026) */
