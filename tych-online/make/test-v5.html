@@ -3419,7 +3419,7 @@ async function shopFitPaper(i){const it=SHOP[i],q=it&&paperFit(it);if(!q)return;
 async function tyAutoEdit(i,change,okMsg){const it=SHOP[i];if(!it)return false;
  /* one automatic change at a time */
  if(window.__tyTx){toast('One moment: your last change is still being made.');return false}
- const full=FULL.get(it.id),keep=KEEP.get(it.id),Lw=JSON.stringify({...L}),Ww=JSON.stringify(S.W),editW=EDIT,ids0=SHOP.map(x=>x.id);
+ const full=FULL.get(it.id),keep=KEEP.get(it.id),Lw=JSON.stringify({...L}),Ww=typeof S==='object'?JSON.stringify(S.W):null,editW=EDIT,ids0=SHOP.map(x=>x.id);
  /* ChatGPT V6.4 review: nothing durable changes until the new print is safely stored. While this runs, shopSave() doesn't write the
     basket and FULL.delete() keeps the old print file in the browser's storage, so a reload part-way through finds the original print */
  window.__tyTx={dels:[]};
@@ -3427,7 +3427,7 @@ async function tyAutoEdit(i,change,okMsg){const it=SHOP[i];if(!it)return false;
    /* take away anything half-added, then put the original back in its own place with its file, photos and options */
    for(let j=SHOP.length-1;j>=0;j--)if(!ids0.includes(SHOP[j].id)){const x=SHOP[j];SHOP.splice(j,1);FULL.delete(x.id);KEEP.delete(x.id)}
    if(!SHOP.includes(it))SHOP.splice(Math.min(i,SHOP.length),0,it);/* back in memory only: its stored copy (file and original photos) was never touched, so it isn't written again */if(full&&FULL.get(it.id)!==full){window.__tyNoPut=it.id;FULL.set(it.id,full)}if(keep)KEEP.set(it.id,keep);EDIT=editW;
-   try{const o=JSON.parse(Lw);Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});Object.assign(L,o);if(JSON.stringify(S.W)!==Ww)putW(JSON.parse(Ww));syncL();update()}catch(e){}
+   try{const o=JSON.parse(Lw);Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});Object.assign(L,o);if(Ww&&JSON.stringify(S.W)!==Ww)putW(JSON.parse(Ww));syncL();update()}catch(e){}
    shopSave();try{editUI()}catch(e){}try{viewShop()}catch(e){}}finally{setTimeout(()=>toast(msg),30)}return false};
  const NO='We couldn’t update this print, so it has been left exactly as it was.';
  try{await shopEdit(i);if(!(EDIT&&EDIT.type==='L')){if(SHOP.includes(it)){window.__tyTx=null;shopSave();return false}return restore(NO)}
