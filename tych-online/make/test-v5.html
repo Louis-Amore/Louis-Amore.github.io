@@ -1372,9 +1372,9 @@ const L=S.L;
 const mk=id=>({t:'i',img:id,px:.5,py:.5,z:1});
 let undo=[],lastSnap=0;
 let redoL=[];
-function snap(force){const now=Date.now();if(!force&&now-lastSnap<700)return;lastSnap=now;const c={...L};undo.push(JSON.stringify(c));if(undo.length>80)undo.shift();redoL=[];undoUI()}
-function undoL(){if(!undo.length)return;selN=null;redoL.push(JSON.stringify({...L}));Object.assign(L,JSON.parse(undo.pop()));lastSnap=0;syncL();update();undoUI()}
-function redoLay(){if(!redoL.length)return;selN=null;undo.push(JSON.stringify({...L}));Object.assign(L,JSON.parse(redoL.pop()));lastSnap=0;syncL();update();undoUI()}
+let snapEl=null;function snap(force){const now=Date.now(),ev=(typeof window!=='undefined'?window.event:null),el=ev&&ev.type==='input'&&ev.target&&ev.target.nodeType===1?ev.target:null;if(!force&&el&&el===snapEl&&now-lastSnap<700){lastSnap=now;return}if(!force&&!ev&&now-lastSnap<700)return;snapEl=el;lastSnap=now;const c={...L};undo.push(JSON.stringify(c));if(undo.length>80)undo.shift();redoL=[];undoUI()}function lRestore(json){const o=JSON.parse(json);Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});Object.assign(L,o)}
+function undoL(){if(!undo.length)return;selN=null;redoL.push(JSON.stringify({...L}));lRestore(undo.pop());lastSnap=0;snapEl=null;syncL();update();undoUI()}
+function redoLay(){if(!redoL.length)return;selN=null;undo.push(JSON.stringify({...L}));lRestore(redoL.pop());lastSnap=0;snapEl=null;syncL();update();undoUI()}
 /* Border, Carousel and Contact sheet: every settings change (and the watermark) is remembered, the last 30 per page.
    Quick runs of changes, like dragging a slider, count as one step. */
 const HK={border:'B',carousel:'C',contact:'K'};
@@ -1707,9 +1707,10 @@ function allSync(el,v,unit,max){const mx=Math.max(...v),same=v.every(x=>x===v[0]
 /* typing in the box works like dragging the slider */
 function allTyped(id,go){const n=$(id+'N'),el=$(id);n.addEventListener('input',()=>{if(n.value===''||isNaN(+n.value))return;const v=Math.max(0,+n.value);if(v>+el.max)el.max=v;el.value=v;go(el)});n.addEventListener('change',()=>{if(n.value===''||isNaN(+n.value))n.value=el.value});n.addEventListener('keydown',e=>{if(e.key==='Enter')n.blur()})}
 function allApply(el,obj,keys,unit){const v=num(el.value,0),cur=keys.map(k=>obj[k]);let b=allBase.get(el);
- if(!b||Date.now()-b.t>900)b={v:cur.slice(),t:0};b.t=Date.now();allBase.set(el,b);
+ const same=b&&b.obj===obj&&b.unit===unit&&b.last&&b.last.length===cur.length&&b.last.every((x,i)=>x===cur[i]);
+ if(!same)b={v:cur.slice(),obj,unit};allBase.set(el,b);
  const mx=Math.max(...b.v),rd=x=>unit==='px'?Math.round(x):Math.round(x*10)/10;
- keys.forEach((k,i)=>obj[k]=mx>0?rd(b.v[i]*v/mx):v)}
+ keys.forEach((k,i)=>obj[k]=mx>0?rd(b.v[i]*v/mx):v);b.last=keys.map(k=>obj[k])}
 $('#lAll').addEventListener('input',e=>{e.stopPropagation();snap();allApply(e.target,L,['bt','br','bb','bl'],L.bunit);syncL();update()});
 allTyped('#lAll',el=>{snap();allApply(el,L,['bt','br','bb','bl'],L.bunit);syncL();update()});$('#lAllN').addEventListener('input',e=>e.stopPropagation());
 $('#lPapers').innerHTML=PAPERS.map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('');
@@ -1944,7 +1945,7 @@ async function paintB(){persist();try{pressSync()}catch(e){}const has=BF.length>
  if(tok!==bTok)return;
  const ex=capOn()?{...(await readExif(BF[bi])||{}),fname:BF[bi].name}:null;if(capOn()||(B.film&&B.film!=='none'))await capFonts();if(tok!==bTok)return;
  const P=plan(t.w,t.h,ex,bi),W=P.W,H=P.H;
- const st=$('#bStage');let k=window.tychPhone&&tychPhone()?Math.min((st.clientWidth-(window.__dk?84:28))/W,(st.clientHeight-(window.__dk?127:64)-((n=>n&&n.offsetHeight&&getComputedStyle(n).display!=='none'&&[...n.children].some(c=>c.offsetWidth)?72:0)(document.querySelector('#bView .nav'))))/H):Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);if(window.tychHold&&window.tychHold.B)k=Math.min(window.tychHold.B,k);window.tychK=window.tychK||{};window.tychK.B=k;const dpr=Math.min(3,window.devicePixelRatio||1)*Math.min(3,window.__phZ||1);
+ const st=$('#bStage');let k=window.tychPhone&&tychPhone()?Math.min(Math.min(st.clientWidth-(window.__dk?84:28),(v=>{if(!v||window.__dk)return 1e9;const c=getComputedStyle(v);return v.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)})(document.querySelector('#bView')))/W,(st.clientHeight-(window.__dk?127:64)-((n=>n&&n.offsetHeight&&getComputedStyle(n).display!=='none'&&[...n.children].some(c=>c.offsetWidth)?72:0)(document.querySelector('#bView .nav'))))/H):Math.min((st.clientWidth-60)/W,(st.clientHeight-170)/H);if(window.tychHold&&window.tychHold.B)k=Math.min(window.tychHold.B,k);window.tychK=window.tychK||{};window.tychK.B=k;const dpr=Math.min(3,window.devicePixelRatio||1)*Math.min(3,window.__phZ||1);
  window.__bLP={P,k};const cv=$('#bCv');cv.style.width=W*k+'px';cv.style.height=H*k+'px';cv.width=Math.round(W*k*dpr);cv.height=Math.round(H*k*dpr);
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';
  P.draw(ctx,t.c,k);if(B.wm)drawWM(ctx,P.W,P.H,k);
@@ -6829,7 +6830,9 @@ __p2.step=(p,k,i,n,empty)=>{if(!placed)place();const tot=p==='layout'?5:4;
  $('#phBack').hidden=false;
  /* the five bars: done up to this step */
  const bar=$('#phSteps');if(bar){bar.innerHTML=Array.from({length:tot},(_,j)=>`<li><button type="button" ${j<n?`data-step="${j}"`:'disabled'} class="${j<i?'done':''}"${j===i?' aria-current="step"':''} aria-label="Step ${j+1}"></button></li>`).join('')}
- {const h=stageH(p),o=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--p2st'))||0,now=Date.now();if(Math.abs(h-o)>6&&(!window.__p2sh||now-window.__p2sh>800)){window.__p2sh=now;document.documentElement.style.setProperty('--p2st',h+'px')}}
+ /* the print's area belongs to the step, not to the options (ChatGPT QA phase 2 / Louis: the artwork moved up and down when an option
+    changed). Its height is set when a step opens (or the phone turns) and then stays; the print fits inside it */
+ {const key=p+'|'+k+'|'+innerWidth+'|'+stableH();if(window.__p2stK!==key){window.__p2stK=key;/* a step keeps the size it had, so coming back to it looks the same */const M=window.__p2stM=window.__p2stM||{};if(!M[key])M[key]=stageH(p);const h=M[key],o=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--p2st'))||0;if(Math.abs(h-o)>6)document.documentElement.style.setProperty('--p2st',h+'px')}}
  /* old sections off, new ones on */
  [sLay,sPho,sBor,sBPho,sBBor].forEach(x=>{x.hidden=!(x.parentNode===(p==='layout'?boxL:boxB)&&x.dataset.st===k)});setTimeout(refresh,0)};
 /* the print's height never follows Safari's bars: it is worked out from the smallest visible height seen at this width (bars showing),
@@ -7471,7 +7474,7 @@ html body.ph:not(.dk) header.top #tyClearAll span{display:none}
   +'html body .modes #tabB.tyon{color:#fff!important}html body.ph:not(.dk) .modes #tabL.tyoff{color:rgba(255,255,255,.45)!important}html body.ph.dk .modes #tabL.tyoff{color:#a7b1a8!important}';document.head.appendChild(st)
   setInterval(()=>{const L=document.getElementById('tabL'),B=document.getElementById('tabB');if(!L||!B)return;const on=document.body.dataset.phs==='look'&&L.getAttribute('aria-selected')==='true';B.classList.toggle('tyon',on);L.classList.toggle('tyoff',on)},300)}
  /* a collection's own settings are forgotten once the start page opens again */
- setInterval(()=>{if(document.body.classList.contains('starting')){window.__tyColSet=null;window.__tyColDesign=null}},500);
+ setInterval(()=>{if(document.body.classList.contains('starting')){window.__tyColSet=null;window.__tyColDesign=null;window.__p2stM={};window.__p2stK=null}},500);
  {const st=document.createElement('style');st.textContent='#lOv .cell .tools.tsm{top:5px!important;right:5px!important;gap:2px!important}#lOv .cell .tools.tsm button{width:24px!important;height:24px!important;border-radius:6px!important}#lOv .cell .tools.tsm svg{width:13px!important;height:13px!important}';document.head.appendChild(st)}
  /* Louis's test (22): until Prodigi confirms edge-to-edge printing, a Print only print says plainly that it keeps a 1 cm white edge */
  {const st=document.createElement('style');st.textContent='.tyedge{margin:8px 0 0;font-size:13px;line-height:1.45;color:#4a514b}';document.head.appendChild(st)
