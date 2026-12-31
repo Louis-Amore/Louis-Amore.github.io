@@ -4888,6 +4888,11 @@ body.ylon{overflow:hidden}
     return card(id,o[0],id==='polaroid'?`<span style="background:${col};padding:4% 4% 18% 4%;width:52%;margin:0 auto;display:block"><img src="${bSrc}" alt="" style="aspect-ratio:1/1;object-fit:cover;width:100%;height:auto;display:block"></span>`:`<span style="background:${col};padding:${tt*0.8}% ${rr*0.8}% ${bb*0.8}% ${ll*0.8}%"><img src="${bSrc}" alt=""></span>`,on)}).join('')}
   function setB(k){const o=WB[k];if(!o[2]&&!B.wcol)B.wcol=bColour();B.unit='%';[B.t,B.r,B.b,B.l]=o[1];B.link=o[1].every(x=>x===o[1][0]);B.color=o[2]||B.wcol;B.wlook=k;B.sq=k==='polaroid';try{syncB()}catch(e){}try{syncBc()}catch(e){}return paintB()}
   sB.onclick=e=>{const b=e.target.closest('.wcard');if(b)setB(b.dataset.w)};
+  /* Border style None (Louis, 31 Dec 2026: "border style none, that button will not activate"): None had no card of its own here, so
+     pressing it changed nothing and the previous style came back. It now takes the border away, as a new photo starts: the photo's
+     shape (Square, Original…) is kept */
+  window.__tyBNone=async()=>{B.unit='%';B.t=B.r=B.b=B.l=0;B.link=true;B.wlook='';window.__p2BLook='none';
+   sB.querySelectorAll('.wcard[aria-pressed]').forEach(c=>c.setAttribute('aria-pressed','false'));try{syncB()}catch(e){}try{syncBc()}catch(e){}await paintB();setTimeout(bPaint,60)};
   let lastB=BF.length,lastBi=bi;const _pb=paintB;
   paintB=async function(){const was=lastB,wi=lastBi;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
    if(was===0&&BF.length>0){B.wcol=bColour();/* a new photo starts with no border; the person adds one on the Border step (Louis, 30 Dec 2026). A look chosen before (a collection) still applies */if(WPREF.blook)await setB(WPREF.blook);else{B.unit='%';B.t=B.r=B.b=B.l=0;B.link=true;B.wlook='';window.__p2BLook='none';try{syncB()}catch(e){}await _pb.call(this);setTimeout(bPaint,60)}clearTimeout(WPREF.bt);WPREF.bt=setTimeout(()=>{WPREF.blook=null},4000);[250,900,1800].forEach(t=>setTimeout(()=>{bp.scrollTop=0},t))}else setTimeout(bPaint,60);return r};
@@ -6738,7 +6743,7 @@ document.addEventListener('click',e=>{if(!isPh())return;const t=e.target;
  const ad=t.closest('#p2Add [data-add]');if(ad){const s=P().selN();if(s)pick(false,f=>P().addFiles(s,ad.dataset.add,f).then(()=>refresh()));return}
  const sh=t.closest('#p2Shapes [data-r]');if(sh){setShape(sh.dataset.r);return}
  const lk=t.closest('#p2Looks [data-look]');if(lk){try{window.__tSetLook(lk.dataset.look)}catch(x){}setTimeout(refresh,50);return}
- const blk=t.closest('#p2BLooks [data-look]');if(blk){const b=$(`#wBLook .wcard[data-w="${blk.dataset.look}"]`)||$(`[data-bp="${blk.dataset.look}"]`);if(b)b.click();window.__p2BLook=blk.dataset.look;setTimeout(refresh,60);return}
+ const blk=t.closest('#p2BLooks [data-look]');if(blk){if(blk.dataset.look==='none'&&window.__tyBNone){window.__p2BLook='none';Promise.resolve(window.__tyBNone()).then(()=>setTimeout(refresh,60));return}const b=$(`#wBLook .wcard[data-w="${blk.dataset.look}"]`)||$(`[data-bp="${blk.dataset.look}"]`);if(b)b.click();window.__p2BLook=blk.dataset.look;setTimeout(refresh,60);return}
  const bsh=t.closest('#p2BShapes [data-r]');if(bsh){setBShape(bsh.dataset.r);return}
  const bt=t.closest('[data-bt]');if(bt){bTool(bt.dataset.bt);return}},true);
 function act(k,el){const L=Lr();
