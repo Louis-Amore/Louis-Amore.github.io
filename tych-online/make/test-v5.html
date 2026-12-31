@@ -1370,21 +1370,31 @@ function colorUI(box,get,set){
    ===================================================================== */
 const L=S.L;
 const mk=id=>({t:'i',img:id,px:.5,py:.5,z:1});
+/* One customer action = one Undo step. id: the action now; held(): still going on (pressed, or typing in a field). Before a new action
+   starts, whatever the last one changed is written into the history, so a slow redraw can't slide it into the next step */
+{const A=window.__tyAct={id:1,ptr:false,key:false,held:()=>A.ptr||A.key||ed(document.activeElement)},on=(t,f)=>window.addEventListener(t,f,{capture:true,passive:true});
+ const ed=e=>!!e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(range|checkbox|radio|button|submit|file)$/.test(e.type)));
+ const next=()=>{try{hTrack()}catch(e){}A.id++};let wh=0;
+ on('pointerdown',e=>{if(e.isPrimary===false)return;next();A.ptr=true});on('pointerup',()=>{A.ptr=false});on('pointercancel',()=>{A.ptr=false});
+ on('keydown',e=>{if(e.repeat||ed(e.target))return;next();A.key=true});on('keyup',()=>{A.key=false});on('blur',e=>{if(e.target===window)A.ptr=A.key=false});
+ on('click',e=>{if(e.isTrusted&&e.detail===0&&!A.key)next()});
+ on('change',e=>{if(ed(e.target))setTimeout(next,0)});
+ on('wheel',()=>{const n=Date.now();if(n-wh>700)next();wh=n});}
 let undo=[],lastSnap=0;
 let redoL=[];
-let snapEl=null;function snap(force){const now=Date.now(),ev=(typeof window!=='undefined'?window.event:null),el=ev&&ev.type==='input'&&ev.target&&ev.target.nodeType===1?ev.target:null;if(!force&&el&&el===snapEl&&now-lastSnap<700){lastSnap=now;return}if(!force&&!ev&&now-lastSnap<700)return;snapEl=el;lastSnap=now;const c={...L};undo.push(JSON.stringify(c));if(undo.length>80)undo.shift();redoL=[];undoUI()}function lRestore(json){const o=JSON.parse(json);Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});Object.assign(L,o)}
-function undoL(){if(!undo.length)return;selN=null;redoL.push(JSON.stringify({...L}));lRestore(undo.pop());lastSnap=0;snapEl=null;syncL();update();undoUI()}
-function redoLay(){if(!redoL.length)return;selN=null;undo.push(JSON.stringify({...L}));lRestore(redoL.pop());lastSnap=0;snapEl=null;syncL();update();undoUI()}
+let snapAct=0;function snap(force){const now=Date.now();const A=(typeof window!=='undefined'&&window.__tyAct)||null,go=A?A.id:0;if(!force&&go&&go===snapAct&&(A.held()||now-lastSnap<1500)){lastSnap=now;return}snapAct=go;lastSnap=now;const c={...L};undo.push(JSON.stringify(c));if(undo.length>80)undo.shift();redoL=[];undoUI()}function lRestore(json){const o=JSON.parse(json);Object.keys(L).forEach(k=>{if(!(k in o))delete L[k]});Object.assign(L,o)}
+function undoL(){if(!undo.length)return;selN=null;redoL.push(JSON.stringify({...L}));lRestore(undo.pop());lastSnap=0;snapAct=0;syncL();update();undoUI()}
+function redoLay(){if(!redoL.length)return;selN=null;undo.push(JSON.stringify({...L}));lRestore(redoL.pop());lastSnap=0;snapAct=0;syncL();update();undoUI()}
 /* Border, Carousel and Contact sheet: every settings change (and the watermark) is remembered, the last 30 per page.
-   Quick runs of changes, like dragging a slider, count as one step. */
+   Everything one action changes (a click, one slider drag, one typed entry) is one step. */
 const HK={border:'B',carousel:'C',contact:'K'};
 function hState(k){return JSON.stringify({p:S[k],w:S.W})}
 function hTrack(){if(!hTrack.H)hTrack.H={B:{u:[],r:[],last:null,t:0},C:{u:[],r:[],last:null,t:0},K:{u:[],r:[],last:null,t:0}};
  for(const k of['B','C','K']){const h=hTrack.H[k],cur=hState(k);if(h.last===null){h.last=cur;continue}if(cur===h.last)continue;
-  const now=Date.now();if(now-h.t>700||k!==HK[mode]){h.u.push(h.last);if(h.u.length>30)h.u.shift();h.r=[]}h.t=now;h.last=cur}
+  const now=Date.now();const A=(typeof window!=='undefined'&&window.__tyAct)||null,go=A?A.id:0;if(!go||h.g!==go||!(A.held()||now-h.t<1500)||k!==HK[mode]){h.u.push(h.last);if(h.u.length>30)h.u.shift();h.r=[]}h.g=go;h.t=now;h.last=cur}
  undoUI()}
 function hApply(k,json){const o=JSON.parse(json),P=S[k];Object.keys(P).forEach(x=>delete P[x]);Object.assign(P,o.p);Object.keys(S.W).forEach(x=>delete S.W[x]);Object.assign(S.W,o.w);
- hTrack.H[k].last=json;hTrack.H[k].t=0;try{localStorage.setItem('tych.wm',JSON.stringify(S.W))}catch(e){}
+ hTrack.H[k].last=json;hTrack.H[k].t=0;hTrack.H[k].g=-1;try{localStorage.setItem('tych.wm',JSON.stringify(S.W))}catch(e){}
  if(k==='B'){syncB();paintB()}else if(k==='C')paintC();else paintK();try{wmSyncs.forEach(f=>f())}catch(e){}undoUI()}
 function hUndo(k){const h=hTrack.H&&hTrack.H[k];if(!h||!h.u.length)return;h.r.push(h.last);hApply(k,h.u.pop())}
 function hRedo(k){const h=hTrack.H&&hTrack.H[k];if(!h||!h.r.length)return;h.u.push(h.last);hApply(k,h.r.pop())}
@@ -1707,8 +1717,9 @@ function allSync(el,v,unit,max){const mx=Math.max(...v),same=v.every(x=>x===v[0]
 /* typing in the box works like dragging the slider */
 function allTyped(id,go){const n=$(id+'N'),el=$(id);n.addEventListener('input',()=>{if(n.value===''||isNaN(+n.value))return;const v=Math.max(0,+n.value);if(v>+el.max)el.max=v;el.value=v;go(el)});n.addEventListener('change',()=>{if(n.value===''||isNaN(+n.value))n.value=el.value});n.addEventListener('keydown',e=>{if(e.key==='Enter')n.blur()})}
 function allApply(el,obj,keys,unit){const v=num(el.value,0),cur=keys.map(k=>obj[k]);let b=allBase.get(el);
- const same=b&&b.obj===obj&&b.unit===unit&&b.last&&b.last.length===cur.length&&b.last.every((x,i)=>x===cur[i]);
- if(!same)b={v:cur.slice(),obj,unit};allBase.set(el,b);
+ const act=(typeof window!=='undefined'&&window.__tyAct)?window.__tyAct.id:0,rev=allBase.rev||0;
+ const same=b&&b.obj===obj&&b.unit===unit&&b.rev===rev&&b.last&&(b.act===act||b.last.some(x=>x>0))&&b.last.length===cur.length&&b.last.every((x,i)=>x===cur[i]);
+ if(!same)b={v:cur.slice(),obj,unit,rev};b.act=act;allBase.set(el,b);
  const mx=Math.max(...b.v),rd=x=>unit==='px'?Math.round(x):Math.round(x*10)/10;
  keys.forEach((k,i)=>obj[k]=mx>0?rd(b.v[i]*v/mx):v);b.last=keys.map(k=>obj[k])}
 $('#lAll').addEventListener('input',e=>{e.stopPropagation();snap();allApply(e.target,L,['bt','br','bb','bl'],L.bunit);syncL();update()});
@@ -4024,7 +4035,7 @@ details.cust[open]>summary{margin-bottom:14px}`;document.head.appendChild(st);
   if(n>=4)return[['grid','A grid',a=>gridTree(a)],['mix','Mixed sizes',a=>mixTree(a)],['big',n===4?'One big, three small':'One big, the rest small',big],['across','In a row',a=>({t:'r',k:a})]];
   return[]}
  const defArr=n=>n===2?'side':n===3?'big':'grid';
- function setLook(k,quiet){const o=WL[k],W=lW();if(!quiet)snap(true);[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.link=o[1].every(x=>x===o[1][0]);L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();L.wlook=k;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()}
+ function setLook(k,quiet){const o=WL[k],W=lW();if(!quiet)snap(true);[L.bt,L.br,L.bb,L.bl]=o[1].map(p=>conv(p,W));L.link=o[1].every(x=>x===o[1][0]);L.gap=Math.round(o[2]*W/100);L.color=o[3]||lColour();L.wlook=k;allBase.rev=(allBase.rev||0)+1;try{syncL()}catch(e){}try{syncLc()}catch(e){}update()}
  window.__tSetArr=setArr;window.__tSetLook=setLook;
  function setArr(k,quiet){const n0=leaves(L.root).length,c=cands(n0).find(x=>x[0]===k);if(!c)return;const o=c[3]||{};
  window.__tSetArr=setArr;window.__tSetLook=setLook;window.__tSetBord=(b,gp)=>{const W=lW();[L.bt,L.br,L.bb,L.bl]=b.map(p=>conv(p,W));L.link=b.every(x=>x===b[0]);if(gp!=null)L.gap=Math.round(gp*W/100);try{syncL()}catch(e){}try{syncLc()}catch(e){}update()};
@@ -4887,12 +4898,12 @@ body.ylon{overflow:hidden}
      const ow=id==='polaroid'?Math.min(W,H)+pl+pr:W+pl+pr,oh=id==='polaroid'?Math.min(W,H)+pt+pb:H+pt+pb,iw=id==='polaroid'?Math.min(W,H):W,ih=id==='polaroid'?Math.min(W,H):H;
      return card(id,o[0],phIco({W:ow,H:oh,frame:true,fill:col.toLowerCase()==='#ffffff'?'#fff':col,cells:[{x:pl,y:pt,w:iw,h:ih}]}),on)}
     return card(id,o[0],id==='polaroid'?`<span style="background:${col};padding:4% 4% 18% 4%;width:52%;margin:0 auto;display:block"><img src="${bSrc}" alt="" style="aspect-ratio:1/1;object-fit:cover;width:100%;height:auto;display:block"></span>`:`<span style="background:${col};padding:${tt*0.8}% ${rr*0.8}% ${bb*0.8}% ${ll*0.8}%"><img src="${bSrc}" alt=""></span>`,on)}).join('')}
-  function setB(k){const o=WB[k];if(!o[2]&&!B.wcol)B.wcol=bColour();B.unit='%';[B.t,B.r,B.b,B.l]=o[1];B.link=o[1].every(x=>x===o[1][0]);B.color=o[2]||B.wcol;B.wlook=k;B.sq=k==='polaroid';try{syncB()}catch(e){}try{syncBc()}catch(e){}return paintB()}
+  function setB(k){const o=WB[k];if(!o[2]&&!B.wcol)B.wcol=bColour();B.unit='%';[B.t,B.r,B.b,B.l]=o[1];B.link=o[1].every(x=>x===o[1][0]);B.color=o[2]||B.wcol;B.wlook=k;allBase.rev=(allBase.rev||0)+1;B.sq=k==='polaroid';try{syncB()}catch(e){}try{syncBc()}catch(e){}return paintB()}
   sB.onclick=e=>{const b=e.target.closest('.wcard');if(b)setB(b.dataset.w)};
   /* Border style None (Louis, 31 Dec 2026: "border style none, that button will not activate"): None had no card of its own here, so
      pressing it changed nothing and the previous style came back. It now takes the border away, as a new photo starts: the photo's
      shape (Square, Original…) is kept */
-  window.__tyBNone=async()=>{B.unit='%';B.t=B.r=B.b=B.l=0;B.link=true;B.wlook='';window.__p2BLook='none';
+  window.__tyBNone=async()=>{B.unit='%';B.t=B.r=B.b=B.l=0;B.link=true;B.wlook='';window.__p2BLook='none';allBase.rev=(allBase.rev||0)+1;
    sB.querySelectorAll('.wcard[aria-pressed]').forEach(c=>c.setAttribute('aria-pressed','false'));try{syncB()}catch(e){}try{syncBc()}catch(e){}await paintB();setTimeout(bPaint,60)};
   let lastB=BF.length,lastBi=bi;const _pb=paintB;
   paintB=async function(){const was=lastB,wi=lastBi;lastB=BF.length;lastBi=bi;if(bi!==wi||BF.length!==was)B.wcol='';const r=await _pb.apply(this,arguments);
