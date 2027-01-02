@@ -3237,20 +3237,20 @@ function closeUp(it,where='r'){const fr=isFramed(it),mt=fr?it.fit!=='border':P_F
  if(fr)h+=`<figure><img src="frame-${st.id}-${slug(it.frame)}.webp" alt="Corner of a ${esc(it.frame.toLowerCase())} ${esc(st.name.toLowerCase())}" loading="lazy"><figcaption>${esc(it.frame)} ${esc(st.name.toLowerCase())}</figcaption></figure>`;
  if(mt){const M=P_MOUNTS[it.mount|0]||P_MOUNTS[0],dark=(it.mount|0)===2;h+=`<figure><div class="mcorner" role="img" aria-label="${esc(m)} mount around your print, up close" style="--mb:${M[1]};--mc:${dark?'#f4f1ea':'#fffdf8'}"><span style="background-image:url(${it.img})"></span></div><figcaption>${esc(m)} mount, bevelled edge</figcaption></figure>`}
  return `<div class="pclose pcl-${where}"><p class="kick">Up close</p><div>${h}</div></div>`}
-/* cm of paper kept clear all round the picture. Unframed: none (edge: 'full'), or 1 cm (edge: 'white', and baskets saved before this choice existed) */
-const clearEdge=it=>{const fin=P_FINISH[it.finish];if(fin==='Print only')return it.edge==='full'?0:1;return fin==='Mounted'||it.fit!=='border'?(it.hb?1:0):2};
-/* paper filled with a border colour that isn't white */
-const tintBg=it=>{const c=String(it.bg||'').toLowerCase();return !!c&&!/^#(f[0-9a-f]){3}$|^#fff$/.test(c)};
-const edgeFull=it=>P_FINISH[it.finish]==='Print only'&&it.edge==='full';
-/* the picture's size in cm on a sheet sw x sh, whole and never stretched. Edge to edge, a strip of 1 mm or less would only look like a mistake,
-   so the picture grows by that much and the printer's trim takes it */
-function picCm(it,sw,sh){const e=clearEdge(it),aw=sw-2*e,ah=sh-2*e;let pw=Math.min(aw,ah*it.ratio),ph=pw/it.ratio;const gx=(aw-pw)/2,gy=(ah-ph)/2,all=edgeFull(it)&&Math.max(gx,gy)<=.1;
- if(all){pw=Math.max(aw,ah*it.ratio);ph=pw/it.ratio}return{pw,ph,all,gap:all?0:Math.max(gx,gy),where:gx>gy?'on the left and right':'above and below'}}
 function frameFit(it,j){j=Math.min(j,P_STD.length-1);const [sh,lo]=P_FRAMES[j],land=it.ratio>=1,sw=land?lo:sh,shh=land?sh:lo,fin=P_FINISH[it.finish],
  mt=fin==='Mounted'||(fin==='Framed'&&it.fit!=='border'),b=mt?mountCm(lo):0,q=picCm(it,sw,shh);
  if(edgeFull(it)){const r=v=>Math.round(v*10)/10;return{fw:sw,fh:shh,sw,sh:shh,b,pw:q.all?sw:r(q.pw),ph:q.all?shh:r(q.ph)}}
  return{fw:half(sw+2*b),fh:half(shh+2*b),sw,sh:shh,b,pw:half(q.pw),ph:half(q.ph)}}
 
+/* cm of paper kept clear all round the picture. Unframed: none (edge: 'full'), or 1 cm (edge: 'white', and baskets saved before this choice existed) */
+function clearEdge(it){const fin=P_FINISH[it.finish];if(fin==='Print only')return it.edge==='full'?0:1;return fin==='Mounted'||it.fit!=='border'?(it.hb?1:0):2}
+/* paper filled with a border colour that isn't white */
+function tintBg(it){const c=String(it.bg||'').toLowerCase();return !!c&&!/^#(f[0-9a-f]){3}$|^#fff$/.test(c)}
+function edgeFull(it){return P_FINISH[it.finish]==='Print only'&&it.edge==='full'}
+/* the picture's size in cm on a sheet sw x sh, whole and never stretched. Edge to edge, a strip of 1 mm or less would only look like a mistake,
+   so the picture grows by that much and the printer's trim takes it */
+function picCm(it,sw,sh){const e=clearEdge(it),aw=sw-2*e,ah=sh-2*e;let pw=Math.min(aw,ah*it.ratio),ph=pw/it.ratio;const gx=(aw-pw)/2,gy=(ah-ph)/2,all=edgeFull(it)&&Math.max(gx,gy)<=.1;
+ if(all){pw=Math.max(aw,ah*it.ratio);ph=pw/it.ratio}return{pw,ph,all,gap:all?0:Math.max(gx,gy),where:gx>gy?'on the left and right':'above and below'}}
 /* Prodigi's unframed mounted print (GLOBAL-MOUNTED-MINI): Enhanced Matte Art only, one snow white window mount, sizes 16x20 in
    everywhere it ships from (UK, EU, US) and A3 from the UK only (11x14 and 30x30 also exist but aren't in our size list). */
 const isMounted=it=>P_FINISH[it.finish]==='Mounted';
