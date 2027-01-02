@@ -6792,7 +6792,7 @@ function numbers(){const ov=$('#lOv');if(!ov||!isPh())return;const ls=lvs(),cs=P
   let ad=c.querySelector('.p2add');if(em&&!ad){ad=document.createElement('span');ad.className='p2add';ad.innerHTML=svg('plus')+'Add photo';c.appendChild(ad)}else if(!em&&ad)ad.remove();
   c.setAttribute('aria-label',em?`Space ${i+1}: add a photo`:`Photo ${i+1}`)})}
 /* tap an empty numbered space: choose the photo for that space */
-document.addEventListener('pointerdown',e=>{if(!isPh())return;const c=e.target.closest('#lOv .cell');if(!c)return;const cs=P().cells()||[],ci=cs[+c.dataset.i];if(!ci)return;
+document.addEventListener('pointerdown',e=>{if(!isPh())return;/* its own small buttons (Swap, Replace, Remove) do their own job: Remove also opened the photo window (Louis, 2 Jan 2027) */if(e.target.closest('#lOv .cell .tools button'))return;const c=e.target.closest('#lOv .cell');if(!c)return;const cs=P().cells()||[],ci=cs[+c.dataset.i];if(!ci)return;
  if(isEmp(ci.n.img)&&!P().swapFrom()){e.stopPropagation();e.preventDefault();const i=lvs().indexOf(ci.n);c.dataset.p2tap=i}},true);
 document.addEventListener('click',e=>{if(!isPh())return;const c=e.target.closest('#lOv .cell[data-p2tap]');if(!c)return;const i=+c.dataset.p2tap;delete c.dataset.p2tap;e.stopPropagation();pickFor(i)},true);
 document.addEventListener('pointerup',e=>{const c=e.target.closest&&e.target.closest('#lOv .cell[data-p2tap]');if(c&&isPh()){const i=+c.dataset.p2tap;delete c.dataset.p2tap;setTimeout(()=>pickFor(i),0)}},true);
